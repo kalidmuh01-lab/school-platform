@@ -1,0 +1,38 @@
+name: Demo bundle
+
+# Builds a standalone server bundle of the mvp branch for the staging demo. Uses only the
+# public Supabase URL and anon key (repo variables). No secrets are baked in.
+on:
+  push:
+    branches: [mvp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build standalone
+        env:
+          STANDALONE: "1"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.DEMO_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.DEMO_SUPABASE_ANON_KEY }}
+        run: |
+          npm run build
+          cp -r .next/static .next/standalone/.next/static
+          [ -d public ] && cp -r public .next/standalone/public || true
+          tar -czf demo-bundle.tgz -C .next/standalone .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-bundle
+          path: demo-bundle.tgz
+          retention-days: 3
