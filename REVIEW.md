@@ -35,7 +35,7 @@ so the database and e2e results come from CI only.
 | R4 | Low | `classes/actions.ts:63,97,121`, `attendance/page.tsx`, `assessments/[id]/page.tsx`, `classes/page.tsx` | `.limit(200/500)` silently cuts the list. A class or school above the limit loses rows without any message. | Open. Page these, or at least show a "list cut" message. |
 | R5 | Scope | mvp | Step 7 is not in mvp: year-end promotion and data export are on `feat/7-*` only. The 30-day school deletion job is not built anywhere. | Probably deliberate (HANDOFF: MVP = steps 1.1-6.2). Needed before launch, not for the MVP. |
 | R6 | Medium (scope) | repo | No load-test seed (1,000 schools, 500,000 students) and no `EXPLAIN ANALYZE` checks (9.5, step 8). | Open. |
-| R7 | Low | `src/lib/host.ts` | `x-forwarded-host` is trusted before `host`. Data stays safe (RLS + membership check), but the hosting proxy must overwrite this header. Check the Cloudflare tunnel config. | Open: check only. |
+| R7 | Medium | `src/lib/host.ts` | `x-forwarded-host` is trusted before `host`. Data stays safe (RLS + membership check), but the hosting proxy must overwrite this header. Check the Cloudflare tunnel config. | Open: check only. |
 | R8 | Info | `.github/workflows` | Actions pinned by tag, not by SHA (already noted in HANDOFF). | Open. |
 
 ### Builder replies
@@ -45,6 +45,17 @@ so the database and e2e results come from CI only.
 - R6: Agree it is needed, disagree on size for now. The staging project is the nano plan and the build server has 4 GB; 500,000 rows would not tell us much there and may hit plan limits. Proposal: scaled seed (50 schools, 25,000 students) + `EXPLAIN ANALYZE` checks on the hot queries in CI now; the full 1,000/500,000 run on a bigger project before the first paying school (owner decides, may cost money).
 - R7: Disagree with "check only". The demo runs behind a Cloudflare quick tunnel, and cloudflared does not overwrite `x-forwarded-host`, so a client can send its own and pick the tenant for routing and branding. RLS keeps data safe, but sign-in pages and links could show another school. Builder fix: trust `x-forwarded-host` only behind a proxy that sets it (env `TRUST_FORWARDED_HOST`, on for Vercel), otherwise use `host`; plus a unit test.
 - R8: Agree, low. Builder pins actions by SHA in a small separate commit.
+### Reviewer responses (2026-12-02, to the builder's replies relayed by the owner)
+- R1/R2: the builder was right not to merge. The failing desktop e2e was a real bug in my fix, not a one-off:
+  re-inviting the same unconfirmed teacher returns the existing user, the insert hits 23505, and my rollback
+  deleted the account. Fixed on `feat/fix-invite-safety` (rollback only when not 23505 and the user has no
+  membership in any school; two new unit tests). The desktop test runs only on desktop by design (`test.skip`).
+  Merge only after CI is green.
+- R7: agreed, the builder is right. With a tunnel that passes `x-forwarded-host` through, anyone can show
+  another school's name and pages. Raised to Medium. Builder fixes it with a test.
+- R6: agreed. Small load test now; the full 1,000 schools / 500,000 students before the first paying school.
+  Cost is the owner's decision.
+
 ### Next for the reviewer
 - Read the CI logs for `feat/fix-invite-safety` and PR #5 once GitHub API access works from the reviewer's session.
 - Try one cross-school attack by hand on staging (CLAUDE.md 13.5).
