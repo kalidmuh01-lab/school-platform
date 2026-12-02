@@ -137,6 +137,19 @@
     "statuses": {
       "draft": "Draft",
       "published": "Published"
+    },
+    "edit": "Edit comment",
+    "save": "Save comment",
+    "publish": "Publish and make PDF",
+    "unpublish": "Unpublish",
+    "done": {
+      "saved": "Comment saved.",
+      "published": "Published. Parents can now see it.",
+      "unpublished": "Back to draft."
+    },
+    "errors": {
+      "invalid_input": "The comment is too long (1000 characters at most).",
+      "forbidden": "You are not allowed to do this."
     }
   }
 }

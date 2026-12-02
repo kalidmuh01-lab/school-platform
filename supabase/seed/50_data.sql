@@ -230,3 +230,10 @@ from (values ('A0001', '2026', 'published', 'Works hard and helps others.', true
 join public.students s on s.admission_number = r.adm
 join public.academic_years y on y.school_id = s.school_id and y.name = r.yr
 join public.terms t on t.academic_year_id = y.id and t.number = 1;
+-- Bravo: a draft card (B001, 2026 term 1) that the publish test turns into a PDF.
+insert into public.report_cards (school_id, student_id, term_id, status, teacher_comment)
+select s.school_id, s.id, t.id, 'draft', 'Anajitahidi sana darasani.'
+from public.students s
+join public.academic_years y on y.school_id = s.school_id and y.name = '2026'
+join public.terms t on t.academic_year_id = y.id and t.number = 1
+where s.admission_number = 'B001';

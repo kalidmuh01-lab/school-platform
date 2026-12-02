@@ -137,6 +137,19 @@
     "statuses": {
       "draft": "Rasimu",
       "published": "Imechapishwa"
+    },
+    "edit": "Hariri maoni",
+    "save": "Hifadhi maoni",
+    "publish": "Chapisha na tengeneza PDF",
+    "unpublish": "Rudisha kuwa rasimu",
+    "done": {
+      "saved": "Maoni yamehifadhiwa.",
+      "published": "Imechapishwa. Wazazi sasa wanaweza kuiona.",
+      "unpublished": "Imerudishwa kuwa rasimu."
+    },
+    "errors": {
+      "invalid_input": "Maoni ni marefu mno (herufi 1000 zaidi).",
+      "forbidden": "Huruhusiwi kufanya hivi."
     }
   }
 }
