@@ -7,9 +7,9 @@ async function signOut(request: NextRequest) {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
   const reason = request.nextUrl.searchParams.get("reason") ?? "signed_out";
-  const target = new URL("/login", request.url);
-  target.searchParams.set("error", REASONS.has(reason) ? reason : "signed_out");
-  return NextResponse.redirect(target, { status: 303 });
+  // Relative redirect: stay on the school's own domain (request.url can carry the server's origin).
+  const target = `/login?error=${REASONS.has(reason) ? reason : "signed_out"}`;
+  return new NextResponse(null, { status: 303, headers: { location: target } });
 }
 
 export const GET = signOut;

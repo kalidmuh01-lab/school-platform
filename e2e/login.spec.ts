@@ -49,7 +49,7 @@ test.describe("sign in", () => {
 
   test("a user from another school is signed out with a message", async ({ page }) => {
     await login(page, "alpha.localhost", "teacher.bravo");
-    await expect(page).toHaveURL(/\/login\?error=no_membership/);
+    await expect(page).toHaveURL(/alpha\.localhost:\d+\/login\?error=no_membership$/);
     await expect(page.locator("main").getByRole("alert")).toContainText("do not have access");
     await page.goto(at("alpha.localhost", "/dashboard"));
     await expect(page).toHaveURL(/\/login$/);
