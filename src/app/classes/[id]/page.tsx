@@ -17,7 +17,7 @@ export default async function ClassPage({ params, searchParams }: {
   const { error } = await searchParams;
   if (!UUID.test(id)) notFound();
   const { data: cls } = await supabase.from("classes")
-    .select("id, name, academic_year_id, academic_years(name), grade_levels(name)")
+    .select("id, name, academic_year_id, academic_years(name), grade_levels(name, program_id)")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
   const isAdmin = roles.includes("school_admin");
@@ -27,8 +27,12 @@ export default async function ClassPage({ params, searchParams }: {
   // Students not yet in any class this year (admin only).
   let candidates: { id: string; first_name: string; last_name: string; admission_number: string }[] = [];
   if (isAdmin) {
-    const { data: taken } = await supabase.from("enrollments").select("student_id")
+    // One class per program per year: hide students already in a class of this program.
+    const program = one(cls.grade_levels)?.program_id ?? null;
+    let takenQ = supabase.from("enrollments").select("student_id")
       .eq("school_id", tenant.schoolId).eq("academic_year_id", cls.academic_year_id).limit(5000);
+    takenQ = program ? takenQ.eq("program_id", program) : takenQ.is("program_id", null);
+    const { data: taken } = await takenQ;
     const takenIds = new Set((taken ?? []).map((r) => r.student_id));
     const { data: all } = await supabase.from("students").select("id, first_name, last_name, admission_number")
       .eq("school_id", tenant.schoolId).eq("status", "active").order("last_name").limit(500);

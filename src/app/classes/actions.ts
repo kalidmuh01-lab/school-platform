@@ -68,7 +68,7 @@ export async function saveAttendance(formData: FormData): Promise<void> {
       : [];
   });
   const { error } = rows.length
-    ? await supabase.from("attendance_records").upsert(rows, { onConflict: "student_id,date" })
+    ? await supabase.from("attendance_records").upsert(rows, { onConflict: "student_id,class_id,date" })
     : { error: null };
   redirect(`/classes/${classId}/attendance?date=${day}&${error ? "error=forbidden" : "saved=1"}`);
 }
