@@ -47,3 +47,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 
 ## Safety checks
 - #1 (2026-12-02): OK. CI gates all jobs (ci-ok), permissions read-only, secrets masked, guards tested good+bad, .env.example empty, no secrets in history (all branches), mergeable. Known limit: static guards can be bypassed by split strings; reviewer step 13.3 still needed. Note: actions pinned by tag, not SHA.
+
+## MVP (2026-12-02)
+- Owner: one testable MVP instead of many PRs. Draft PR #5 (branch mvp = steps 1.1-6.2 + classes/attendance/grades pages + MFA switch).
+- Owner decision 2026-12-02: no SMS (cost). Admin MFA is a switch: OFF on the test level (staging DB private.platform_settings.require_mfa='false', app REQUIRE_ADMIN_MFA=false). ON by default; the owner turns it on in production. Teachers and parents never need MFA.
+- Staging demo runs on the build server behind a Cloudflare quick tunnel (URL changes on restart; add the new host to school_domains for Alpha).
