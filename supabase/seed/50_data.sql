@@ -108,3 +108,26 @@ from (values ('A0001', 'parent.many', 'mother'), ('A0002', 'parent.many', 'mothe
 join public.students s on s.admission_number = v.adm
 join auth.users u on u.email = v.who || '@example.test'
 join public.memberships m on m.user_id = u.id and m.school_id = s.school_id and m.role = 'parent';
+
+-- School years: Alpha has an archived 2025 and an active 2026; others only 2026.
+insert into public.academic_years (school_id, name, starts_on, ends_on, status)
+select id, '2026', date '2026-01-05', date '2026-11-27', 'active' from public.schools where slug in ('alpha', 'bravo', 'charlie', 'echo');
+insert into public.academic_years (school_id, name, starts_on, ends_on, status)
+values ('5c000000-0000-0000-0000-000000000001', '2025', date '2025-01-06', date '2025-11-28', 'archived');
+insert into public.terms (school_id, academic_year_id, number, starts_on, ends_on)
+select y.school_id, y.id, t.n,
+       make_date(extract(year from y.starts_on)::int, t.sm, t.sd), make_date(extract(year from y.starts_on)::int, t.em, t.ed)
+from public.academic_years y
+cross join (values (1, 1, 6, 4, 4), (2, 4, 28, 8, 1), (3, 8, 25, 11, 20)) t(n, sm, sd, em, ed);
+
+-- Kenya CBC grade levels and common subjects.
+insert into public.grade_levels (school_id, name, sort_order)
+select s.id, g.name, g.ord from public.schools s
+cross join (values ('PP1', 0), ('PP2', 1), ('Grade 1', 2), ('Grade 2', 3), ('Grade 3', 4), ('Grade 4', 5), ('Grade 5', 6),
+                   ('Grade 6', 7), ('Grade 7', 8), ('Grade 8', 9), ('Grade 9', 10)) g(name, ord)
+where s.slug in ('alpha', 'bravo', 'charlie', 'echo');
+insert into public.subjects (school_id, name, code)
+select s.id, sub.name, sub.code from public.schools s
+cross join (values ('Mathematics', 'MATH'), ('English', 'ENG'), ('Kiswahili', 'KIS'), ('Science and Technology', 'SCI'),
+                   ('Social Studies', 'SST')) sub(name, code)
+where s.slug in ('alpha', 'bravo', 'charlie', 'echo');
