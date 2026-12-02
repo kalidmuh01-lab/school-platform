@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyHost, normalizeHost, requestHost } from "@/lib/host";
+import { classifyHost, normalizeHost, pinForwardedHost, requestHost } from "@/lib/host";
 
 describe("normalizeHost", () => {
   it("lower-cases and strips the port", () => {
@@ -40,5 +40,21 @@ describe("requestHost", () => {
   });
   it("returns empty for a malformed host", () => {
     expect(requestHost(h({ host: "bad host!" }))).toBe("");
+  });
+});
+
+describe("pinForwardedHost (R7)", () => {
+  it("replaces a client-sent x-forwarded-host with the real host", () => {
+    const h = new Headers({ host: "alpha.localhost:3000", "x-forwarded-host": "bravo.localhost" });
+    pinForwardedHost(h);
+    expect(requestHost(h)).toBe("alpha.localhost");
+  });
+  it("keeps a matching header and drops it when there is no host", () => {
+    const same = new Headers({ host: "alpha.localhost", "x-forwarded-host": "alpha.localhost" });
+    pinForwardedHost(same);
+    expect(same.get("x-forwarded-host")).toBe("alpha.localhost");
+    const none = new Headers({ "x-forwarded-host": "bravo.localhost" });
+    pinForwardedHost(none);
+    expect(none.get("x-forwarded-host")).toBeNull();
   });
 });

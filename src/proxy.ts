@@ -1,9 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabasePublicEnv } from "@/lib/env";
+import { pinForwardedHost } from "@/lib/host";
 
 /** Keeps the Supabase session fresh. Tenant and access are decided in server code, not here. */
 export async function proxy(request: NextRequest) {
+  pinForwardedHost(request.headers); // R7: never trust a client-sent x-forwarded-host
   const { url, anonKey } = supabasePublicEnv();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anonKey, {
