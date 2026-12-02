@@ -34,6 +34,7 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 - Open no PR for 1.4 onwards until #1 to #4 are fully safe. Then one at a time, in order.
 
 ## Open problems
+- Reviewer findings are in REVIEW.md (R1 to R8). Read it every session. R1 and R2 are fixed on feat/fix-invite-safety.
 - Branch protection needs a paid plan for a private repo.
 - CLAUDE.md sections 3, 10, 11 still mention Vercel; owner decided no Vercel for now.
 
