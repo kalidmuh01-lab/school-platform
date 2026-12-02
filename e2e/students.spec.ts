@@ -68,7 +68,7 @@ test.describe("students", () => {
       await page.getByLabel("First name").fill("Dup");
       await page.getByLabel("Last name").fill("Pupil");
       await page.getByRole("button", { name: "Save" }).click();
-      await expect(page.getByRole("alert")).toContainText("already used");
+      await expect(page.locator("main").getByRole("alert")).toContainText("already used");
     });
   });
 });
