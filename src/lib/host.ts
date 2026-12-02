@@ -26,3 +26,23 @@ export function requestHost(h: { get(name: string): string | null }): string {
   const forwarded = h.get("x-forwarded-host")?.split(",")[0];
   return normalizeHost(forwarded || h.get("host"));
 }
+
+/**
+ * R7: a client may send its own `x-forwarded-host` (Cloudflare tunnels pass it through), which
+ * `requestHost` reads first. The proxy calls this on every incoming request so the header always
+ * equals the real `host`. Internal re-renders after a server action keep the pinned value.
+ */
+export function pinForwardedHost(headers: Headers): void {
+  const host = headers.get("host");
+  // After a server action redirect, Next fetches the page again from its own internal origin
+  // (host = localhost) and carries the real host only in x-forwarded-host: keep it there.
+  // A tunnel or Vercel always sends the public host, so a client cannot reach this branch.
+  if (isInternalOrigin(host)) return;
+  if (host) headers.set("x-forwarded-host", host);
+  else headers.delete("x-forwarded-host");
+}
+
+const INTERNAL = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
+function isInternalOrigin(host: string | null): boolean {
+  return INTERNAL.has(normalizeHost(host));
+}

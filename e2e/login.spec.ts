@@ -20,6 +20,14 @@ test.describe("school domains", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alpha Academy (large)");
   });
 
+  test("a client-sent x-forwarded-host cannot pick another school (R7)", async ({ browser }) => {
+    const ctx = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-host": "bravo.localhost" } });
+    const page = await ctx.newPage();
+    await page.goto(at("alpha.localhost"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alpha Academy (large)");
+    await ctx.close();
+  });
+
   test("an unknown domain shows not found", async ({ page }) => {
     const res = await page.goto(at("unknown-school.localhost"));
     expect(res?.status()).toBe(404);
