@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { AppNav } from "@/components/AppNav";
 import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
@@ -15,7 +16,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const lang = tenantLocale(await getTenant());
   return (
     <html lang={lang}>
-      <body className="min-h-dvh bg-white text-slate-900 antialiased">{children}</body>
+      <body className="min-h-dvh bg-white text-slate-900 antialiased">
+        <AppNav />
+        {children}
+      </body>
     </html>
   );
 }

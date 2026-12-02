@@ -5,7 +5,7 @@ import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
-import { enrollStudent } from "../actions";
+import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
 
 export default async function ClassPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }>;
@@ -39,6 +39,31 @@ export default async function ClassPage({ params, searchParams }: {
     candidates = (all ?? []).filter((s) => !takenIds.has(s.id));
   }
 
+  // Teachers of this class. Admins see all; a teacher only sees own rows (RLS).
+  const { data: assignments } = await supabase.from("teacher_assignments")
+    .select("id, access, membership_id, subjects(name)").eq("class_id", id).limit(100);
+  const classProgram = one(cls.grade_levels)?.program_id ?? null;
+  let teachers: { id: string; user_id: string }[] = [];
+  let subjects: { id: string; name: string }[] = [];
+  if (isAdmin) {
+    const [{ data: tm }, { data: subs }] = await Promise.all([
+      supabase.from("memberships").select("id, user_id").eq("school_id", tenant.schoolId).eq("role", "teacher").eq("status", "active").limit(300),
+      supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name").limit(200),
+    ]);
+    teachers = tm ?? [];
+    subjects = (subs ?? []).filter((x) => !classProgram || x.program_id === null || x.program_id === classProgram);
+  }
+  const memberIds = new Set([...teachers.map((m) => m.id), ...(assignments ?? []).map((a) => a.membership_id)]);
+  const { data: tms } = memberIds.size
+    ? await supabase.from("memberships").select("id, user_id").in("id", [...memberIds])
+    : { data: [] as { id: string; user_id: string }[] };
+  const userIds = [...new Set((tms ?? []).map((m) => m.user_id))];
+  const { data: profiles } = userIds.length
+    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds)
+    : { data: [] as { user_id: string; full_name: string }[] };
+  const nameByUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || "-"]));
+  const teacherName = new Map((tms ?? []).map((m) => [m.id, nameByUser.get(m.user_id) ?? "-"]));
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -50,6 +75,49 @@ export default async function ClassPage({ params, searchParams }: {
         <Link href={`/classes/${id}/attendance`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.attendance}</Link>
         <Link href={`/classes/${id}/grades`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.grades}</Link>
       </nav>
+      <section id="teachers" className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t.classes.teachers}</h2>
+        {assignments && assignments.length > 0 ? (
+          <ul className="divide-y divide-slate-200 rounded border border-slate-300">
+            {assignments.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <span>{teacherName.get(a.membership_id) ?? "-"}</span>
+                <span className="text-sm text-slate-600">{one(a.subjects)?.name ?? t.classes.allSubjects} · {a.access === "view" ? t.classes.accessView : t.classes.accessEdit}</span>
+                {isAdmin && (
+                  <form action={removeTeacher}>
+                    <input type="hidden" name="classId" value={id} />
+                    <input type="hidden" name="assignmentId" value={a.id} />
+                    <button type="submit" className="text-sm underline">{t.classes.removeTeacher}</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-slate-600">{t.classes.noTeachers}</p>}
+        {isAdmin && (teachers.length > 0 ? (
+          <form action={assignTeacher} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <input type="hidden" name="classId" value={id} />
+            <label className="flex flex-1 flex-col text-sm">{t.classes.teacher}
+              <select name="membershipId" required className="rounded border border-slate-400 p-2">
+                {teachers.map((m) => <option key={m.id} value={m.id}>{teacherName.get(m.id) ?? "-"}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col text-sm">{t.classes.subject}
+              <select name="subjectId" className="rounded border border-slate-400 p-2">
+                <option value="">{t.classes.allSubjects}</option>
+                {subjects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col text-sm">{t.classes.access}
+              <select name="access" className="rounded border border-slate-400 p-2">
+                <option value="edit">{t.classes.accessEdit}</option>
+                <option value="view">{t.classes.accessView}</option>
+              </select>
+            </label>
+            <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.assign}</button>
+          </form>
+        ) : <p className="text-sm text-slate-600">{t.classes.noTeacherMembers}</p>)}
+      </section>
       <h2 className="text-lg font-semibold">{t.classes.students}</h2>
       {enrolled && enrolled.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">

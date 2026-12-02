@@ -123,3 +123,15 @@ export async function removeSetting(f: FormData): Promise<void> {
   const { error } = await supabase.from(table as (typeof TABLES)[number]).delete().eq("id", id).eq("school_id", tenant.schoolId);
   done(section, error);
 }
+
+const TEMPLATES = ["kenya_cbc", "madrasa"] as const;
+
+/** Creates a whole program (grades, subjects, grading scale) from a template in one transaction. */
+export async function applyTemplate(f: FormData): Promise<void> {
+  const { supabase, tenant } = await adminCtx();
+  const template = String(f.get("template") ?? "");
+  const name = text(f, "name", 50);
+  if (!name || !(TEMPLATES as readonly string[]).includes(template)) bad("templates");
+  const { error } = await supabase.rpc("apply_school_template", { p_school: tenant.schoolId, p_template: template, p_program_name: name });
+  done("programs", error);
+}

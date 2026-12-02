@@ -127,3 +127,27 @@ export async function publishReportCards(formData: FormData): Promise<void> {
     : { error: null };
   redirect(`/classes/${classId}/grades?${error ? "error=forbidden" : "published=1"}`);
 }
+
+/** Admin only: gives a teacher access to a class (all subjects or one subject). RLS checks admin + MFA switch. */
+export async function assignTeacher(formData: FormData): Promise<void> {
+  const { supabase, tenant, roles } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const membershipId = id(formData, "membershipId");
+  const subjectId = id(formData, "subjectId");
+  const access = String(formData.get("access") ?? "edit") === "view" ? "view" : "edit";
+  if (!classId || !membershipId || !roles.includes("school_admin")) redirect(`/classes/${classId ?? ""}?error=invalid_input`);
+  const { error } = await supabase.from("teacher_assignments").insert({
+    school_id: tenant.schoolId, class_id: classId, membership_id: membershipId, subject_id: subjectId, access,
+  });
+  redirect(`/classes/${classId}${error ? `?error=${error.code === "23505" ? "duplicate" : "forbidden"}` : ""}#teachers`);
+}
+
+export async function removeTeacher(formData: FormData): Promise<void> {
+  const { supabase, tenant, roles } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const assignmentId = id(formData, "assignmentId");
+  if (!classId || !assignmentId || !roles.includes("school_admin")) redirect(`/classes/${classId ?? ""}?error=invalid_input`);
+  const { error } = await supabase.from("teacher_assignments").delete()
+    .eq("id", assignmentId).eq("class_id", classId).eq("school_id", tenant.schoolId);
+  redirect(`/classes/${classId}${error ? "?error=forbidden" : ""}#teachers`);
+}

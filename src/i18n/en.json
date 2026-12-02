@@ -80,7 +80,10 @@
     "members": "People",
     "students": "Students",
     "classes": "Classes",
-    "settings": "Settings"
+    "settings": "Settings",
+    "home": "Home",
+    "signOut": "Sign out",
+    "menu": "Main menu"
   },
   "students": {
     "title": "Students",
@@ -173,7 +176,18 @@
     "score": "Score",
     "publish": "Publish report cards for this term",
     "publishedOk": "Report cards published. Parents can see them now.",
-    "duplicate": "A class with that name already exists in that grade."
+    "duplicate": "A class with that name already exists in that grade.",
+    "teachers": "Teachers",
+    "noTeachers": "No teacher assigned yet.",
+    "teacher": "Teacher",
+    "subject": "Subject",
+    "allSubjects": "All subjects",
+    "access": "Access",
+    "accessEdit": "Can edit",
+    "accessView": "View only",
+    "assign": "Assign",
+    "removeTeacher": "Remove",
+    "noTeacherMembers": "Invite a teacher under People first."
   },
   "settings": {
     "title": "Settings",
@@ -207,6 +221,12 @@
       "duplicate": "That already exists.",
       "in_use": "It is in use and cannot be removed.",
       "forbidden": "That did not work. Check your access."
-    }
+    },
+    "templates": "Start from a template",
+    "templatesHelp": "Creates a program with grades, subjects and grading in one step. You can change everything afterwards.",
+    "template": "Template",
+    "templateKenya": "Kenya CBC (PP1 - Grade 9, EE/ME/AE/BE)",
+    "templateMadrasa": "Madrasa (Level 1-6, Quran, Arabic, Fiqh, A-E)",
+    "applyTemplate": "Create"
   }
 }

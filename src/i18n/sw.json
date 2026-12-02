@@ -80,7 +80,10 @@
     "members": "Watu",
     "students": "Wanafunzi",
     "classes": "Madarasa",
-    "settings": "Mipangilio"
+    "settings": "Mipangilio",
+    "home": "Nyumbani",
+    "signOut": "Toka",
+    "menu": "Menyu kuu"
   },
   "students": {
     "title": "Wanafunzi",
@@ -173,7 +176,18 @@
     "score": "Alama",
     "publish": "Chapisha ripoti za muhula huu",
     "publishedOk": "Ripoti zimechapishwa. Wazazi wanaweza kuziona sasa.",
-    "duplicate": "Darasa lenye jina hilo tayari lipo katika kidato hicho."
+    "duplicate": "Darasa lenye jina hilo tayari lipo katika kidato hicho.",
+    "teachers": "Walimu",
+    "noTeachers": "Hakuna mwalimu aliyepangwa bado.",
+    "teacher": "Mwalimu",
+    "subject": "Somo",
+    "allSubjects": "Masomo yote",
+    "access": "Ruhusa",
+    "accessEdit": "Anaweza kuhariri",
+    "accessView": "Kuona tu",
+    "assign": "Panga",
+    "removeTeacher": "Ondoa",
+    "noTeacherMembers": "Kwanza mwalike mwalimu chini ya Watu."
   },
   "settings": {
     "title": "Mipangilio",
@@ -207,6 +221,12 @@
       "duplicate": "Hiyo tayari ipo.",
       "in_use": "Inatumika na haiwezi kuondolewa.",
       "forbidden": "Haikufanikiwa. Angalia ruhusa yako."
-    }
+    },
+    "templates": "Anza na kiolezo",
+    "templatesHelp": "Huunda programu yenye madarasa, masomo na alama kwa hatua moja. Unaweza kubadilisha kila kitu baadaye.",
+    "template": "Kiolezo",
+    "templateKenya": "Kenya CBC (PP1 - Gredi 9, EE/ME/AE/BE)",
+    "templateMadrasa": "Madrasa (Kiwango 1-6, Kurani, Kiarabu, Fiqh, A-E)",
+    "applyTemplate": "Unda"
   }
 }

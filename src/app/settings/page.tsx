@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
-import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, removeSetting } from "./actions";
+import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
 
 const box = "flex flex-col gap-3 rounded border border-slate-300 p-3";
 const input = "rounded border border-slate-400 p-2 text-base";
@@ -64,6 +64,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <p className="text-sm text-slate-600">{s.intro}</p>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{s.errors[sp.error as keyof typeof s.errors] ?? s.errors.forbidden}</p>}
       {sp.ok && <p role="status" className="rounded bg-green-50 p-2 text-green-800">{t.classes.saved}</p>}
+
+      <section id="templates" className={box}>
+        <h2 className="text-lg font-semibold">{s.templates}</h2>
+        <p className="text-sm text-slate-600">{s.templatesHelp}</p>
+        <form action={applyTemplate} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <label className="flex flex-col text-sm">{s.template}
+            <select name="template" required className={input}>
+              <option value="kenya_cbc">{s.templateKenya}</option>
+              <option value="madrasa">{s.templateMadrasa}</option>
+            </select>
+          </label>
+          <label className="flex flex-1 flex-col text-sm">{s.program}<input name="name" required maxLength={50} placeholder="School" className={input} /></label>
+          <button type="submit" className={btn}>{s.applyTemplate}</button>
+        </form>
+      </section>
 
       <section id="programs" className={box}>
         <h2 className="text-lg font-semibold">1. {s.programs}</h2>
