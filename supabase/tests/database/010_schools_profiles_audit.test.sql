@@ -3,8 +3,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(27);
 
-select tests.create_user('a0000000-0000-0000-0000-000000000001', 'super@example.test', 'Super Admin');
-select tests.create_user('a0000000-0000-0000-0000-000000000002', 'user@example.test', 'Plain User');
+select tests.create_user('a0000000-0000-0000-0000-000000000001', 'super.t010@example.test', 'Super Admin');
+select tests.create_user('a0000000-0000-0000-0000-000000000002', 'user.t010@example.test', 'Plain User');
 update public.profiles set is_super_admin = true where user_id = 'a0000000-0000-0000-0000-000000000001';
 
 -- profiles are created automatically
@@ -26,7 +26,7 @@ select tests.as_user('a0000000-0000-0000-0000-000000000001', 'aal2');
 select lives_ok($$ insert into public.schools (id, name, slug)
   values ('5c000000-0000-0000-0000-00000000000a', 'Test School A', 'test-a') $$,
   'super admin with aal2 can create a school');
-select is((select count(*)::int from public.schools), 1, 'super admin sees schools');
+select ok((select count(*)::int from public.schools where slug = 'test-a') = 1, 'super admin sees schools');
 select lives_ok($$ update public.schools set status = 'suspended' where slug = 'test-a' $$,
   'super admin with aal2 can suspend a school');
 select ok((select count(*)::int from public.profiles) >= 2,

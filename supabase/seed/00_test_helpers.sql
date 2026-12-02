@@ -64,3 +64,22 @@ begin
 end;
 $$;
 grant execute on function tests.affected(text) to public;
+
+-- Seed lookups by short name: tests.u('admin1.alpha'), tests.s('alpha').
+create or replace function tests.u(p_name text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$ select id from auth.users where email = p_name || '@example.test' $$;
+
+create or replace function tests.s(p_slug text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$ select id from public.schools where slug = p_slug $$;
+
+grant execute on function tests.u(text), tests.s(text) to public;

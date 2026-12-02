@@ -1,3 +1,71 @@
--- Fake seed data only. Never real people.
--- The full seed (5 schools, all roles, edge cases) is added in step 1.2 with memberships.
-select 1;
+-- Fake seed data only. Never real people. Domain example.test is reserved for tests.
+-- Every seeded user has the local-only password: Fake-password-123
+-- UUIDs: schools 5c000000-...-00000000000N, users 11111111-...-0000000000NN.
+
+-- Schools: different sizes, one suspended, one leaving (CLAUDE.md 9.1).
+insert into public.schools (id, name, slug, status, default_locale) values
+  ('5c000000-0000-0000-0000-000000000001', 'Alpha Academy (large)', 'alpha', 'active', 'en'),
+  ('5c000000-0000-0000-0000-000000000002', 'Bravo Primary', 'bravo', 'active', 'sw'),
+  ('5c000000-0000-0000-0000-000000000003', 'Charlie Small School', 'charlie', 'active', 'en'),
+  ('5c000000-0000-0000-0000-000000000004', 'Delta School (suspended)', 'delta', 'suspended', 'en'),
+  ('5c000000-0000-0000-0000-000000000005', 'Echo School (leaving)', 'echo', 'leaving', 'en');
+update public.schools set leaving_requested_at = now() - interval '3 days' where slug = 'echo';
+
+-- Users (profiles are created by trigger).
+with u(id, email, name) as (values
+  ('11111111-0000-0000-0000-000000000001'::uuid, 'super@example.test', 'Sam Super'),
+  ('11111111-0000-0000-0000-000000000010', 'admin1.alpha@example.test', 'Amina Admin'),
+  ('11111111-0000-0000-0000-000000000011', 'admin2.alpha@example.test', 'Brian Admin'),
+  ('11111111-0000-0000-0000-000000000012', 'admin.bravo@example.test', 'Chao Admin'),
+  ('11111111-0000-0000-0000-000000000013', 'admin.charlie@example.test', 'Dana Admin'),
+  ('11111111-0000-0000-0000-000000000014', 'admin.delta@example.test', 'Eli Admin'),
+  ('11111111-0000-0000-0000-000000000015', 'admin.echo@example.test', 'Fay Admin'),
+  ('11111111-0000-0000-0000-000000000020', 'teacher.multi@example.test', 'Grace Teacher'),
+  ('11111111-0000-0000-0000-000000000021', 'teacher.viewonly@example.test', 'Hassan Teacher'),
+  ('11111111-0000-0000-0000-000000000022', 'teacher.noclass@example.test', 'Ivy Teacher'),
+  ('11111111-0000-0000-0000-000000000023', 'teacher.bravo@example.test', 'Jomo Teacher'),
+  ('11111111-0000-0000-0000-000000000030', 'parent.many@example.test', 'Kemi Parent'),
+  ('11111111-0000-0000-0000-000000000031', 'parent.nochild@example.test', 'Leo Parent'),
+  ('11111111-0000-0000-0000-000000000032', 'parent.bravo@example.test', 'Mia Parent'),
+  ('11111111-0000-0000-0000-000000000040', 'dual@example.test', 'Nia Dual'),
+  ('11111111-0000-0000-0000-000000000050', 'disabled@example.test', 'Omar Disabled'),
+  ('11111111-0000-0000-0000-000000000051', 'invited@example.test', 'Pia Invited'),
+  ('11111111-0000-0000-0000-000000000060', 'nobody@example.test', 'Quinn Nobody')
+), ins as (
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
+  select '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
+         extensions.crypt('Fake-password-123', extensions.gen_salt('bf')),
+         case when email = 'invited@example.test' then null else now() end,
+         '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', name),
+         now(), now(), '', '', '', ''
+  from u returning id, email
+)
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at, last_sign_in_at)
+select gen_random_uuid(), id, id::text, 'email',
+       jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), now(), now(), now()
+from ins;
+
+update public.profiles set is_super_admin = true where user_id = '11111111-0000-0000-0000-000000000001';
+
+insert into public.memberships (school_id, user_id, role, status) values
+  -- Alpha: 2 admins, teachers, parents, a disabled and an invited user
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000010', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000011', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000020', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000021', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000022', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000030', 'parent', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000031', 'parent', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000040', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000050', 'teacher', 'disabled'),
+  ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000051', 'teacher', 'invited'),
+  -- Bravo: 1 admin; the dual user is a parent here
+  ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000012', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000023', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000032', 'parent', 'active'),
+  ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000040', 'parent', 'active'),
+  ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000013', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000014', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000015', 'school_admin', 'active');
