@@ -52,3 +52,4 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 - Owner: one testable MVP instead of many PRs. Draft PR #5 (branch mvp = steps 1.1-6.2 + classes/attendance/grades pages + MFA switch).
 - Owner decision 2026-12-02: no SMS (cost). Admin MFA is a switch: OFF on the test level (staging DB private.platform_settings.require_mfa='false', app REQUIRE_ADMIN_MFA=false). ON by default; the owner turns it on in production. Teachers and parents never need MFA.
 - Staging demo runs on the build server behind a Cloudflare quick tunnel (URL changes on restart; add the new host to school_domains for Alpha).
+- 2026-12-02: Clients are not only Kenyan CBC schools (also madrasas and more). Kenya CBC stays as one OPTION; when the owner creates a school he picks a template (Kenya CBC / Madrasa / Custom). Owner checks madrasa structure with the schools first. Not built yet.
