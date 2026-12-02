@@ -168,3 +168,23 @@ where (s.school_id = '5c000000-0000-0000-0000-000000000001' and s.status = 'acti
       or (y.name = '2026' and g.name = 'Grade 5' and c.name = 'East' and s.admission_number between 'A0041' and 'A0059')
       or (y.name = '2025' and g.name = 'Grade 3' and c.name = 'East' and s.admission_number between 'A0001' and 'A0020')))
    or (s.school_id = '5c000000-0000-0000-0000-000000000002');
+
+-- Timetable: 6 periods per day; a few entries for Alpha G4 East and G5 East, term 1 of 2026.
+insert into public.timetable_periods (school_id, name, starts_at, ends_at, sort_order)
+select s.id, p.name, p.st::time, p.en::time, p.ord from public.schools s
+cross join (values ('P1', '08:00', '08:40', 1), ('P2', '08:40', '09:20', 2), ('P3', '09:40', '10:20', 3),
+                   ('P4', '10:20', '11:00', 4), ('P5', '11:30', '12:10', 5), ('P6', '12:10', '12:50', 6)) p(name, st, en, ord)
+where s.slug in ('alpha', 'bravo');
+insert into public.timetable_entries (school_id, class_id, term_id, weekday, period_id, subject_id, teacher_membership_id, room)
+select c.school_id, c.id, t.id, e.wd, p.id, sub.id, m.id, e.room
+from (values ('East', 'Grade 4', 1, 'P1', 'MATH', 'teacher.multi', 'R1'), ('East', 'Grade 4', 1, 'P2', 'ENG', 'teacher.multi', 'R1'),
+             ('East', 'Grade 5', 1, 'P3', 'MATH', 'teacher.multi', 'R5'), ('West', 'Grade 4', 1, 'P1', 'ENG', 'dual', 'R2'),
+             ('West', 'Grade 4', 2, 'P1', 'KIS', null, 'R2')) e(cname, grade, wd, period, subj, who, room)
+join public.academic_years y on y.school_id = '5c000000-0000-0000-0000-000000000001' and y.name = '2026'
+join public.grade_levels g on g.school_id = y.school_id and g.name = e.grade
+join public.classes c on c.academic_year_id = y.id and c.grade_level_id = g.id and c.name = e.cname
+join public.terms t on t.academic_year_id = y.id and t.number = 1
+join public.timetable_periods p on p.school_id = y.school_id and p.name = e.period
+join public.subjects sub on sub.school_id = y.school_id and sub.code = e.subj
+left join auth.users u on u.email = e.who || '@example.test'
+left join public.memberships m on m.user_id = u.id and m.school_id = y.school_id and m.role = 'teacher';
