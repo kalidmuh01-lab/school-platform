@@ -15,3 +15,14 @@ export function classifyHost(host: string, root: string): HostKind {
   if (host === `admin.${root}`) return "admin";
   return "school";
 }
+
+/**
+ * The host this request was sent to. Next sets `x-forwarded-host` from `host` on every incoming
+ * request (if absent) and keeps it when it re-renders a page after a server-action redirect, where
+ * `host` becomes the internal origin. So it is read first, like Next itself does for the origin.
+ * Host is only routing and branding: access is always checked against memberships with RLS.
+ */
+export function requestHost(h: { get(name: string): string | null }): string {
+  const forwarded = h.get("x-forwarded-host")?.split(",")[0];
+  return normalizeHost(forwarded || h.get("host"));
+}
