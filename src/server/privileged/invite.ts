@@ -1,5 +1,6 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { supabasePublicEnv } from "@/lib/env";
+import { requireMfaFromEnv } from "@/lib/access";
 
 export type InviteRole = "school_admin" | "teacher" | "parent";
 export type InviteResult =
@@ -36,7 +37,11 @@ export async function inviteMember(
   // 1. Permission, with the caller's own session.
   const { data: auth } = await caller.auth.getClaims();
   const callerId = auth?.claims?.sub;
-  if (!callerId || auth?.claims?.aal !== "aal2") return { ok: false, error: "forbidden" };
+  if (!callerId) return { ok: false, error: "forbidden" };
+  // Same MFA switch as the pages and the database (private.is_aal2). Default: aal2 required.
+  if (requireMfaFromEnv(process.env.REQUIRE_ADMIN_MFA) && auth?.claims?.aal !== "aal2") {
+    return { ok: false, error: "forbidden" };
+  }
   if (input.role === "school_admin") {
     const { data } = await caller.from("profiles").select("is_super_admin").eq("user_id", callerId).maybeSingle();
     if (data?.is_super_admin !== true) return { ok: false, error: "forbidden" };
@@ -50,9 +55,11 @@ export async function inviteMember(
   // 2. Smallest privileged step: find or create the auth user (sends the invite email).
   const admin = adminClient();
   let userId: string | undefined;
+  let createdHere = false;
   const invited = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: input.redirectTo });
   if (invited.data.user) {
     userId = invited.data.user.id;
+    createdHere = true;
   } else if (invited.error?.code === "email_exists") {
     // Existing account (e.g. a teacher elsewhere): no email, they accept at next sign-in.
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
@@ -64,7 +71,17 @@ export async function inviteMember(
   const { data: row, error } = await caller.from("memberships")
     .insert({ school_id: input.schoolId, user_id: userId, role: input.role, status: "invited", invited_by: callerId })
     .select("id").single();
-  if (error || !row) return { ok: false, error: error?.code === "23505" ? "already_member" : "forbidden" };
+  if (error || !row) {
+    if (createdHere) {
+      // Undo the smallest step: the account exists only because of this call.
+      await admin.auth.admin.deleteUser(userId);
+      await admin.from("audit_log").insert({
+        school_id: input.schoolId, actor_user_id: callerId, action: "invite_rolled_back",
+        table_name: "memberships", record_id: null, details: { role: input.role, reason: error?.code ?? "no_row" },
+      });
+    }
+    return { ok: false, error: error?.code === "23505" ? "already_member" : "forbidden" };
+  }
 
   await admin.from("audit_log").insert({
     school_id: input.schoolId, actor_user_id: callerId, action: "invite_sent",
