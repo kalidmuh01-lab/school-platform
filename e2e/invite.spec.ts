@@ -41,7 +41,7 @@ test.describe("invitations", () => {
     // Inviting the same person again is refused.
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Send invitation" }).click();
-    await expect(page.getByRole("alert")).toContainText("already has this role");
+    await expect(page.locator("main").getByRole("alert")).toContainText("already has this role");
 
     const link = await waitForLink(email);
     expect(link.startsWith(at("alpha.localhost", "/auth/confirm"))).toBe(true);
