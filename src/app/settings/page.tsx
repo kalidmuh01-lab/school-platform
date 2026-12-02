@@ -21,6 +21,19 @@ function Remove({ table, id, section, label }: { table: string; id: string; sect
   );
 }
 
+function ProgramSelect({ programs, label, wholeSchool, required = false }: {
+  programs: { id: string; name: string }[]; label: string; wholeSchool: string; required?: boolean;
+}) {
+  return (
+    <label className="flex flex-col text-sm">{label}
+      <select name="programId" required={required} className={input}>
+        {!required && <option value="">{wholeSchool}</option>}
+        {programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const { supabase, tenant, roles } = await requireAccess();
   if (tenant.kind !== "school" || !roles.includes("school_admin")) redirect("/dashboard");
@@ -40,14 +53,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const progName = new Map((programs ?? []).map((p) => [p.id, p.name]));
   const pn = (id: string | null) => (id ? progName.get(id) ?? "-" : s.wholeSchool);
-  const ProgramSelect = ({ required = false }: { required?: boolean }) => (
-    <label className="flex flex-col text-sm">{s.program}
-      <select name="programId" required={required} className={input}>
-        {!required && <option value="">{s.wholeSchool}</option>}
-        {(programs ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select>
-    </label>
-  );
   const activeYears = (years ?? []).filter((y) => y.status === "active");
 
   return (
@@ -109,7 +114,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {(levels ?? []).map((l) => <li key={l.id} className={row}><span>{l.name} <span className="text-sm text-slate-600">· {pn(l.program_id)} · #{l.sort_order}</span></span><Remove table="grade_levels" id={l.id} section="levels" label={s.remove} /></li>)}
         </ul>
         <form action={addGradeLevel} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <ProgramSelect />
+          <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
           <label className="flex flex-1 flex-col text-sm">{s.name}<input name="name" required maxLength={50} placeholder="Level 1" className={input} /></label>
           <label className="flex flex-col text-sm">{s.order}<input type="number" name="sort_order" min={0} max={100} required className={`${input} w-20`} /></label>
           <button type="submit" className={btn}>{t.classes.add}</button>
@@ -122,7 +127,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {(subjects ?? []).map((x) => <li key={x.id} className={row}><span>{x.name} <span className="text-sm text-slate-600">· {x.code} · {pn(x.program_id)}</span></span><Remove table="subjects" id={x.id} section="subjects" label={s.remove} /></li>)}
         </ul>
         <form action={addSubject} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <ProgramSelect />
+          <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
           <label className="flex flex-1 flex-col text-sm">{s.name}<input name="name" required maxLength={100} placeholder="Quran" className={input} /></label>
           <label className="flex flex-col text-sm">{s.code}<input name="code" required maxLength={16} placeholder="QRN" className={`${input} w-24`} /></label>
           <button type="submit" className={btn}>{t.classes.add}</button>
@@ -152,7 +157,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         ))}
         {(programs ?? []).length > 0 && (
           <form action={addScale} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <ProgramSelect required />
+            <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} required />
             <label className="flex flex-1 flex-col text-sm">{s.scaleName}<input name="name" required maxLength={100} placeholder="Madrasa scale" className={input} /></label>
             <button type="submit" className={btn}>{s.addScale}</button>
           </form>
