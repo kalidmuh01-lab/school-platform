@@ -26,6 +26,7 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Link href="/students" className={tile}><span aria-hidden>→ </span>{t.nav.students}</Link>
           {!onlyParent && <Link href="/classes" className={tile}><span aria-hidden>→ </span>{t.nav.classes}</Link>}
+          {isAdmin && <Link href="/year-end" className={tile}><span aria-hidden>→ </span>{t.nav.yearEnd}</Link>}
           {isAdmin && <Link href="/settings" className={tile}><span aria-hidden>→ </span>{t.nav.settings}</Link>}
         </div>
       )}

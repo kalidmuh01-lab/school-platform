@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser } from "@playwright/test";
-import { at, login } from "./helpers/auth";
+import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
 /** href of the first report card link on a student's page, as seen by this user. */
 async function cardHref(browser: Browser, host: string, user: string, admission: string) {
@@ -55,5 +55,52 @@ test.describe("report cards", () => {
     expect((await p3.goto(at("alpha.localhost", published)))?.status()).toBe(404);
     expect((await p3.goto(at("alpha.localhost", `${published}/pdf`)))?.status()).toBe(404);
     await third.close();
+  });
+
+});
+
+test.describe("report cards: changes", () => {
+  // These change data or enroll MFA, so they run once (desktop) and never retry.
+  test.describe.configure({ retries: 0 });
+
+  test("a teacher edits a draft comment of their own class", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    await login(page, "alpha.localhost", "teacher.multi");
+    await page.goto(at("alpha.localhost", "/students?q=A0002"));
+    await page.getByRole("link", { name: /A0002/ }).click();
+    await page.getByRole("link", { name: /Term 1 · Draft/ }).click();
+    await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
+    await page.getByLabel("Edit comment").fill("Reads every day.");
+    await page.getByRole("button", { name: "Save comment" }).click();
+    await expect(page.getByRole("status")).toHaveText("Comment saved.");
+    await expect(page.getByLabel("Edit comment")).toHaveValue("Reads every day.");
+    await expect(page.getByRole("button", { name: /Publish/ })).toHaveCount(0);
+  });
+
+  test("an admin publishes a card, the PDF is made and the parent can download it", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    // Bravo is a Swahili school. admin2.bravo: classes.spec already enrolls MFA for admin.bravo.
+    await loginAdminWithNewMfa(page, "bravo.localhost", "admin2.bravo");
+    await page.goto(at("bravo.localhost", "/students?q=B001"));
+    await page.getByRole("link", { name: /B001/ }).click();
+    await page.getByRole("link", { name: /Muhula 1 · Rasimu/ }).click();
+    await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
+    const cardUrl = page.url();
+    await page.getByRole("button", { name: "Chapisha na tengeneza PDF" }).click();
+    await expect(page.getByRole("status")).toContainText("Imechapishwa");
+    await expect(page.getByTestId("card-status")).toHaveText("Imechapishwa");
+
+    const ctx = await browser.newContext();
+    const parent = await ctx.newPage();
+    await login(parent, "bravo.localhost", "parent.bravo");
+    await expect(parent).toHaveURL(/\/dashboard$/);
+    await parent.goto(cardUrl);
+    await expect(parent.getByTestId("card-status")).toHaveText("Imechapishwa");
+    const res = await parent.request.get(`${cardUrl}/pdf`, { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    const pdf = await parent.request.get(res.headers()["location"]!);
+    expect(pdf.status()).toBe(200);
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    await ctx.close();
   });
 });
