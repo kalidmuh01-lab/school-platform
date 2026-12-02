@@ -4,7 +4,10 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
+import { cutList } from "@/lib/paging";
 import { createClass } from "./actions";
+
+const CLASS_LIMIT = 200;
 
 export default async function ClassesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { supabase, tenant, roles } = await requireAccess();
@@ -14,9 +17,11 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   const isAdmin = roles.includes("school_admin");
 
   // RLS: admins see every class, teachers only their own, parents none.
-  const { data: classes } = await supabase.from("classes")
+  // R4: fixed limit, but one probe row more so the page can say the list is cut.
+  const { data: classRows } = await supabase.from("classes")
     .select("id, name, academic_years(name, status), grade_levels(name)")
-    .eq("school_id", tenant.schoolId).order("name").limit(200);
+    .eq("school_id", tenant.schoolId).order("name").limit(CLASS_LIMIT + 1);
+  const { rows: classes, cut } = cutList(classRows, CLASS_LIMIT);
   const [{ data: years }, { data: levels }] = isAdmin
     ? await Promise.all([
         supabase.from("academic_years").select("id, name").eq("school_id", tenant.schoolId).eq("status", "active").order("starts_on", { ascending: false }),
@@ -31,7 +36,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
         <Link href="/dashboard" className="text-sm underline">{t.classes.home}</Link>
       </header>
       {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{error === "duplicate" ? t.classes.duplicate : t.classes.error}</p>}
-      {classes && classes.length > 0 ? (
+      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
+      {classes.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">
           {classes.map((c) => (
             <li key={c.id}>

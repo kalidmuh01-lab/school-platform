@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/session";
 import { levelForScore, levelsForClass } from "@/lib/grading";
 import { UUID } from "@/lib/validate";
+import { fetchAll } from "@/lib/paging";
 
 // school_id always comes from the domain's school, never from the form. RLS decides who may write.
 
@@ -53,6 +54,12 @@ export async function enrollStudent(formData: FormData): Promise<void> {
   redirect(`/classes/${classId}${error ? `?error=${error.code === "23505" ? "duplicate" : "forbidden"}` : ""}`);
 }
 
+/** Every enrolled student id of a class, read in .range() pages (R4: no silent .limit()). */
+function enrolledIds(supabase: Awaited<ReturnType<typeof schoolCtx>>["supabase"], classId: string) {
+  return fetchAll<{ student_id: string }>((from, to) =>
+    supabase.from("enrollments").select("student_id").eq("class_id", classId).order("student_id").range(from, to));
+}
+
 const ATTENDANCE = ["present", "absent", "late", "excused"] as const;
 
 export async function saveAttendance(formData: FormData): Promise<void> {
@@ -60,8 +67,9 @@ export async function saveAttendance(formData: FormData): Promise<void> {
   const classId = id(formData, "classId");
   const day = date(formData, "date");
   if (!classId || !day) redirect("/classes?error=invalid_input");
-  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", classId).limit(500);
-  const rows = (enrolled ?? []).flatMap(({ student_id }) => {
+  const { rows: enrolled, cut, error: readError } = await enrolledIds(supabase, classId);
+  if (readError || cut) redirect(`/classes/${classId}/attendance?date=${day}&error=${cut ? "list_cut" : "forbidden"}`);
+  const rows = enrolled.flatMap(({ student_id }) => {
     const status = String(formData.get(`s_${student_id}`) ?? "");
     return (ATTENDANCE as readonly string[]).includes(status)
       ? [{ school_id: tenant.schoolId, class_id: classId, student_id, date: day, status, recorded_by: userId }]
@@ -94,9 +102,10 @@ export async function saveResults(formData: FormData): Promise<void> {
   if (!assessmentId) redirect("/classes?error=invalid_input");
   const { data: a } = await supabase.from("assessments").select("class_id").eq("id", assessmentId).maybeSingle();
   if (!a) redirect("/classes?error=forbidden");
-  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", a.class_id).limit(500);
+  const { rows: enrolled, cut, error: readError } = await enrolledIds(supabase, a.class_id);
+  if (readError || cut) redirect(`/assessments/${assessmentId}?error=${cut ? "list_cut" : "forbidden"}`);
   const levels = await levelsForClass(supabase, tenant.schoolId, a.class_id);
-  const rows = (enrolled ?? []).flatMap(({ student_id }) => {
+  const rows = enrolled.flatMap(({ student_id }) => {
     const raw = String(formData.get(`p_${student_id}`) ?? "").trim();
     const score = raw === "" ? null : Number(raw);
     if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) return [];
@@ -118,8 +127,9 @@ export async function publishReportCards(formData: FormData): Promise<void> {
   const classId = id(formData, "classId");
   const termId = id(formData, "termId");
   if (!classId || !termId || !roles.includes("school_admin")) redirect("/classes?error=forbidden");
-  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", classId).limit(500);
-  const rows = (enrolled ?? []).map(({ student_id }) => ({
+  const { rows: enrolled, cut, error: readError } = await enrolledIds(supabase, classId);
+  if (readError || cut) redirect(`/classes/${classId}/grades?error=${cut ? "list_cut" : "forbidden"}`);
+  const rows = enrolled.map(({ student_id }) => ({
     school_id: tenant.schoolId, student_id, term_id: termId, status: "published",
   }));
   const { error } = rows.length

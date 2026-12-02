@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
+import { fetchAll } from "@/lib/paging";
 
 type Card = {
   id: string; student_id: string; term_id: string; status: "draft" | "published";
@@ -33,11 +34,12 @@ export default async function ReportCardPage({ params }: { params: Promise<{ id:
   if (!card) notFound();
   await supabase.rpc("log_view", { p_table: "report_cards", p_id: card.id });
 
-  const { data: rows } = await supabase.from("assessment_results")
+  // R4: a report card must never drop results silently: read every page.
+  const { rows, cut } = await fetchAll((from, to) => supabase.from("assessment_results")
     .select("id, score, comment, assessments!inner(title, term_id, subjects(name)), grading_levels(code, label_en, label_sw, sort_order)")
     .eq("school_id", tenant.schoolId).eq("student_id", card.student_id).eq("assessments.term_id", card.term_id)
-    .limit(200);
-  const results = (rows ?? []) as unknown as Result[];
+    .order("id").range(from, to));
+  const results = rows as unknown as Result[];
   const r = t.reportCards;
 
   return (
@@ -50,6 +52,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ id:
           {" · "}<span data-testid="card-status">{r.statuses[card.status]}</span>
         </p>
       </header>
+      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{r.results}</h2>
         {results.length ? (

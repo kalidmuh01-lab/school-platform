@@ -5,6 +5,7 @@ import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
+import { fetchAll } from "@/lib/paging";
 import { saveResults } from "@/app/classes/actions";
 import { levelsForClass } from "@/lib/grading";
 
@@ -21,13 +22,15 @@ export default async function AssessmentPage({ params, searchParams }: {
   const { data: a } = await supabase.from("assessments").select("id, title, date, class_id, subjects(name), classes(name)")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!a) notFound();
-  const [{ data: enrolled }, { data: results }, levels] = await Promise.all([
-    supabase.from("enrollments").select("students(id, first_name, last_name)").eq("class_id", a.class_id).limit(500),
-    supabase.from("assessment_results").select("student_id, grading_level_id, score").eq("assessment_id", id).limit(500),
+  // R4: read every row in .range() pages; if the cap is hit the page says so.
+  const [{ rows: enrolled, cut: cutA }, { rows: results, cut: cutB }, levels] = await Promise.all([
+    fetchAll((from, to) => supabase.from("enrollments").select("student_id, students(id, first_name, last_name)").eq("class_id", a.class_id).order("student_id").range(from, to)),
+    fetchAll((from, to) => supabase.from("assessment_results").select("student_id, grading_level_id, score").eq("assessment_id", id).order("student_id").range(from, to)),
     levelsForClass(supabase, tenant.schoolId, a.class_id),
   ]);
-  const byStudent = new Map((results ?? []).map((r) => [r.student_id, r]));
-  const students = (enrolled ?? []).flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
+  const cut = cutA || cutB;
+  const byStudent = new Map(results.map((r) => [r.student_id, r]));
+  const students = enrolled.flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((x, y) => x.last_name.localeCompare(y.last_name));
 
   return (
@@ -37,6 +40,7 @@ export default async function AssessmentPage({ params, searchParams }: {
         <Link href={`/classes/${a.class_id}/grades`} className="text-sm underline">{t.classes.back}</Link>
       </header>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
+      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
       {sp.saved && <p role="status" className="rounded bg-green-50 p-2 text-green-800">{t.classes.saved}</p>}
       {students.length === 0 ? <p className="text-slate-600">{t.classes.noStudents}</p> : (
         <form action={saveResults} className="flex flex-col gap-2">
