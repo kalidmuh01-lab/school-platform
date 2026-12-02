@@ -28,6 +28,7 @@ export default async function DashboardPage() {
           {!onlyParent && <Link href="/classes" className={tile}><span aria-hidden>→ </span>{t.nav.classes}</Link>}
           {isAdmin && <Link href="/year-end" className={tile}><span aria-hidden>→ </span>{t.nav.yearEnd}</Link>}
           {isAdmin && <Link href="/settings" className={tile}><span aria-hidden>→ </span>{t.nav.settings}</Link>}
+          {isAdmin && <Link href="/export" className={tile}><span aria-hidden>→ </span>{t.nav.dataExport}</Link>}
         </div>
       )}
       <p data-testid="roles">

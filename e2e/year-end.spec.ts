@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
-test.describe("year end", () => {
+test.describe("year end and data export", () => {
   test.describe.configure({ retries: 0 });
 
   test("teachers and parents cannot open the year-end page", async ({ page }) => {
@@ -33,5 +33,24 @@ test.describe("year end", () => {
     await page.getByRole("button", { name: "Close the year and move students up" }).click();
     await expect(page.getByRole("status")).toHaveText("Done. The new school year is open.");
     await expect(page.getByText("Current school year: 2027")).toBeVisible();
+
+    // Export all school data: a zip with CSV files.
+    await page.goto(at("echo.localhost", "/export"));
+    await page.getByRole("button", { name: "Create export" }).click();
+    await expect(page.getByRole("status")).toHaveText("Export ready.");
+    const href = await page.getByTestId("exports").getByRole("link", { name: "Download" }).first().getAttribute("href");
+    const res = await page.request.get(at("echo.localhost", href!), { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    const zip = await page.request.get(res.headers()["location"]!);
+    expect(zip.status()).toBe(200);
+    expect((await zip.body()).subarray(0, 2).toString()).toBe("PK");
+  });
+
+  test("only school admins can open exports", async ({ page }) => {
+    await login(page, "alpha.localhost", "teacher.multi");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto(at("alpha.localhost", "/export"));
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect((await page.request.get(at("alpha.localhost", "/export/00000000-0000-0000-0000-000000000000"), { maxRedirects: 0 })).status()).toBe(404);
   });
 });
