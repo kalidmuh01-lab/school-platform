@@ -6,7 +6,7 @@
  * palette below re-tones them, so every page follows the same system.
  */
 @theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Ink scale (replaces slate). Text on paper stays above WCAG AA. */
   --color-slate-50: #f3f5f9;
@@ -51,7 +51,7 @@
   body {
     background: var(--color-paper);
     color: var(--color-slate-900);
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "cv11", "ss03";
   }
   h1 {
     letter-spacing: -0.015em;

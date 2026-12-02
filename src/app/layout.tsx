@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { GeistSans } from "geist/font/sans";
 import { AppNav } from "@/components/AppNav";
 import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = tenantLocale(await getTenant());
   return (
-    <html lang={lang} className={GeistSans.variable}>
+    <html lang={lang}>
       <body className="min-h-dvh font-sans text-slate-900 antialiased">
         <AppNav />
         {children}
