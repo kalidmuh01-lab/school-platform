@@ -2,5 +2,42 @@
   "app": {
     "title": "Jukwaa la Usimamizi wa Shule",
     "tagline": "Jukwaa linaandaliwa."
+  },
+  "login": {
+    "title": "Ingia",
+    "platformAdmin": "Usimamizi wa jukwaa",
+    "email": "Barua pepe",
+    "password": "Nenosiri",
+    "submit": "Ingia",
+    "errors": {
+      "invalid": "Barua pepe au nenosiri si sahihi.",
+      "no_membership": "Huna ruhusa kwa shule hii. Umetolewa.",
+      "school_suspended": "Shule hii haipatikani kwa sasa. Tafadhali wasiliana na shule.",
+      "signed_out": "Umetoka."
+    }
+  },
+  "mfa": {
+    "enrollTitle": "Weka uthibitishaji wa hatua mbili",
+    "verifyTitle": "Uthibitishaji wa hatua mbili",
+    "enrollHelp": "Changanua msimbo kwa programu ya uthibitishaji, kisha weka msimbo wa tarakimu 6.",
+    "qrAlt": "Msimbo wa QR kwa programu yako ya uthibitishaji",
+    "secretLabel": "Au weka ufunguo huu:",
+    "code": "Msimbo wa tarakimu 6",
+    "submit": "Thibitisha",
+    "wrongCode": "Msimbo si sahihi. Tafadhali jaribu tena."
+  },
+  "dashboard": {
+    "yourRoles": "Jukumu lako:",
+    "signOut": "Toka"
+  },
+  "roles": {
+    "school_admin": "Msimamizi wa shule",
+    "teacher": "Mwalimu",
+    "parent": "Mzazi",
+    "super_admin": "Msimamizi mkuu"
+  },
+  "notFound": {
+    "title": "Ukurasa haupatikani",
+    "body": "Ukurasa huu au shule hii haipo."
   }
 }

@@ -2,5 +2,42 @@
   "app": {
     "title": "School Management Platform",
     "tagline": "The platform is being set up."
+  },
+  "login": {
+    "title": "Sign in",
+    "platformAdmin": "Platform administration",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "errors": {
+      "invalid": "Wrong email or password.",
+      "no_membership": "You do not have access to this school. You have been signed out.",
+      "school_suspended": "This school is not available right now. Please contact the school.",
+      "signed_out": "You have been signed out."
+    }
+  },
+  "mfa": {
+    "enrollTitle": "Set up two-step sign-in",
+    "verifyTitle": "Two-step sign-in",
+    "enrollHelp": "Scan the code with an authenticator app, then enter the 6-digit code.",
+    "qrAlt": "QR code for your authenticator app",
+    "secretLabel": "Or enter this key:",
+    "code": "6-digit code",
+    "submit": "Verify",
+    "wrongCode": "Wrong code. Please try again."
+  },
+  "dashboard": {
+    "yourRoles": "Your role:",
+    "signOut": "Sign out"
+  },
+  "roles": {
+    "school_admin": "School admin",
+    "teacher": "Teacher",
+    "parent": "Parent",
+    "super_admin": "Super admin"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page or school does not exist."
   }
 }

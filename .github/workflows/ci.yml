@@ -70,13 +70,28 @@ jobs:
   e2e:
     name: Build and Playwright (phone + desktop, axe)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    env:
+      PLATFORM_ROOT_DOMAIN: localhost
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Start local Supabase with migrations and fake seed
+        run: supabase start
+      - name: Export local connection settings for the app
+        run: |
+          status="$(supabase status -o json)"
+          url="$(jq -r '.API_URL' <<<"$status")"
+          key="$(jq -r '.ANON_KEY // .PUBLISHABLE_KEY' <<<"$status")"
+          echo "::add-mask::$key"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Build
         run: npm run build
@@ -90,6 +105,8 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+      - if: always()
+        run: supabase stop --no-backup
 
   ci-ok:
     name: All checks passed
