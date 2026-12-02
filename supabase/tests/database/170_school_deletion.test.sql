@@ -35,7 +35,7 @@ reset role;
 set local role anon;
 select throws_ok($$ select public.purge_school(tests.s('echo')) $$, '42501', null, 'anon: cannot purge');
 reset role;
-select ok(not has_function_privilege('authenticated', 'public.purge_school(uuid)', 'execute'), 'authenticated has no execute on purge_school');
+select ok(not has_function_privilege('authenticated', 'public.purge_school(uuid)', 'execute') and not has_function_privilege('authenticated', 'private.purge_school(uuid)', 'execute'), 'authenticated has no execute on purge_school (public or private)');
 select ok(has_function_privilege('service_role', 'public.purge_school(uuid)', 'execute'), 'service_role may run purge_school');
 
 -- Run the job.
