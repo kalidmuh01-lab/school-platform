@@ -69,3 +69,15 @@ insert into public.memberships (school_id, user_id, role, status) values
   ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000013', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000014', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000015', 'school_admin', 'active');
+
+-- Domains (root domain placeholder: localhost; PLATFORM_ROOT_DOMAIN in the app).
+insert into public.school_domains (school_id, hostname, kind) values
+  ('5c000000-0000-0000-0000-000000000001', 'alpha.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000002', 'bravo.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000003', 'charlie.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000004', 'delta.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000005', 'echo.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000001', 'portal.alpha-academy.example', 'custom'),
+  ('5c000000-0000-0000-0000-000000000002', 'bravo-primary.example', 'custom');
+-- Alpha's custom domain is verified; Bravo's is still waiting for the DNS check.
+update public.school_domains set verified_at = now() where hostname = 'portal.alpha-academy.example';
