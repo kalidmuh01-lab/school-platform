@@ -29,9 +29,9 @@ export async function AppNav() {
   return (
     <nav aria-label={t.nav.menu} className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2 sm:px-6">
-        <Link href="/dashboard" className="flex shrink-0 items-center gap-2 rounded-md py-1 pr-2" aria-label={tenant.name}>
+        <Link href="/dashboard" className="flex shrink-0 items-center gap-2 rounded-md py-1 pr-2">
           <span aria-hidden className="grid size-8 place-items-center rounded-md bg-slate-900 text-sm font-semibold text-white">{initial}</span>
-          <span className="hidden max-w-48 truncate font-semibold sm:inline">{tenant.name}</span>
+          <span className="sr-only max-w-48 truncate font-semibold sm:not-sr-only">{tenant.name}</span>
         </Link>
         <div className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 text-sm">
           <Link href="/dashboard" className={link}>{t.nav.home}</Link>

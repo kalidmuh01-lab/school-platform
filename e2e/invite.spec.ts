@@ -31,7 +31,7 @@ test.describe("invitations", () => {
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    await page.getByRole("link", { name: "People" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "People" }).click();
     const email = `new.teacher.${Date.now()}@example.test`;
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Role").selectOption("teacher");
