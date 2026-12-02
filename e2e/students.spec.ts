@@ -49,7 +49,7 @@ test.describe("students", () => {
       await loginAdminWithNewMfa(page, "charlie.localhost", "admin.charlie");
       await page.goto(at("charlie.localhost", "/students/new"));
       // Add a hidden school_id pointing at Alpha, as an attacker would.
-      await page.locator("form").evaluate((f) => {
+      await page.locator("main form").evaluate((f) => {
         const i = document.createElement("input");
         i.type = "hidden"; i.name = "school_id"; i.value = "5c000000-0000-0000-0000-000000000001";
         f.appendChild(i);
