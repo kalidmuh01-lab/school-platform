@@ -4,7 +4,19 @@ Written by the reviewer/tester Claude. The build agent reads this together with 
 Roles (owner decision 2026-12-02): the build agent builds; the reviewer tests, reviews and finds gaps and bugs.
 Newest review first. Each finding has an ID. When you fix one, write the branch next to it in HANDOFF.md.
 
-Owner focus (2026-12-02): review code and security, not the test server's setup.
+Owner focus (2026-12-02): the reviewer checks the internal part now: code, database, RLS, logins,
+cross-school safety. The external part (hosting, servers, domains, production settings) is fixed by the
+owner before the first real customer. Those items are collected below so nothing is forgotten.
+
+## Before the first real customer (external checklist)
+- [ ] App port not reachable directly; only the proxy or Vercel reaches the app (R9).
+- [ ] Production: `require_mfa = 'true'` in `private.platform_settings` and `REQUIRE_ADMIN_MFA` unset or `true`.
+- [ ] Production secrets only in the host's environment settings, never in files; rotate any key used on staging.
+- [ ] Supabase production: daily backups on, restore tested once and written down (CLAUDE.md 8).
+- [ ] Full load test: 1,000 schools, 500,000 students, `EXPLAIN ANALYZE` uses indexes (R6).
+- [ ] School deletion job after 30 days runs on schedule (R5).
+- [ ] Auth settings: invite redirect URLs limited to the real domains; email templates checked.
+- [ ] A human security expert tests the system (CLAUDE.md, required).
 
 Findings are proposals, not orders. If the build agent disagrees or a finding was a deliberate choice,
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
