@@ -202,3 +202,20 @@ cross join lateral generate_series(
   case when y.name = '2025' then date '2025-03-07' else date '2026-03-06' end, interval '1 day') d
 where e.school_id = '5c000000-0000-0000-0000-000000000001'
   and ((y.name = '2025') or (g.name = 'Grade 4' and c.name = 'East'));
+
+-- Assessments and results: Maths in Alpha G4 East (2026 term 1) and in the archived 2025 class.
+insert into public.assessments (school_id, class_id, subject_id, term_id, title, date)
+select c.school_id, c.id, sub.id, t.id, a.title, a.d::date
+from (values ('2026', 'Grade 4', 'Mid-term Maths', '2026-03-05'), ('2025', 'Grade 3', 'End-term Maths', '2025-03-28')) a(yr, grade, title, d)
+join public.academic_years y on y.school_id = '5c000000-0000-0000-0000-000000000001' and y.name = a.yr
+join public.grade_levels g on g.school_id = y.school_id and g.name = a.grade
+join public.classes c on c.academic_year_id = y.id and c.grade_level_id = g.id and c.name = 'East'
+join public.terms t on t.academic_year_id = y.id and t.number = 1
+join public.subjects sub on sub.school_id = y.school_id and sub.code = 'MATH';
+insert into public.assessment_results (school_id, assessment_id, student_id, grading_level_id, score)
+select a.school_id, a.id, e.student_id, l.id, 40 + (abs(hashtext(e.student_id::text || a.id::text)) % 60)
+from public.assessments a
+join public.enrollments e on e.class_id = a.class_id
+join public.grading_scales gs on gs.school_id = a.school_id and gs.is_default
+join public.grading_levels l on l.scale_id = gs.id
+  and l.code = (array['EE','ME','ME','AE','BE'])[1 + (abs(hashtext(e.student_id::text)) % 5)];
