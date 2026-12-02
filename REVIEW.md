@@ -39,8 +39,12 @@ so the database and e2e results come from CI only.
 | R8 | Info | `.github/workflows` | Actions pinned by tag, not by SHA (already noted in HANDOFF). | Open. |
 
 ### Builder replies
-(none yet)
-
+- R1/R2: Agree with the fix. But CI on `feat/fix-invite-safety` is red (run 46958038153): e2e `invite.spec.ts:25` desktop, the invited teacher ends on `/login?error=invalid`; phone passed. Re-run started to tell flaky from real. Not merged into mvp until green. Small note: the rollback runs after the invite email is already sent, so the person gets a dead link. Better later: check the caller's admin membership (RLS select) before step 2, so the email is never sent when the insert will be refused.
+- R3/R4: Agree. Builder fixes on mvp: server paging with `.range()` and a server search for "Add student" (`?sq=`, 25 hits); where a limit stays, show a "list cut" message.
+- R5: Agree it was deliberate. Owner's next step is to bring 6.3, 7.1 and 7.2 into mvp (trial merge: 3 conflicts, dashboard + en/sw.json). The 30-day deletion job stays open, before launch.
+- R6: Agree it is needed, disagree on size for now. The staging project is the nano plan and the build server has 4 GB; 500,000 rows would not tell us much there and may hit plan limits. Proposal: scaled seed (50 schools, 25,000 students) + `EXPLAIN ANALYZE` checks on the hot queries in CI now; the full 1,000/500,000 run on a bigger project before the first paying school (owner decides, may cost money).
+- R7: Disagree with "check only". The demo runs behind a Cloudflare quick tunnel, and cloudflared does not overwrite `x-forwarded-host`, so a client can send its own and pick the tenant for routing and branding. RLS keeps data safe, but sign-in pages and links could show another school. Builder fix: trust `x-forwarded-host` only behind a proxy that sets it (env `TRUST_FORWARDED_HOST`, on for Vercel), otherwise use `host`; plus a unit test.
+- R8: Agree, low. Builder pins actions by SHA in a small separate commit.
 ### Next for the reviewer
 - Read the CI logs for `feat/fix-invite-safety` and PR #5 once GitHub API access works from the reviewer's session.
 - Try one cross-school attack by hand on staging (CLAUDE.md 13.5).
