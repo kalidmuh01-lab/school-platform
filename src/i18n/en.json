@@ -171,6 +171,7 @@
     "assessmentTitle": "Title",
     "score": "Score",
     "publish": "Publish report cards for this term",
-    "publishedOk": "Report cards published. Parents can see them now."
+    "publishedOk": "Report cards published. Parents can see them now.",
+    "duplicate": "A class with that name already exists in that grade."
   }
 }

@@ -30,7 +30,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
         <h1 className="text-2xl font-semibold">{t.classes.title}</h1>
         <Link href="/dashboard" className="text-sm underline">{t.classes.home}</Link>
       </header>
-      {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
+      {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{error === "duplicate" ? t.classes.duplicate : t.classes.error}</p>}
       {classes && classes.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">
           {classes.map((c) => (

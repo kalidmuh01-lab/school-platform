@@ -171,6 +171,7 @@
     "assessmentTitle": "Kichwa",
     "score": "Alama",
     "publish": "Chapisha ripoti za muhula huu",
-    "publishedOk": "Ripoti zimechapishwa. Wazazi wanaweza kuziona sasa."
+    "publishedOk": "Ripoti zimechapishwa. Wazazi wanaweza kuziona sasa.",
+    "duplicate": "Darasa lenye jina hilo tayari lipo katika kidato hicho."
   }
 }

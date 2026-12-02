@@ -41,7 +41,7 @@ export default async function ClassPage({ params, searchParams }: {
         <h1 className="text-2xl font-semibold">{cls.name} <span className="text-base font-normal text-slate-600">{one(cls.grade_levels)?.name} · {one(cls.academic_years)?.name}</span></h1>
         <Link href="/classes" className="text-sm underline">{t.classes.back}</Link>
       </header>
-      {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
+      {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{error === "duplicate" ? t.classes.duplicate : t.classes.error}</p>}
       <nav className="flex gap-3">
         <Link href={`/classes/${id}/attendance`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.attendance}</Link>
         <Link href={`/classes/${id}/grades`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.grades}</Link>
