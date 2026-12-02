@@ -77,6 +77,48 @@
     }
   },
   "nav": {
-    "members": "People"
+    "members": "People",
+    "students": "Students"
+  },
+  "students": {
+    "title": "Students",
+    "add": "Add student",
+    "search": "Search by name or admission number",
+    "searchButton": "Search",
+    "none": "No students found.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "admissionNumber": "Admission number",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "status": "Status",
+    "save": "Save",
+    "genders": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "statuses": {
+      "active": "Active",
+      "graduated": "Graduated",
+      "left": "Left"
+    },
+    "guardians": "Parents and guardians",
+    "relationship": "Relationship",
+    "link": "Link parent",
+    "unlink": "Remove",
+    "relationships": {
+      "mother": "Mother",
+      "father": "Father",
+      "guardian": "Guardian",
+      "other": "Other"
+    },
+    "errors": {
+      "invalid_input": "Please check the fields.",
+      "duplicate": "This admission number is already used.",
+      "forbidden": "You are not allowed to do this."
+    }
   }
 }

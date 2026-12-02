@@ -16,8 +16,11 @@ export default async function DashboardPage() {
           <button type="submit" className="rounded border border-slate-400 px-3 py-1 text-sm">{t.dashboard.signOut}</button>
         </form>
       </header>
-      {roles.includes("school_admin") && (
-        <nav><Link href="/members" className="underline">{t.nav.members}</Link></nav>
+      {tenant.kind === "school" && (
+        <nav className="flex gap-4">
+          <Link href="/students" className="underline">{t.nav.students}</Link>
+          {roles.includes("school_admin") && <Link href="/members" className="underline">{t.nav.members}</Link>}
+        </nav>
       )}
       <p data-testid="roles">
         {t.dashboard.yourRoles}{" "}

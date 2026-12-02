@@ -77,6 +77,48 @@
     }
   },
   "nav": {
-    "members": "Watu"
+    "members": "Watu",
+    "students": "Wanafunzi"
+  },
+  "students": {
+    "title": "Wanafunzi",
+    "add": "Ongeza mwanafunzi",
+    "search": "Tafuta kwa jina au nambari ya usajili",
+    "searchButton": "Tafuta",
+    "none": "Hakuna wanafunzi.",
+    "pages": "Kurasa",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "admissionNumber": "Nambari ya usajili",
+    "firstName": "Jina la kwanza",
+    "lastName": "Jina la ukoo",
+    "dateOfBirth": "Tarehe ya kuzaliwa",
+    "gender": "Jinsia",
+    "status": "Hali",
+    "save": "Hifadhi",
+    "genders": {
+      "female": "Kike",
+      "male": "Kiume"
+    },
+    "statuses": {
+      "active": "Hai",
+      "graduated": "Amehitimu",
+      "left": "Ameondoka"
+    },
+    "guardians": "Wazazi na walezi",
+    "relationship": "Uhusiano",
+    "link": "Unganisha mzazi",
+    "unlink": "Ondoa",
+    "relationships": {
+      "mother": "Mama",
+      "father": "Baba",
+      "guardian": "Mlezi",
+      "other": "Mwingine"
+    },
+    "errors": {
+      "invalid_input": "Tafadhali kagua sehemu.",
+      "duplicate": "Nambari hii ya usajili tayari inatumika.",
+      "forbidden": "Huruhusiwi kufanya hivi."
+    }
   }
 }
