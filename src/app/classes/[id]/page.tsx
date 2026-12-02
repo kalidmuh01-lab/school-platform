@@ -44,6 +44,7 @@ export default async function ClassPage({ params, searchParams }: {
     .select("id, access, membership_id, subjects(name)").eq("class_id", id).limit(100);
   const classProgram = one(cls.grade_levels)?.program_id ?? null;
   let teachers: { id: string; user_id: string }[] = [];
+  // Subjects of the class's own program plus whole-school subjects.
   let subjects: { id: string; name: string }[] = [];
   if (isAdmin) {
     const [{ data: tm }, { data: subs }] = await Promise.all([
@@ -51,7 +52,7 @@ export default async function ClassPage({ params, searchParams }: {
       supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name").limit(200),
     ]);
     teachers = tm ?? [];
-    subjects = (subs ?? []).filter((x) => !classProgram || x.program_id === null || x.program_id === classProgram);
+    subjects = (subs ?? []).filter((x) => x.program_id === null || x.program_id === classProgram);
   }
   const memberIds = new Set([...teachers.map((m) => m.id), ...(assignments ?? []).map((a) => a.membership_id)]);
   const { data: tms } = memberIds.size
