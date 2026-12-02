@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
 test.describe("year end", () => {
+  test.describe.configure({ retries: 0 });
+
   test("teachers and parents cannot open the year-end page", async ({ page }) => {
     await login(page, "alpha.localhost", "teacher.multi");
     await expect(page).toHaveURL(/\/dashboard$/);
