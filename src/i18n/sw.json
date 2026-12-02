@@ -78,7 +78,8 @@
   },
   "nav": {
     "members": "Watu",
-    "students": "Wanafunzi"
+    "students": "Wanafunzi",
+    "classes": "Madarasa"
   },
   "students": {
     "title": "Wanafunzi",
@@ -138,5 +139,38 @@
       "draft": "Rasimu",
       "published": "Imechapishwa"
     }
+  },
+  "classes": {
+    "title": "Madarasa",
+    "home": "Nyumbani",
+    "none": "Bado hakuna madarasa.",
+    "year": "Mwaka wa shule",
+    "level": "Kidato",
+    "name": "Jina la darasa",
+    "add": "Ongeza",
+    "back": "Rudi",
+    "error": "Haikufanikiwa. Angalia ulichoandika au ruhusa yako.",
+    "attendance": "Mahudhurio",
+    "grades": "Alama",
+    "students": "Wanafunzi wa darasa hili",
+    "noStudents": "Bado hakuna wanafunzi katika darasa hili.",
+    "addStudent": "Ongeza mwanafunzi",
+    "enroll": "Ongeza darasani",
+    "date": "Tarehe",
+    "show": "Onyesha",
+    "save": "Hifadhi",
+    "saved": "Imehifadhiwa.",
+    "statuses": {
+      "present": "Yupo",
+      "absent": "Hayupo",
+      "late": "Amechelewa",
+      "excused": "Ameruhusiwa"
+    },
+    "noAssessments": "Bado hakuna tathmini.",
+    "newAssessment": "Tathmini mpya",
+    "assessmentTitle": "Kichwa",
+    "score": "Alama",
+    "publish": "Chapisha ripoti za muhula huu",
+    "publishedOk": "Ripoti zimechapishwa. Wazazi wanaweza kuziona sasa."
   }
 }

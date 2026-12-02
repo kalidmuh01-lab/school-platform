@@ -1,0 +1,125 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireAccess } from "@/lib/session";
+import { UUID } from "@/lib/validate";
+
+// school_id always comes from the domain's school, never from the form. RLS decides who may write.
+
+async function schoolCtx() {
+  const ctx = await requireAccess();
+  if (ctx.tenant.kind !== "school") redirect("/dashboard");
+  return { ...ctx, tenant: ctx.tenant };
+}
+
+const id = (f: FormData, k: string) => {
+  const v = String(f.get(k) ?? "");
+  return UUID.test(v) ? v : null;
+};
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const date = (f: FormData, k: string) => {
+  const v = String(f.get(k) ?? "");
+  return ISO_DATE.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+};
+const text = (f: FormData, k: string, max: number) => {
+  const v = String(f.get(k) ?? "").trim();
+  return v.length >= 1 && v.length <= max ? v : null;
+};
+
+export async function createClass(formData: FormData): Promise<void> {
+  const { supabase, tenant, roles } = await schoolCtx();
+  if (!roles.includes("school_admin")) redirect("/classes");
+  const year = id(formData, "academicYearId");
+  const level = id(formData, "gradeLevelId");
+  const name = text(formData, "name", 50);
+  if (!year || !level || !name) redirect("/classes?error=invalid_input");
+  const { data, error } = await supabase.from("classes")
+    .insert({ school_id: tenant.schoolId, academic_year_id: year, grade_level_id: level, name }).select("id").single();
+  if (error || !data) redirect(`/classes?error=${error?.code === "23505" ? "duplicate" : "forbidden"}`);
+  redirect(`/classes/${data.id}`);
+}
+
+export async function enrollStudent(formData: FormData): Promise<void> {
+  const { supabase, tenant, roles } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const studentId = id(formData, "studentId");
+  if (!classId || !studentId || !roles.includes("school_admin")) redirect("/classes?error=invalid_input");
+  const { data: cls } = await supabase.from("classes").select("academic_year_id").eq("id", classId).maybeSingle();
+  if (!cls) redirect("/classes?error=forbidden");
+  const { error } = await supabase.from("enrollments").insert({
+    school_id: tenant.schoolId, class_id: classId, student_id: studentId, academic_year_id: cls.academic_year_id,
+  });
+  redirect(`/classes/${classId}${error ? `?error=${error.code === "23505" ? "duplicate" : "forbidden"}` : ""}`);
+}
+
+const ATTENDANCE = ["present", "absent", "late", "excused"] as const;
+
+export async function saveAttendance(formData: FormData): Promise<void> {
+  const { supabase, tenant, userId } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const day = date(formData, "date");
+  if (!classId || !day) redirect("/classes?error=invalid_input");
+  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", classId).limit(500);
+  const rows = (enrolled ?? []).flatMap(({ student_id }) => {
+    const status = String(formData.get(`s_${student_id}`) ?? "");
+    return (ATTENDANCE as readonly string[]).includes(status)
+      ? [{ school_id: tenant.schoolId, class_id: classId, student_id, date: day, status, recorded_by: userId }]
+      : [];
+  });
+  const { error } = rows.length
+    ? await supabase.from("attendance_records").upsert(rows, { onConflict: "student_id,date" })
+    : { error: null };
+  redirect(`/classes/${classId}/attendance?date=${day}&${error ? "error=forbidden" : "saved=1"}`);
+}
+
+export async function createAssessment(formData: FormData): Promise<void> {
+  const { supabase, tenant } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const subjectId = id(formData, "subjectId");
+  const termId = id(formData, "termId");
+  const title = text(formData, "title", 200);
+  const day = date(formData, "date");
+  if (!classId || !subjectId || !termId || !title || !day) redirect(`/classes/${classId ?? ""}/grades?error=invalid_input`);
+  const { data, error } = await supabase.from("assessments").insert({
+    school_id: tenant.schoolId, class_id: classId, subject_id: subjectId, term_id: termId, title, date: day,
+  }).select("id").single();
+  if (error || !data) redirect(`/classes/${classId}/grades?error=forbidden`);
+  redirect(`/assessments/${data.id}`);
+}
+
+export async function saveResults(formData: FormData): Promise<void> {
+  const { supabase, tenant, userId } = await schoolCtx();
+  const assessmentId = id(formData, "assessmentId");
+  if (!assessmentId) redirect("/classes?error=invalid_input");
+  const { data: a } = await supabase.from("assessments").select("class_id").eq("id", assessmentId).maybeSingle();
+  if (!a) redirect("/classes?error=forbidden");
+  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", a.class_id).limit(500);
+  const rows = (enrolled ?? []).flatMap(({ student_id }) => {
+    const level = String(formData.get(`l_${student_id}`) ?? "");
+    if (!UUID.test(level)) return [];
+    const raw = String(formData.get(`p_${student_id}`) ?? "").trim();
+    const score = raw === "" ? null : Number(raw);
+    if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) return [];
+    return [{ school_id: tenant.schoolId, assessment_id: assessmentId, student_id, grading_level_id: level, score, entered_by: userId }];
+  });
+  const { error } = rows.length
+    ? await supabase.from("assessment_results").upsert(rows, { onConflict: "assessment_id,student_id" })
+    : { error: null };
+  redirect(`/assessments/${assessmentId}?${error ? "error=forbidden" : "saved=1"}`);
+}
+
+/** Admin only (RLS requires MFA): creates or publishes a report card per enrolled student for a term. */
+export async function publishReportCards(formData: FormData): Promise<void> {
+  const { supabase, tenant, roles } = await schoolCtx();
+  const classId = id(formData, "classId");
+  const termId = id(formData, "termId");
+  if (!classId || !termId || !roles.includes("school_admin")) redirect("/classes?error=forbidden");
+  const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", classId).limit(500);
+  const rows = (enrolled ?? []).map(({ student_id }) => ({
+    school_id: tenant.schoolId, student_id, term_id: termId, status: "published",
+  }));
+  const { error } = rows.length
+    ? await supabase.from("report_cards").upsert(rows, { onConflict: "student_id,term_id" })
+    : { error: null };
+  redirect(`/classes/${classId}/grades?${error ? "error=forbidden" : "published=1"}`);
+}

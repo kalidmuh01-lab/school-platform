@@ -19,6 +19,7 @@ export default async function DashboardPage() {
       {tenant.kind === "school" && (
         <nav className="flex gap-4">
           <Link href="/students" className="underline">{t.nav.students}</Link>
+          {!(roles.length === 1 && roles[0] === "parent") && <Link href="/classes" className="underline">{t.nav.classes}</Link>}
           {roles.includes("school_admin") && <Link href="/members" className="underline">{t.nav.members}</Link>}
         </nav>
       )}

@@ -78,7 +78,8 @@
   },
   "nav": {
     "members": "People",
-    "students": "Students"
+    "students": "Students",
+    "classes": "Classes"
   },
   "students": {
     "title": "Students",
@@ -138,5 +139,38 @@
       "draft": "Draft",
       "published": "Published"
     }
+  },
+  "classes": {
+    "title": "Classes",
+    "home": "Home",
+    "none": "No classes yet.",
+    "year": "School year",
+    "level": "Grade",
+    "name": "Class name",
+    "add": "Add",
+    "back": "Back",
+    "error": "That did not work. Check the input or your access.",
+    "attendance": "Attendance",
+    "grades": "Grades",
+    "students": "Students in this class",
+    "noStudents": "No students in this class yet.",
+    "addStudent": "Add a student",
+    "enroll": "Add to class",
+    "date": "Date",
+    "show": "Show",
+    "save": "Save",
+    "saved": "Saved.",
+    "statuses": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused"
+    },
+    "noAssessments": "No assessments yet.",
+    "newAssessment": "New assessment",
+    "assessmentTitle": "Title",
+    "score": "Score",
+    "publish": "Publish report cards for this term",
+    "publishedOk": "Report cards published. Parents can see them now."
   }
 }
