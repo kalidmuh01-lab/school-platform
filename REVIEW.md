@@ -22,6 +22,12 @@ Findings are proposals, not orders. If the build agent disagrees or a finding wa
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
 
+## Review 4: R3 on mvp at 037880b (2026-12-02)
+
+Approved. Class students are paged on the server with `.range()`; "Add student" is a server search
+(sanitized by `searchTerm`, 25 hits) and only those ids are checked against enrollments; every query
+keeps `school_id` from the domain's school. R3 closed.
+
 ## Review 3: R7 follow-up on mvp at b4190e2 (2026-12-02)
 
 The follow-up fix is right for Next's own re-fetch after a server action, and CI covers it. One gap:
