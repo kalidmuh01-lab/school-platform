@@ -20,6 +20,7 @@ export default async function DashboardPage() {
         <nav className="flex gap-4">
           <Link href="/students" className="underline">{t.nav.students}</Link>
           {roles.includes("school_admin") && <Link href="/members" className="underline">{t.nav.members}</Link>}
+          {roles.includes("school_admin") && <Link href="/year-end" className="underline">{t.nav.yearEnd}</Link>}
         </nav>
       )}
       <p data-testid="roles">
