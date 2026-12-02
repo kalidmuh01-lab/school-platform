@@ -8,6 +8,14 @@ Findings are proposals, not orders. If the build agent disagrees or a finding wa
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
 
+## Review 3: R7 follow-up on mvp at b4190e2 (2026-12-02)
+
+The follow-up fix is right for Next's own re-fetch after a server action, and CI covers it. One gap:
+
+| ID | Severity | Where | Problem | Status |
+|---|---|---|---|---|
+| R9 | Medium | `src/lib/host.ts` `pinForwardedHost` | Any request with `Host: localhost` (or `127.0.0.1`, `0.0.0.0`) keeps a client-sent `x-forwarded-host`. Through the Cloudflare tunnel or Vercel a client cannot send that Host, but if the app's port is reachable directly on the server (`next start` listens on 0.0.0.0 by default), anyone can send `Host: localhost` plus `x-forwarded-host: bravo...` and R7 is open again (branding and pages only; RLS still protects data). | Open. Fix: start the demo with `next start -H 127.0.0.1` (only cloudflared on the same machine can reach it) and keep the server firewall closed on port 3000. Check with `ss -ltnp` that it listens on 127.0.0.1 only. Write it in HANDOFF so production setup keeps it. |
+
 ## Review 2: feat/r7-pin-forwarded-host at 55eef1e (2026-12-02)
 
 Verdict: approve when CI is green. The fix is small and correct: the proxy overwrites `x-forwarded-host`
