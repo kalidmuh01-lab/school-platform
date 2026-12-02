@@ -136,7 +136,8 @@ where s.slug in ('alpha', 'bravo', 'charlie', 'echo');
 insert into public.classes (school_id, academic_year_id, grade_level_id, name)
 select y.school_id, y.id, g.id, c.name
 from (values ('alpha', '2026', 'Grade 4', 'East'), ('alpha', '2026', 'Grade 4', 'West'), ('alpha', '2026', 'Grade 5', 'East'),
-             ('alpha', '2025', 'Grade 3', 'East'), ('bravo', '2026', 'Grade 2', 'Blue')) c(slug, yr, grade, name)
+             ('alpha', '2025', 'Grade 3', 'East'), ('bravo', '2026', 'Grade 2', 'Blue'),
+             ('echo', '2026', 'Grade 8', 'Green')) c(slug, yr, grade, name)
 join public.schools s on s.slug = c.slug
 join public.academic_years y on y.school_id = s.id and y.name = c.yr
 join public.grade_levels g on g.school_id = s.id and g.name = c.grade;
@@ -167,7 +168,8 @@ where (s.school_id = '5c000000-0000-0000-0000-000000000001' and s.status = 'acti
       or (y.name = '2026' and g.name = 'Grade 4' and c.name = 'West' and s.admission_number between 'A0021' and 'A0040')
       or (y.name = '2026' and g.name = 'Grade 5' and c.name = 'East' and s.admission_number between 'A0041' and 'A0059')
       or (y.name = '2025' and g.name = 'Grade 3' and c.name = 'East' and s.admission_number between 'A0001' and 'A0020')))
-   or (s.school_id = '5c000000-0000-0000-0000-000000000002');
+   or (s.school_id = '5c000000-0000-0000-0000-000000000002')
+   or (s.school_id = '5c000000-0000-0000-0000-000000000005');
 
 -- Timetable: 6 periods per day; a few entries for Alpha G4 East and G5 East, term 1 of 2026.
 insert into public.timetable_periods (school_id, name, starts_at, ends_at, sort_order)
@@ -230,3 +232,10 @@ from (values ('A0001', '2026', 'published', 'Works hard and helps others.', true
 join public.students s on s.admission_number = r.adm
 join public.academic_years y on y.school_id = s.school_id and y.name = r.yr
 join public.terms t on t.academic_year_id = y.id and t.number = 1;
+-- Bravo: a draft card (B001, 2026 term 1) that the publish test turns into a PDF.
+insert into public.report_cards (school_id, student_id, term_id, status, teacher_comment)
+select s.school_id, s.id, t.id, 'draft', 'Anajitahidi sana darasani.'
+from public.students s
+join public.academic_years y on y.school_id = s.school_id and y.name = '2026'
+join public.terms t on t.academic_year_id = y.id and t.number = 1
+where s.admission_number = 'B001';

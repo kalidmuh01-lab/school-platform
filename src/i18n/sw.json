@@ -83,7 +83,8 @@
     "settings": "Mipangilio",
     "home": "Nyumbani",
     "signOut": "Toka",
-    "menu": "Menyu kuu"
+    "menu": "Menyu kuu",
+    "yearEnd": "Funga mwaka"
   },
   "students": {
     "title": "Wanafunzi",
@@ -142,6 +143,40 @@
     "statuses": {
       "draft": "Rasimu",
       "published": "Imechapishwa"
+    },
+    "edit": "Hariri maoni",
+    "save": "Hifadhi maoni",
+    "publish": "Chapisha na tengeneza PDF",
+    "unpublish": "Rudisha kuwa rasimu",
+    "done": {
+      "saved": "Maoni yamehifadhiwa.",
+      "published": "Imechapishwa. Wazazi sasa wanaweza kuiona.",
+      "unpublished": "Imerudishwa kuwa rasimu."
+    },
+    "errors": {
+      "invalid_input": "Maoni ni marefu mno (herufi 1000 zaidi).",
+      "forbidden": "Huruhusiwi kufanya hivi."
+    }
+  },
+  "yearEnd": {
+    "title": "Funga mwaka wa shule",
+    "current": "Mwaka wa shule wa sasa",
+    "newName": "Jina la mwaka mpya wa shule",
+    "startsOn": "Siku ya kwanza",
+    "endsOn": "Siku ya mwisho",
+    "preview": "Onyesha muhtasari",
+    "previewTitle": "Kitakachotokea",
+    "promote": "Wanafunzi wanaopanda darasa moja",
+    "graduate": "Wanafunzi wanaohitimu",
+    "classes": "Madarasa mapya",
+    "warning": "Mwaka wa sasa utakuwa wa kusoma tu. Hili haliwezi kutenduliwa.",
+    "confirm": "Funga mwaka na upandishe wanafunzi",
+    "done": "Imekamilika. Mwaka mpya wa shule umefunguliwa.",
+    "errors": {
+      "invalid_input": "Tafadhali angalia jina na tarehe.",
+      "no_active_year": "Hakuna mwaka wa shule ulio wazi.",
+      "duplicate": "Mwaka wa shule wenye jina hili tayari upo.",
+      "failed": "Haikufanikiwa. Hakuna kilichobadilishwa."
     }
   },
   "classes": {

@@ -83,7 +83,8 @@
     "settings": "Settings",
     "home": "Home",
     "signOut": "Sign out",
-    "menu": "Main menu"
+    "menu": "Main menu",
+    "yearEnd": "Close year"
   },
   "students": {
     "title": "Students",
@@ -142,6 +143,40 @@
     "statuses": {
       "draft": "Draft",
       "published": "Published"
+    },
+    "edit": "Edit comment",
+    "save": "Save comment",
+    "publish": "Publish and make PDF",
+    "unpublish": "Unpublish",
+    "done": {
+      "saved": "Comment saved.",
+      "published": "Published. Parents can now see it.",
+      "unpublished": "Back to draft."
+    },
+    "errors": {
+      "invalid_input": "The comment is too long (1000 characters at most).",
+      "forbidden": "You are not allowed to do this."
+    }
+  },
+  "yearEnd": {
+    "title": "Close the school year",
+    "current": "Current school year",
+    "newName": "Name of the new school year",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "preview": "Show preview",
+    "previewTitle": "What will happen",
+    "promote": "Students moving up one grade",
+    "graduate": "Students graduating",
+    "classes": "New classes",
+    "warning": "The current year becomes read only. This cannot be undone.",
+    "confirm": "Close the year and move students up",
+    "done": "Done. The new school year is open.",
+    "errors": {
+      "invalid_input": "Please check the name and the dates.",
+      "no_active_year": "There is no open school year.",
+      "duplicate": "A school year with this name already exists.",
+      "failed": "It did not work. Nothing was changed."
     }
   },
   "classes": {
