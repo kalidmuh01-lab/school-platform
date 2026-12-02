@@ -28,7 +28,14 @@
   },
   "dashboard": {
     "yourRoles": "Your role:",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "studentsHint": "Records, parents and report cards",
+    "classesHint": "Attendance, grades and teachers",
+    "membersHint": "Invite teachers, parents and admins",
+    "settingsHint": "Years, terms, subjects and grading",
+    "childrenHint": "Attendance, grades and report cards",
+    "yearEndHint": "Move students up and archive the year",
+    "exportHint": "Download all school data as files"
   },
   "roles": {
     "school_admin": "School admin",

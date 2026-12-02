@@ -10,31 +10,43 @@ export default async function DashboardPage() {
   const title = tenant.kind === "school" ? tenant.name : t.login.platformAdmin;
   const isAdmin = roles.includes("school_admin");
   const onlyParent = roles.length === 1 && roles[0] === "parent";
-  const tile = "rounded border border-slate-300 p-4 text-lg font-medium hover:bg-slate-50";
+  const tiles = [
+    { href: "/students", label: t.nav.students, hint: onlyParent ? t.dashboard.childrenHint : t.dashboard.studentsHint, show: true },
+    { href: "/classes", label: t.nav.classes, hint: t.dashboard.classesHint, show: !onlyParent },
+    { href: "/members", label: t.nav.members, hint: t.dashboard.membersHint, show: isAdmin },
+    { href: "/settings", label: t.nav.settings, hint: t.dashboard.settingsHint, show: isAdmin },
+    { href: "/year-end", label: t.nav.yearEnd, hint: t.dashboard.yearEndHint, show: isAdmin },
+    { href: "/export", label: t.nav.dataExport, hint: t.dashboard.exportHint, show: isAdmin },
+  ].filter((x) => x.show);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 p-6">
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+    <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-10 sm:py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="hero-title text-3xl font-semibold sm:text-4xl">{title}</h1>
+          <p data-testid="roles" className="text-slate-600">
+            {t.dashboard.yourRoles}{" "}
+            {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}
+          </p>
+        </div>
         {tenant.kind !== "school" && (
           <form action="/logout" method="post">
-            <button type="submit" className="rounded border border-slate-400 px-3 py-1 text-sm">{t.dashboard.signOut}</button>
+            <button type="submit" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm">{t.dashboard.signOut}</button>
           </form>
         )}
       </header>
       {tenant.kind === "school" && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Link href="/students" className={tile}><span aria-hidden>→ </span>{t.nav.students}</Link>
-          {!onlyParent && <Link href="/classes" className={tile}><span aria-hidden>→ </span>{t.nav.classes}</Link>}
-          {isAdmin && <Link href="/year-end" className={tile}><span aria-hidden>→ </span>{t.nav.yearEnd}</Link>}
-          {isAdmin && <Link href="/settings" className={tile}><span aria-hidden>→ </span>{t.nav.settings}</Link>}
-          {isAdmin && <Link href="/export" className={tile}><span aria-hidden>→ </span>{t.nav.dataExport}</Link>}
-        </div>
+        <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2">
+          {tiles.map((x) => (
+            <li key={x.href} className="bg-white">
+              <Link href={x.href} className="flex h-full flex-col gap-1 p-5 hover:bg-slate-50 sm:p-6">
+                <span className="text-lg font-semibold">{x.label}</span>
+                <span className="text-sm text-slate-600">{x.hint}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
-      <p data-testid="roles">
-        {t.dashboard.yourRoles}{" "}
-        {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}
-      </p>
     </main>
   );
 }
