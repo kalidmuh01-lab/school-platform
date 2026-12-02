@@ -57,12 +57,19 @@ test.describe("report cards", () => {
     await third.close();
   });
 
+});
+
+test.describe("report cards: changes", () => {
+  // These change data or enroll MFA, so they run once (desktop) and never retry.
+  test.describe.configure({ retries: 0 });
+
   test("a teacher edits a draft comment of their own class", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
     await login(page, "alpha.localhost", "teacher.multi");
     await page.goto(at("alpha.localhost", "/students?q=A0002"));
     await page.getByRole("link", { name: /A0002/ }).click();
     await page.getByRole("link", { name: /Term 1 · Draft/ }).click();
+    await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
     await page.getByLabel("Edit comment").fill("Reads every day.");
     await page.getByRole("button", { name: "Save comment" }).click();
     await expect(page.getByRole("status")).toHaveText("Comment saved.");
@@ -77,6 +84,7 @@ test.describe("report cards", () => {
     await page.goto(at("bravo.localhost", "/students?q=B001"));
     await page.getByRole("link", { name: /B001/ }).click();
     await page.getByRole("link", { name: /Muhula 1 · Rasimu/ }).click();
+    await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
     const cardUrl = page.url();
     await page.getByRole("button", { name: "Chapisha na tengeneza PDF" }).click();
     await expect(page.getByRole("status")).toContainText("Imechapishwa");
