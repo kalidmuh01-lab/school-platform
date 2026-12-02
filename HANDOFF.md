@@ -46,6 +46,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 - 2026-12-02: Open question to owner: mark approved parts as PRs with label "godkand"? (Waiting.)
 - 2026-12-02: GitHub (this file) is the build agent's second memory. Update it after every decision, PR and stop.
 
+- 2026-12-02: Owner: always the safest and simplest option. Import from file only (xlsx/csv), no Google API, no PDF reading. Spec: docs/spec-import.md. Build after R4 and R8.
+
 ## Safety checks
 - #1 (2026-12-02): OK. CI gates all jobs (ci-ok), permissions read-only, secrets masked, guards tested good+bad, .env.example empty, no secrets in history (all branches), mergeable. Known limit: static guards can be bypassed by split strings; reviewer step 13.3 still needed. Note: actions pinned by tag, not SHA.
 
