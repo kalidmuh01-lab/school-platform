@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
+// Bravo is a Swahili school, so the UI text below is Swahili.
 // R3: the class page is paged on the server and "Add student" is a server search (?sq=).
 test.describe("class page", () => {
   test("a teacher sees the class list and count but no student search", async ({ page }) => {
@@ -21,13 +22,13 @@ test.describe("class page", () => {
       await page.getByRole("link", { name: /Blue/ }).click();
       const classUrl = at("bravo.localhost", new URL(page.url()).pathname);
       await expect(page.locator("#students")).toContainText("(12)");
-      await expect(page.getByText("Search to find a student to add.")).toBeVisible();
+      await expect(page.getByText("Tafuta ili kupata mwanafunzi wa kuongeza.")).toBeVisible();
 
       // Everyone in Bravo is already in Blue: a search finds nobody to add.
-      await page.getByPlaceholder("Search student by name or admission number").fill("B001");
-      await page.getByRole("button", { name: "Search", exact: true }).click();
+      await page.getByPlaceholder("Tafuta mwanafunzi kwa jina au namba ya usajili").fill("B001");
+      await page.getByRole("button", { name: "Tafuta", exact: true }).click();
       await expect(page).toHaveURL(/sq=B001/);
-      await expect(page.getByText("No matching students who can be added.")).toBeVisible();
+      await expect(page.getByText("Hakuna mwanafunzi anayeweza kuongezwa.")).toBeVisible();
 
       // Filter syntax in the search is harmless.
       await page.goto(`${classUrl}?sq=${encodeURIComponent("a,school_id.neq.x")}`);
@@ -35,19 +36,19 @@ test.describe("class page", () => {
 
       // A new student shows up in the search and can be added.
       await page.goto(at("bravo.localhost", "/students/new"));
-      await page.getByLabel("Admission number").fill("B900");
-      await page.getByLabel("First name").fill("Zed");
-      await page.getByLabel("Last name").fill("Newpupil");
-      await page.getByRole("button", { name: "Save" }).click();
+      await page.getByLabel("Nambari ya usajili").fill("B900");
+      await page.getByLabel("Jina la kwanza").fill("Zed");
+      await page.getByLabel("Jina la ukoo").fill("Newpupil");
+      await page.getByRole("button", { name: "Hifadhi" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zed Newpupil");
       await page.goto(`${classUrl}?sq=Newpupil`);
-      await expect(page.getByLabel("Add a student")).toContainText("Newpupil, Zed (B900)");
-      await page.getByRole("button", { name: "Add to class" }).click();
+      await expect(page.getByLabel("Ongeza mwanafunzi")).toContainText("Newpupil, Zed (B900)");
+      await page.getByRole("button", { name: "Ongeza darasani" }).click();
       await expect(page.locator("#students")).toContainText("(13)");
       await expect(page.getByRole("link", { name: "Newpupil, Zed" })).toBeVisible();
       // Once enrolled, the same search offers nobody.
       await page.goto(`${classUrl}?sq=Newpupil`);
-      await expect(page.getByText("No matching students who can be added.")).toBeVisible();
+      await expect(page.getByText("Hakuna mwanafunzi anayeweza kuongezwa.")).toBeVisible();
     });
   });
 });
