@@ -121,7 +121,7 @@ create trigger protect_school_fields before update on public.schools
 alter table public.memberships enable row level security;
 alter table public.memberships force row level security;
 
-revoke all on public.memberships from anon;
+revoke all on public.memberships from anon, authenticated, service_role;
 grant select, insert, update on public.memberships to authenticated;
 grant select, insert, update, delete on public.memberships to service_role;
 
