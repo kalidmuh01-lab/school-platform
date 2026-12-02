@@ -50,7 +50,7 @@ test.describe("sign in", () => {
   test("a user from another school is signed out with a message", async ({ page }) => {
     await login(page, "alpha.localhost", "teacher.bravo");
     await expect(page).toHaveURL(/\/login\?error=no_membership/);
-    await expect(page.getByRole("alert")).toContainText("do not have access");
+    await expect(page.locator("main").getByRole("alert")).toContainText("do not have access");
     await page.goto(at("alpha.localhost", "/dashboard"));
     await expect(page).toHaveURL(/\/login$/);
   });
@@ -105,7 +105,7 @@ test.describe("two-step sign-in for admins", () => {
     const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page.getByRole("alert")).toContainText("Wrong code");
+    await expect(page.locator("main").getByRole("alert")).toContainText("Wrong code");
     // A failed attempt starts a new enrollment with a new secret.
     const secret2 = (await page.getByTestId("totp-secret").textContent())!.trim();
     expect(secret2).not.toBe(secret);
@@ -125,4 +125,15 @@ test("login page has no accessibility violations", async ({ page }) => {
   await page.goto(at("alpha.localhost", "/login"));
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("a login form posted from another site is refused (login CSRF)", async ({ request }) => {
+  const res = await request.post(at("alpha.localhost", "/login/submit"), {
+    form: { email: "teacher.multi@example.test", password: PASSWORD },
+    headers: { origin: "http://evil.test" },
+    maxRedirects: 0,
+  });
+  expect(res.status()).toBe(303);
+  expect(res.headers()["location"]).toBe("/login?error=invalid");
+  expect(res.headers()["set-cookie"] ?? "").not.toContain("auth-token");
 });

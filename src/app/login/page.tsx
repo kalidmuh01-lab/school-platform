@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
-import { signIn } from "./actions";
 
 const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out"] as const;
 type ErrorKey = (typeof ERRORS)[number];
@@ -26,7 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {t.login.errors[error]}
         </p>
       )}
-      <form action={signIn} className="flex flex-col gap-4">
+      <form action="/login/submit" method="post" className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t.login.email}
           <input name="email" type="email" autoComplete="email" required maxLength={320}
