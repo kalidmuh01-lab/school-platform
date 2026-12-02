@@ -187,7 +187,14 @@
     "accessView": "View only",
     "assign": "Assign",
     "removeTeacher": "Remove",
-    "noTeacherMembers": "Invite a teacher under People first."
+    "noTeacherMembers": "Invite a teacher under People first.",
+    "studentSearch": "Search student by name or admission number",
+    "studentSearchButton": "Search",
+    "noMatches": "No matching students who can be added.",
+    "searchHint": "Search to find a student to add.",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Pages"
   },
   "settings": {
     "title": "Settings",

@@ -187,7 +187,14 @@
     "accessView": "Kuona tu",
     "assign": "Panga",
     "removeTeacher": "Ondoa",
-    "noTeacherMembers": "Kwanza mwalike mwalimu chini ya Watu."
+    "noTeacherMembers": "Kwanza mwalike mwalimu chini ya Watu.",
+    "studentSearch": "Tafuta mwanafunzi kwa jina au namba ya usajili",
+    "studentSearchButton": "Tafuta",
+    "noMatches": "Hakuna mwanafunzi anayeweza kuongezwa.",
+    "searchHint": "Tafuta ili kupata mwanafunzi wa kuongeza.",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "pages": "Kurasa"
   },
   "settings": {
     "title": "Mipangilio",

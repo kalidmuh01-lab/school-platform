@@ -4,17 +4,24 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
-import { UUID } from "@/lib/validate";
+import { pageCount, pageParam, pageRange } from "@/lib/paging";
+import { searchTerm, UUID } from "@/lib/validate";
 import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
 
+const PAGE_SIZE = 50;
+const SEARCH_SIZE = 25;
+
 export default async function ClassPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; page?: string; sq?: string }>;
 }) {
   const { supabase, tenant, roles } = await requireAccess();
   if (tenant.kind !== "school") redirect("/dashboard");
   const t = getDictionary(tenantLocale(tenant));
   const { id } = await params;
-  const { error } = await searchParams;
+  const sp = await searchParams;
+  const { error } = sp;
+  const page = pageParam(sp.page);
+  const sq = searchTerm(sp.sq);
   if (!UUID.test(id)) notFound();
   const { data: cls } = await supabase.from("classes")
     .select("id, name, academic_year_id, academic_years(name), grade_levels(name, program_id)")
@@ -22,21 +29,35 @@ export default async function ClassPage({ params, searchParams }: {
   if (!cls) notFound();
   const isAdmin = roles.includes("school_admin");
 
-  const { data: enrolled } = await supabase.from("enrollments")
-    .select("id, students(id, first_name, last_name, admission_number)").eq("class_id", id).limit(500);
-  // Students not yet in any class this year (admin only).
+  // Students in this class, paged on the server (CLAUDE.md 9.5).
+  const [from, to] = pageRange(page, PAGE_SIZE);
+  const { data: enrolledRows, count: enrolledCount } = await supabase.from("students")
+    .select("id, first_name, last_name, admission_number, enrollments!inner(class_id)", { count: "exact" })
+    .eq("school_id", tenant.schoolId).eq("enrollments.class_id", id)
+    .order("last_name").order("first_name").order("id")
+    .range(from, to);
+  const enrolled = enrolledRows ?? [];
+  const pages = pageCount(enrolledCount, PAGE_SIZE);
+  const href = (p: number) => `/classes/${id}?page=${p}${sq ? `&sq=${encodeURIComponent(sq)}` : ""}#students`;
+
+  // "Add student": server search, max 25 hits, then drop the ones already in a class of this program this year.
   let candidates: { id: string; first_name: string; last_name: string; admission_number: string }[] = [];
-  if (isAdmin) {
-    // One class per program per year: hide students already in a class of this program.
-    const program = one(cls.grade_levels)?.program_id ?? null;
-    let takenQ = supabase.from("enrollments").select("student_id")
-      .eq("school_id", tenant.schoolId).eq("academic_year_id", cls.academic_year_id).limit(5000);
-    takenQ = program ? takenQ.eq("program_id", program) : takenQ.is("program_id", null);
-    const { data: taken } = await takenQ;
-    const takenIds = new Set((taken ?? []).map((r) => r.student_id));
-    const { data: all } = await supabase.from("students").select("id, first_name, last_name, admission_number")
-      .eq("school_id", tenant.schoolId).eq("status", "active").order("last_name").limit(500);
-    candidates = (all ?? []).filter((s) => !takenIds.has(s.id));
+  if (isAdmin && sq) {
+    const { data: hits } = await supabase.from("students").select("id, first_name, last_name, admission_number")
+      .eq("school_id", tenant.schoolId).eq("status", "active")
+      .or(`first_name.ilike.%${sq}%,last_name.ilike.%${sq}%,admission_number.ilike.%${sq}%`)
+      .order("last_name").order("first_name").order("id").limit(SEARCH_SIZE);
+    const hitIds = (hits ?? []).map((h) => h.id);
+    if (hitIds.length) {
+      // One class per program per year: hide students already in a class of this program.
+      const program = one(cls.grade_levels)?.program_id ?? null;
+      let takenQ = supabase.from("enrollments").select("student_id")
+        .eq("school_id", tenant.schoolId).eq("academic_year_id", cls.academic_year_id).in("student_id", hitIds);
+      takenQ = program ? takenQ.eq("program_id", program) : takenQ.is("program_id", null);
+      const { data: taken } = await takenQ;
+      const takenIds = new Set((taken ?? []).map((r) => r.student_id));
+      candidates = (hits ?? []).filter((h) => !takenIds.has(h.id));
+    }
   }
 
   // Teachers of this class. Admins see all; a teacher only sees own rows (RLS).
@@ -119,27 +140,45 @@ export default async function ClassPage({ params, searchParams }: {
           </form>
         ) : <p className="text-sm text-slate-600">{t.classes.noTeacherMembers}</p>)}
       </section>
-      <h2 className="text-lg font-semibold">{t.classes.students}</h2>
-      {enrolled && enrolled.length > 0 ? (
+      <h2 id="students" className="text-lg font-semibold">{t.classes.students} <span className="text-base font-normal text-slate-600">({enrolledCount ?? 0})</span></h2>
+      {enrolled.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">
-          {enrolled.map((e) => { const st = one(e.students); return st && (
-            <li key={e.id} className="flex justify-between gap-3 p-3">
+          {enrolled.map((st) => (
+            <li key={st.id} className="flex justify-between gap-3 p-3">
               <Link href={`/students/${st.id}`} className="underline">{st.last_name}, {st.first_name}</Link>
               <span className="text-sm text-slate-600">{st.admission_number}</span>
             </li>
-          ); })}
+          ))}
         </ul>
       ) : <p className="text-slate-600">{t.classes.noStudents}</p>}
-      {isAdmin && candidates.length > 0 && (
-        <form action={enrollStudent} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <input type="hidden" name="classId" value={id} />
-          <label className="flex flex-1 flex-col text-sm">{t.classes.addStudent}
-            <select name="studentId" required className="rounded border border-slate-400 p-2">
-              {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
-            </select>
-          </label>
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.enroll}</button>
-        </form>
+      {pages > 1 && (
+        <nav className="flex items-center justify-between text-sm" aria-label={t.classes.pages}>
+          {page > 0 ? <Link href={href(page - 1)} className="underline">{t.classes.previous}</Link> : <span />}
+          <span>{page + 1} / {pages}</span>
+          {page + 1 < pages ? <Link href={href(page + 1)} className="underline">{t.classes.next}</Link> : <span />}
+        </nav>
+      )}
+      {isAdmin && (
+        <section id="add-student" className="flex flex-col gap-2">
+          <form className="flex gap-2" role="search" action={`/classes/${id}#add-student`}>
+            <label className="sr-only" htmlFor="sq">{t.classes.studentSearch}</label>
+            <input id="sq" name="sq" defaultValue={sq ?? ""} placeholder={t.classes.studentSearch} maxLength={50}
+              className="flex-1 rounded border border-slate-400 p-2 text-base" />
+            <button type="submit" className="rounded border border-slate-400 px-3">{t.classes.studentSearchButton}</button>
+          </form>
+          {!sq ? <p className="text-sm text-slate-600">{t.classes.searchHint}</p>
+            : candidates.length > 0 ? (
+            <form action={enrollStudent} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <input type="hidden" name="classId" value={id} />
+              <label className="flex flex-1 flex-col text-sm">{t.classes.addStudent}
+                <select name="studentId" required className="rounded border border-slate-400 p-2">
+                  {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
+                </select>
+              </label>
+              <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.enroll}</button>
+            </form>
+          ) : <p className="text-sm text-slate-600">{t.classes.noMatches}</p>}
+        </section>
       )}
     </main>
   );
