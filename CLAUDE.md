@@ -187,7 +187,7 @@ Run with Playwright against the running app, using several school subdomains (fo
 
 Do not build the whole system at once. Build in small pull requests, as many as needed. Each table, each role and each feature gets its own pull request. Do not start a step until the previous one is merged and passes all tests.
 
-0. **CI/CD first, before any feature.** GitHub Actions runs every test suite and guard on every push and every pull request: typecheck, lint, static guards, a fresh local Supabase with all migrations and seed, pgTAP, unit, integration and Playwright tests. A failing check blocks the merge. Vercel gives each pull request a preview deploy, and `main` deploys to production. The CI pipeline is the very first pull request.
+0. **CI/CD first, before any feature.** GitHub Actions runs every test suite and guard on every push and every pull request: typecheck, lint, static guards, a fresh local Supabase with all migrations and seed, pgTAP, unit, integration and Playwright tests. A failing check blocks the merge. Do not set up, configure or touch Vercel or any deployment. The reviewer handles all deployment. The CI pipeline is the very first pull request.
 1. Security foundation: RLS helpers, the coverage guard and the access matrix, then schools, domains, profiles, memberships, invitations, logins and MFA, each as its own pull request
 2. Students and teachers
 3. Classes, subjects, terms and timetable
@@ -204,7 +204,7 @@ Do not build the whole system at once. Build in small pull requests, as many as 
 - Keep pull requests small: one table, one role or one feature each. Never one big pull request for many parts.
 - Every push and every pull request runs the full CI test suite. Test in detail, not only the happy path.
 - The description lists what was built, which tests were added, the test results, and any security concern.
-- The build agent never merges. The reviewer reruns all tests, reviews the code and merges only what passes. `main` deploys to production.
+- The build agent never merges and never deploys. The reviewer reruns all tests, reviews the code, merges only what passes, and handles Vercel and production.
 
 ## 12. Definition of done for every pull request
 
@@ -229,14 +229,14 @@ Do not build the whole system at once. Build in small pull requests, as many as 
 
 You have no memory between sessions. The repo is your memory.
 
-1. At the start of every session, read CLAUDE.md and HANDOFF.md before doing anything else.
+1. At the start of every session, read CLAUDE.md and HANDOFF.md first.
 2. Work on one pull request per session.
-3. Commit often. Commit unfinished work as WIP before you stop. Never leave work uncommitted.
-4. Update HANDOFF.md after every pull request and before every stop. It lists: PRs in merge order, CI status, what is done, what is next, and open problems.
-5. Never rewrite or refactor code that already passes CI unless asked.
+3. Commit often. Commit unfinished work as WIP before you stop.
+4. Update HANDOFF.md after every PR and before every stop: PRs in merge order, CI status, done, next, open problems.
+5. Never refactor code that already passes CI unless asked.
 6. Fix failing CI with the smallest change. Read only the failing log lines.
 7. Batch fixes and push once per branch.
-8. Send one short status every 30 minutes, not after every step.
+8. One short status every 30 minutes.
 
 ## 15. Before the first paying school
 
