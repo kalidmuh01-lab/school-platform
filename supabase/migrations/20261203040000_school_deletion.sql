@@ -21,7 +21,7 @@ as $$
       and s.leaving_requested_at <= now() - interval '30 days');
 $$;
 
-create or replace function public.school_deletion_due()
+create or replace function private.school_deletion_due()
 returns table (school_id uuid, slug text, leaving_requested_at timestamptz)
 language sql
 stable
@@ -38,7 +38,7 @@ as $$
 $$;
 
 -- Returns true when the school was deleted, false when it is not due (nothing happens).
-create or replace function public.purge_school(p_school uuid)
+create or replace function private.purge_school(p_school uuid)
 returns boolean
 language plpgsql
 security definer
@@ -65,8 +65,29 @@ begin
 end;
 $$;
 
-revoke all on function private.school_is_due(uuid) from public, anon, authenticated;
+-- API wrappers: security invoker (the coverage guard forbids definer functions in public).
+-- Only service_role may execute them, and only service_role may execute the private functions.
+create or replace function public.school_deletion_due()
+returns table (school_id uuid, slug text, leaving_requested_at timestamptz)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$ select * from private.school_deletion_due(); $$;
+
+create or replace function public.purge_school(p_school uuid)
+returns boolean
+language sql
+security invoker
+set search_path = ''
+as $$ select private.purge_school(p_school); $$;
+
+revoke all on function private.school_is_due(uuid) from public, anon, authenticated, service_role;
+revoke all on function private.school_deletion_due() from public, anon, authenticated;
+revoke all on function private.purge_school(uuid) from public, anon, authenticated;
 revoke all on function public.school_deletion_due() from public, anon, authenticated;
 revoke all on function public.purge_school(uuid) from public, anon, authenticated;
+grant execute on function private.school_deletion_due() to service_role;
+grant execute on function private.purge_school(uuid) to service_role;
 grant execute on function public.school_deletion_due() to service_role;
 grant execute on function public.purge_school(uuid) to service_role;
