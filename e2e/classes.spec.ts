@@ -20,6 +20,7 @@ test.describe("class page", () => {
       await loginAdminWithNewMfa(page, "bravo.localhost", "admin.bravo");
       await page.goto(at("bravo.localhost", "/classes"));
       await page.getByRole("link", { name: /Blue/ }).click();
+      await expect(page).toHaveURL(/\/classes\/[0-9a-f-]{36}/);
       const classUrl = at("bravo.localhost", new URL(page.url()).pathname);
       await expect(page.locator("#students")).toContainText("(12)");
       await expect(page.getByText("Tafuta ili kupata mwanafunzi wa kuongeza.")).toBeVisible();
