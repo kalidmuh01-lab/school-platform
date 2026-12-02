@@ -35,3 +35,11 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 ## Open problems
 - Branch protection needs a paid plan for a private repo.
 - CLAUDE.md sections 3, 10, 11 still mention Vercel; owner decided no Vercel for now.
+
+## Owner decisions (the memory between sessions, newest last)
+- 2026-12-02: No Vercel and no deployment from the build agent. Test = GitHub Actions + Supabase staging project (fake data).
+- 2026-12-02: Build agent role: build and test in staging only. When every test passes, push the part as approved. The reviewer Claude takes approved parts to production with Vercel. Build agent never merges, never deploys.
+- 2026-12-02: CLAUDE.md sections 10, 11, 14 updated by owner (commit e7c7557).
+- 2026-12-02: Run NO code until the owner writes "Kör". (Waiting.)
+- 2026-12-02: Open question to owner: mark approved parts as PRs with label "godkand"? (Waiting.)
+- 2026-12-02: GitHub (this file) is the build agent's second memory. Update it after every decision, PR and stop.
