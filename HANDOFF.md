@@ -6,7 +6,7 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 
 | # | Branch | Step | CI |
 |---|---|---|---|
-| 1 | feat/0-ci-pipeline | 0 CI/CD pipeline | green |
+| 1 | feat/0-ci-pipeline | 0 CI/CD pipeline | green, safety-checked 2026-12-02 |
 | 2 | feat/1-1-security-foundation | 1.1 schools, profiles, audit log, RLS guard | green |
 | 3 | feat/1-2-memberships | 1.2 memberships, roles, access matrix | green |
 | 4 | feat/1-3-school-domains | 1.3 school domains, host lookup | green |
@@ -30,7 +30,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 
 ## Next
 - Reviewer merges #1 to #4 in order.
-- Open PRs for 1.4 onwards, one at a time, in the order above.
+- Safety-check #2, #3, #4 one per session, in order. Fix only real problems, smallest change.
+- Open no PR for 1.4 onwards until #1 to #4 are fully safe. Then one at a time, in order.
 
 ## Open problems
 - Branch protection needs a paid plan for a private repo.
@@ -40,6 +41,9 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 - 2026-12-02: No Vercel and no deployment from the build agent. Test = GitHub Actions + Supabase staging project (fake data).
 - 2026-12-02: Build agent role: build and test in staging only. When every test passes, push the part as approved. The reviewer Claude takes approved parts to production with Vercel. Build agent never merges, never deploys.
 - 2026-12-02: CLAUDE.md sections 10, 11, 14 updated by owner (commit e7c7557).
-- 2026-12-02: Run NO code until the owner writes "Kör". (Waiting.)
+- 2026-12-02: Owner wrote "Kör": no duplicates, no extra work, read first, go in order, one PR at a time. Better 4 fully safe PRs than 7 at once.
 - 2026-12-02: Open question to owner: mark approved parts as PRs with label "godkand"? (Waiting.)
 - 2026-12-02: GitHub (this file) is the build agent's second memory. Update it after every decision, PR and stop.
+
+## Safety checks
+- #1 (2026-12-02): OK. CI gates all jobs (ci-ok), permissions read-only, secrets masked, guards tested good+bad, .env.example empty, no secrets in history (all branches), mergeable. Known limit: static guards can be bypassed by split strings; reviewer step 13.3 still needed. Note: actions pinned by tag, not SHA.
