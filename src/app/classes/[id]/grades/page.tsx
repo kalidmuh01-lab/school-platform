@@ -22,9 +22,13 @@ export default async function GradesPage({ params, searchParams }: {
   const [{ data: assessments }, { data: subjects }, { data: terms }] = await Promise.all([
     supabase.from("assessments").select("id, title, date, subjects(name), terms(number)").eq("class_id", id).order("date", { ascending: false }).limit(200),
     supabase.from("subjects").select("id, name").eq("school_id", tenant.schoolId).order("name"),
-    supabase.from("terms").select("id, number").eq("academic_year_id", cls.academic_year_id).order("number"),
+    supabase.from("terms").select("id, number, starts_on, ends_on").eq("academic_year_id", cls.academic_year_id).order("number"),
   ]);
   const today = new Date().toISOString().slice(0, 10);
+  // Default to the term we are in now, else the latest one that has started, else the first.
+  const termList = terms ?? [];
+  const currentTerm = termList.find((x) => x.starts_on <= today && today <= x.ends_on)
+    ?? [...termList].reverse().find((x) => x.starts_on <= today) ?? termList[0];
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
@@ -56,7 +60,7 @@ export default async function GradesPage({ params, searchParams }: {
             </select>
           </label>
           <label className="flex flex-col text-sm">{t.reportCards.term}
-            <select name="termId" required className="rounded border border-slate-400 p-2">
+            <select name="termId" required defaultValue={currentTerm?.id} className="rounded border border-slate-400 p-2">
               {(terms ?? []).map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
             </select>
           </label>
@@ -73,7 +77,7 @@ export default async function GradesPage({ params, searchParams }: {
         <form action={publishReportCards} className="flex flex-col gap-2 rounded border border-slate-300 p-3 sm:flex-row sm:items-end">
           <input type="hidden" name="classId" value={id} />
           <label className="flex flex-col text-sm">{t.reportCards.term}
-            <select name="termId" required className="rounded border border-slate-400 p-2">
+            <select name="termId" required defaultValue={currentTerm?.id} className="rounded border border-slate-400 p-2">
               {(terms ?? []).map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
             </select>
           </label>
