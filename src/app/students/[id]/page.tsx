@@ -3,6 +3,8 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
+import Link from "next/link";
+import { cardsForStudent } from "@/lib/report-cards";
 import { linkGuardian, unlinkGuardian } from "../actions";
 
 export default async function StudentPage({ params, searchParams }: {
@@ -22,6 +24,7 @@ export default async function StudentPage({ params, searchParams }: {
   if (!s) notFound();
   await supabase.rpc("log_view", { p_table: "students", p_id: s.id });
 
+  const cards = await cardsForStudent(supabase, tenant.schoolId, s.id);
   const isAdmin = roles.includes("school_admin");
   const hasError = (await searchParams).error === "forbidden";
   const { data: links } = isAdmin
@@ -47,6 +50,20 @@ export default async function StudentPage({ params, searchParams }: {
         <dt className="font-medium">{t.students.gender}</dt><dd>{s.gender ? t.students.genders[s.gender as "female" | "male"] : "-"}</dd>
         <dt className="font-medium">{t.students.status}</dt><dd>{t.students.statuses[s.status as "active" | "graduated" | "left"]}</dd>
       </dl>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t.reportCards.list}</h2>
+        {cards.length ? (
+          <ul className="flex flex-col gap-1 text-sm">
+            {cards.map((c) => (
+              <li key={c.id}>
+                <Link href={`/report-cards/${c.id}`} className="underline">
+                  {c.yearName} · {t.reportCards.term} {c.termNumber} · {t.reportCards.statuses[c.status]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-slate-600">{t.reportCards.none}</p>}
+      </section>
       {isAdmin && (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t.students.guardians}</h2>

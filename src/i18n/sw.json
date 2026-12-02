@@ -120,5 +120,23 @@
       "duplicate": "Nambari hii ya usajili tayari inatumika.",
       "forbidden": "Huruhusiwi kufanya hivi."
     }
+  },
+  "reportCards": {
+    "title": "Ripoti ya mwanafunzi",
+    "list": "Ripoti za mwanafunzi",
+    "none": "Bado hakuna ripoti.",
+    "term": "Muhula",
+    "results": "Matokeo",
+    "subject": "Somo",
+    "assessment": "Tathmini",
+    "level": "Kiwango",
+    "noResults": "Hakuna matokeo kwa muhula huu.",
+    "comment": "Maoni ya mwalimu",
+    "download": "Pakua PDF",
+    "back": "Rudi kwa mwanafunzi",
+    "statuses": {
+      "draft": "Rasimu",
+      "published": "Imechapishwa"
+    }
   }
 }

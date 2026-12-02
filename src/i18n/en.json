@@ -120,5 +120,23 @@
       "duplicate": "This admission number is already used.",
       "forbidden": "You are not allowed to do this."
     }
+  },
+  "reportCards": {
+    "title": "Report card",
+    "list": "Report cards",
+    "none": "No report cards yet.",
+    "term": "Term",
+    "results": "Results",
+    "subject": "Subject",
+    "assessment": "Assessment",
+    "level": "Level",
+    "noResults": "No results for this term.",
+    "comment": "Teacher's comment",
+    "download": "Download PDF",
+    "back": "Back to student",
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published"
+    }
   }
 }
