@@ -79,8 +79,8 @@ test.describe("report cards: changes", () => {
 
   test("an admin publishes a card, the PDF is made and the parent can download it", async ({ page, browser }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
-    // Bravo is a Swahili school.
-    await loginAdminWithNewMfa(page, "bravo.localhost", "admin.bravo");
+    // Bravo is a Swahili school. admin2.bravo: classes.spec already enrolls MFA for admin.bravo.
+    await loginAdminWithNewMfa(page, "bravo.localhost", "admin2.bravo");
     await page.goto(at("bravo.localhost", "/students?q=B001"));
     await page.getByRole("link", { name: /B001/ }).click();
     await page.getByRole("link", { name: /Muhula 1 · Rasimu/ }).click();

@@ -16,7 +16,7 @@ reset role;
 -- super admin --------------------------------------------------------------
 select tests.as_user(tests.u('super'), 'aal2');
 select is((select count(*)::int from seed_schools), 5, 'super: sees all 5 schools');
-select is((select count(*)::int from public.memberships where school_id = tests.s('bravo')), 4, 'super: sees memberships of any school');
+select is((select count(*)::int from public.memberships where school_id = tests.s('bravo')), 5, 'super: sees memberships of any school');
 select lives_ok($$ insert into public.memberships (school_id, user_id, role, status)
   values (tests.s('charlie'), tests.u('nobody'), 'school_admin', 'invited') $$, 'super: can add a second school admin');
 select throws_ok($$ insert into public.memberships (school_id, user_id, role)

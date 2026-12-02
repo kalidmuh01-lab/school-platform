@@ -20,6 +20,7 @@ with u(id, email, name) as (values
   ('11111111-0000-0000-0000-000000000013', 'admin.charlie@example.test', 'Dana Admin'),
   ('11111111-0000-0000-0000-000000000014', 'admin.delta@example.test', 'Eli Admin'),
   ('11111111-0000-0000-0000-000000000015', 'admin.echo@example.test', 'Fay Admin'),
+  ('11111111-0000-0000-0000-000000000016', 'admin2.bravo@example.test', 'Zawadi Admin'),
   ('11111111-0000-0000-0000-000000000020', 'teacher.multi@example.test', 'Grace Teacher'),
   ('11111111-0000-0000-0000-000000000021', 'teacher.viewonly@example.test', 'Hassan Teacher'),
   ('11111111-0000-0000-0000-000000000022', 'teacher.noclass@example.test', 'Ivy Teacher'),
@@ -61,8 +62,9 @@ insert into public.memberships (school_id, user_id, role, status) values
   ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000040', 'teacher', 'active'),
   ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000050', 'teacher', 'disabled'),
   ('5c000000-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000051', 'teacher', 'invited'),
-  -- Bravo: 1 admin; the dual user is a parent here
+  -- Bravo: 2 admins (e2e tests enroll MFA separately); the dual user is a parent here
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000012', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000016', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000023', 'teacher', 'active'),
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000032', 'parent', 'active'),
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000040', 'parent', 'active'),
