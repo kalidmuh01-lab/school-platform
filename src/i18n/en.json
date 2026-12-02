@@ -79,7 +79,8 @@
   "nav": {
     "members": "People",
     "students": "Students",
-    "yearEnd": "Close year"
+    "yearEnd": "Close year",
+    "dataExport": "Export data"
   },
   "students": {
     "title": "Students",
@@ -172,6 +173,19 @@
       "no_active_year": "There is no open school year.",
       "duplicate": "A school year with this name already exists.",
       "failed": "It did not work. Nothing was changed."
+    }
+  },
+  "dataExport": {
+    "title": "Export school data",
+    "intro": "A zip file with one CSV file per table and all report card PDFs. Only school admins can download it.",
+    "create": "Create export",
+    "done": "Export ready.",
+    "failed": "The export failed. Please try again.",
+    "download": "Download",
+    "statuses": {
+      "pending": "Working",
+      "ready": "Ready",
+      "failed": "Failed"
     }
   }
 }

@@ -17,10 +17,11 @@ export default async function DashboardPage() {
         </form>
       </header>
       {tenant.kind === "school" && (
-        <nav className="flex gap-4">
+        <nav className="flex flex-wrap gap-4">
           <Link href="/students" className="underline">{t.nav.students}</Link>
           {roles.includes("school_admin") && <Link href="/members" className="underline">{t.nav.members}</Link>}
           {roles.includes("school_admin") && <Link href="/year-end" className="underline">{t.nav.yearEnd}</Link>}
+          {roles.includes("school_admin") && <Link href="/export" className="underline">{t.nav.dataExport}</Link>}
         </nav>
       )}
       <p data-testid="roles">

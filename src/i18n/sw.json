@@ -79,7 +79,8 @@
   "nav": {
     "members": "Watu",
     "students": "Wanafunzi",
-    "yearEnd": "Funga mwaka"
+    "yearEnd": "Funga mwaka",
+    "dataExport": "Hamisha data"
   },
   "students": {
     "title": "Wanafunzi",
@@ -172,6 +173,19 @@
       "no_active_year": "Hakuna mwaka wa shule ulio wazi.",
       "duplicate": "Mwaka wa shule wenye jina hili tayari upo.",
       "failed": "Haikufanikiwa. Hakuna kilichobadilishwa."
+    }
+  },
+  "dataExport": {
+    "title": "Hamisha data ya shule",
+    "intro": "Faili la zip lenye faili moja la CSV kwa kila jedwali na PDF zote za ripoti. Ni wasimamizi wa shule pekee wanaoweza kulipakua.",
+    "create": "Tengeneza nakala",
+    "done": "Nakala iko tayari.",
+    "failed": "Imeshindikana. Tafadhali jaribu tena.",
+    "download": "Pakua",
+    "statuses": {
+      "pending": "Inaendelea",
+      "ready": "Tayari",
+      "failed": "Imeshindikana"
     }
   }
 }
