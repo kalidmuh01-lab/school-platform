@@ -131,3 +131,40 @@ select s.id, sub.name, sub.code from public.schools s
 cross join (values ('Mathematics', 'MATH'), ('English', 'ENG'), ('Kiswahili', 'KIS'), ('Science and Technology', 'SCI'),
                    ('Social Studies', 'SST')) sub(name, code)
 where s.slug in ('alpha', 'bravo', 'charlie', 'echo');
+
+-- Classes, teacher assignments and enrollments.
+insert into public.classes (school_id, academic_year_id, grade_level_id, name)
+select y.school_id, y.id, g.id, c.name
+from (values ('alpha', '2026', 'Grade 4', 'East'), ('alpha', '2026', 'Grade 4', 'West'), ('alpha', '2026', 'Grade 5', 'East'),
+             ('alpha', '2025', 'Grade 3', 'East'), ('bravo', '2026', 'Grade 2', 'Blue')) c(slug, yr, grade, name)
+join public.schools s on s.slug = c.slug
+join public.academic_years y on y.school_id = s.id and y.name = c.yr
+join public.grade_levels g on g.school_id = s.id and g.name = c.grade;
+
+-- teacher.multi: edit in G4 East (all subjects) and G5 East (Maths) and the archived G3 East;
+-- teacher.viewonly: view-only extra access to G4 West; dual: English in G4 West; teacher.noclass: nothing.
+insert into public.teacher_assignments (school_id, membership_id, class_id, subject_id, access)
+select c.school_id, m.id, c.id, sub.id, a.access
+from (values ('teacher.multi', 'Grade 4', 'East', '2026', null, 'edit'), ('teacher.multi', 'Grade 5', 'East', '2026', 'MATH', 'edit'),
+             ('teacher.multi', 'Grade 3', 'East', '2025', null, 'edit'),
+             ('teacher.viewonly', 'Grade 4', 'West', '2026', null, 'view'), ('dual', 'Grade 4', 'West', '2026', 'ENG', 'edit'),
+             ('teacher.bravo', 'Grade 2', 'Blue', '2026', null, 'edit')) a(who, grade, cname, yr, subj, access)
+join auth.users u on u.email = a.who || '@example.test'
+join public.memberships m on m.user_id = u.id and m.role = 'teacher'
+join public.academic_years y on y.school_id = m.school_id and y.name = a.yr
+join public.grade_levels g on g.school_id = m.school_id and g.name = a.grade
+join public.classes c on c.academic_year_id = y.id and c.grade_level_id = g.id and c.name = a.cname
+left join public.subjects sub on sub.school_id = m.school_id and sub.code = a.subj;
+
+insert into public.enrollments (school_id, student_id, class_id, academic_year_id)
+select s.school_id, s.id, c.id, c.academic_year_id
+from public.students s
+join public.classes c on c.school_id = s.school_id
+join public.grade_levels g on g.id = c.grade_level_id
+join public.academic_years y on y.id = c.academic_year_id
+where (s.school_id = '5c000000-0000-0000-0000-000000000001' and s.status = 'active' and (
+         (y.name = '2026' and g.name = 'Grade 4' and c.name = 'East' and s.admission_number between 'A0001' and 'A0020')
+      or (y.name = '2026' and g.name = 'Grade 4' and c.name = 'West' and s.admission_number between 'A0021' and 'A0040')
+      or (y.name = '2026' and g.name = 'Grade 5' and c.name = 'East' and s.admission_number between 'A0041' and 'A0059')
+      or (y.name = '2025' and g.name = 'Grade 3' and c.name = 'East' and s.admission_number between 'A0001' and 'A0020')))
+   or (s.school_id = '5c000000-0000-0000-0000-000000000002');
