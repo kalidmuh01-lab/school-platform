@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { saveResults } from "@/app/classes/actions";
@@ -26,13 +27,13 @@ export default async function AssessmentPage({ params, searchParams }: {
       .eq("school_id", tenant.schoolId).eq("grading_scales.is_default", true).order("sort_order"),
   ]);
   const byStudent = new Map((results ?? []).map((r) => [r.student_id, r]));
-  const students = (enrolled ?? []).flatMap((e) => (e.students ? [e.students] : []))
+  const students = (enrolled ?? []).flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((x, y) => x.last_name.localeCompare(y.last_name));
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{a.title} <span className="text-base font-normal text-slate-600">{a.subjects?.name} · {a.classes?.name} · {a.date}</span></h1>
+        <h1 className="text-2xl font-semibold">{a.title} <span className="text-base font-normal text-slate-600">{one(a.subjects)?.name} · {one(a.classes)?.name} · {a.date}</span></h1>
         <Link href={`/classes/${a.class_id}/grades`} className="text-sm underline">{t.classes.back}</Link>
       </header>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}

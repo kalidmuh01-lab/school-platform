@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { saveAttendance } from "../../actions";
@@ -25,7 +26,7 @@ export default async function AttendancePage({ params, searchParams }: {
     supabase.from("attendance_records").select("student_id, status").eq("class_id", id).eq("date", day).limit(500),
   ]);
   const current = new Map((records ?? []).map((r) => [r.student_id, r.status]));
-  const students = (enrolled ?? []).flatMap((e) => (e.students ? [e.students] : []))
+  const students = (enrolled ?? []).flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((a, b) => a.last_name.localeCompare(b.last_name));
 
   return (

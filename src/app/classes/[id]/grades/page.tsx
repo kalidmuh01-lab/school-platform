@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { createAssessment, publishReportCards } from "../../actions";
@@ -39,7 +40,7 @@ export default async function GradesPage({ params, searchParams }: {
             <li key={a.id}>
               <Link href={`/assessments/${a.id}`} className="flex justify-between gap-3 p-3 hover:bg-slate-50">
                 <span>{a.title}</span>
-                <span className="text-sm text-slate-600">{a.subjects?.name} · {t.reportCards.term} {a.terms?.number} · {a.date}</span>
+                <span className="text-sm text-slate-600">{one(a.subjects)?.name} · {t.reportCards.term} {one(a.terms)?.number} · {a.date}</span>
               </Link>
             </li>
           ))}

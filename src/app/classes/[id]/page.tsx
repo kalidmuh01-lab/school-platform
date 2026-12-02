@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { enrollStudent } from "../actions";
@@ -37,7 +38,7 @@ export default async function ClassPage({ params, searchParams }: {
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{cls.name} <span className="text-base font-normal text-slate-600">{cls.grade_levels?.name} · {cls.academic_years?.name}</span></h1>
+        <h1 className="text-2xl font-semibold">{cls.name} <span className="text-base font-normal text-slate-600">{one(cls.grade_levels)?.name} · {one(cls.academic_years)?.name}</span></h1>
         <Link href="/classes" className="text-sm underline">{t.classes.back}</Link>
       </header>
       {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
@@ -48,12 +49,12 @@ export default async function ClassPage({ params, searchParams }: {
       <h2 className="text-lg font-semibold">{t.classes.students}</h2>
       {enrolled && enrolled.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">
-          {enrolled.map((e) => e.students && (
+          {enrolled.map((e) => { const st = one(e.students); return st && (
             <li key={e.id} className="flex justify-between gap-3 p-3">
-              <Link href={`/students/${e.students.id}`} className="underline">{e.students.last_name}, {e.students.first_name}</Link>
-              <span className="text-sm text-slate-600">{e.students.admission_number}</span>
+              <Link href={`/students/${st.id}`} className="underline">{st.last_name}, {st.first_name}</Link>
+              <span className="text-sm text-slate-600">{st.admission_number}</span>
             </li>
-          ))}
+          ); })}
         </ul>
       ) : <p className="text-slate-600">{t.classes.noStudents}</p>}
       {isAdmin && candidates.length > 0 && (

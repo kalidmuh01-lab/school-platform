@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { createClass } from "./actions";
 
@@ -36,7 +37,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             <li key={c.id}>
               <Link href={`/classes/${c.id}`} className="flex justify-between gap-3 p-3 hover:bg-slate-50">
                 <span>{c.name}</span>
-                <span className="text-sm text-slate-600">{c.grade_levels?.name} · {c.academic_years?.name}</span>
+                <span className="text-sm text-slate-600">{one(c.grade_levels)?.name} · {one(c.academic_years)?.name}</span>
               </Link>
             </li>
           ))}
