@@ -45,7 +45,7 @@ A. Restore in place (whole project goes back to the backup time):
 
 B. Restore into a new project (also what the drill uses):
 
-1. Create a new Supabase project in the same region.
+1. Create a new Supabase project in the same region (a new project can cost money: owner's yes first).
 2. Download the backup from Dashboard > Database > Backups (or use the weekly dump).
 3. Restore: `psql "<new-connection-string>" -f roles.sql`, then the schema file, then the data file
    (with `session_replication_role = replica` for the data file, so triggers like the
@@ -75,8 +75,9 @@ point at files that are gone (or files may exist without a row).
    (the app regenerates it from the database). Report the count to the owner.
 2. `exports`: nothing to restore. Mark exports whose file is missing as failed and ask the
    admin to run a new export.
-3. If a copy of the files exists (for example a scripted download with the service role key,
-   run from `src/server/privileged/` only), upload them back with the same paths `{school_id}/...`.
+3. If a copy of the files exists, upload them back with the same paths `{school_id}/...`.
+   A scripted file copy is not built yet (it would need the service role key and must live in
+   `src/server/privileged/`); until then report cards are regenerated as in step 1.
 
 ## After a restore
 
@@ -97,7 +98,7 @@ Before launch, and then once a year, on the staging project only (fake data):
 
 1. Note a few counts on staging: schools, students, results, report cards.
 2. Take a dump (commands above) or download the latest daily backup.
-3. Do "Restore into a new project" (B) into a throwaway project.
+3. Do "Restore into a new project" (B) into a throwaway project (owner's yes if it costs money).
 4. Compare the counts, sign in as a seed admin and a parent, open a report card.
 5. Delete the throwaway project. Add a row to the drill log.
 
