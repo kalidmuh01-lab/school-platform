@@ -33,6 +33,7 @@ export async function AppNav() {
         {!onlyParent && <Link href="/classes" className={link}>{t.nav.classes}</Link>}
         {isAdmin && <Link href="/members" className={link}>{t.nav.members}</Link>}
         {isAdmin && <Link href="/settings" className={link}>{t.nav.settings}</Link>}
+        {isAdmin && <Link href="/export" className={link}>{t.nav.dataExport}</Link>}
         <form action="/logout" method="post" className="ml-auto">
           <button type="submit" className="rounded border border-slate-400 px-2 py-1">{t.nav.signOut}</button>
         </form>

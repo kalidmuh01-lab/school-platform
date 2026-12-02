@@ -84,7 +84,8 @@
     "home": "Home",
     "signOut": "Sign out",
     "menu": "Main menu",
-    "yearEnd": "Close year"
+    "yearEnd": "Close year",
+    "dataExport": "Export data"
   },
   "students": {
     "title": "Students",
@@ -271,5 +272,19 @@
     "templateKenya": "Kenya CBC (PP1 - Grade 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Level 1-6, Quran, Arabic, Fiqh, A-E)",
     "applyTemplate": "Create"
+  },
+  "dataExport": {
+    "title": "Export school data",
+    "intro": "A zip file with one CSV file per table and all report card PDFs. Only school admins can download it.",
+    "create": "Create export",
+    "done": "Export ready.",
+    "failed": "The export failed. Please try again.",
+    "download": "Download",
+    "statuses": {
+      "pending": "Working",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "olderHidden": "Only the latest 20 exports are shown."
   }
 }
