@@ -28,7 +28,12 @@
   },
   "dashboard": {
     "yourRoles": "Jukumu lako:",
-    "signOut": "Toka"
+    "signOut": "Toka",
+    "studentsHint": "Kumbukumbu, wazazi na ripoti",
+    "classesHint": "Mahudhurio, alama na walimu",
+    "membersHint": "Alika walimu, wazazi na wasimamizi",
+    "settingsHint": "Miaka, mihula, masomo na upimaji",
+    "childrenHint": "Mahudhurio, alama na ripoti"
   },
   "roles": {
     "school_admin": "Msimamizi wa shule",

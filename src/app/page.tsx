@@ -11,12 +11,12 @@ export default async function HomePage() {
   const title = tenant.kind === "school" ? tenant.name : tenant.kind === "admin" ? t.login.platformAdmin : t.app.title;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-10 sm:px-12">
+      <h1 className="hero-title text-4xl font-semibold sm:text-5xl">{title}</h1>
       {tenant.kind === "root" ? (
-        <p className="text-slate-600">{t.app.tagline}</p>
+        <p className="text-lg text-slate-600">{t.app.tagline}</p>
       ) : (
-        <Link href="/login" className="rounded bg-slate-900 px-4 py-2 font-medium text-white">{t.login.submit}</Link>
+        <Link href="/login" className="self-start rounded bg-slate-900 px-5 py-2.5 font-medium text-white hover:bg-slate-800">{t.login.submit}</Link>
       )}
     </main>
   );

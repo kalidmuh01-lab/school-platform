@@ -1,1 +1,180 @@
 @import "tailwindcss";
+
+/*
+ * Visual language: a school exercise book. Cool paper, ink-blue text, faint ruled lines,
+ * and one muted blue margin line as the only decoration. Pages keep their utility classes; the
+ * palette below re-tones them, so every page follows the same system.
+ */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Ink scale (replaces slate). Text on paper stays above WCAG AA. */
+  --color-slate-50: #f3f5f9;
+  --color-slate-100: #e9edf4;
+  --color-slate-200: #dde3ec;
+  --color-slate-300: #c9d1de;
+  --color-slate-400: #8b96aa;
+  --color-slate-500: #66718a;
+  --color-slate-600: #4b5670;
+  --color-slate-700: #36405a;
+  --color-slate-800: #243049;
+  --color-slate-900: #1b2540;
+  --color-slate-950: #121a30;
+
+  /* Red: errors only. */
+  --color-red-50: #fbf1ef;
+  --color-red-300: #e3b3ab;
+  --color-red-700: #9c3328;
+  --color-red-800: #862b22;
+
+  /* Calm states. */
+  --color-green-50: #eef5f0;
+  --color-green-300: #a9c9b2;
+  --color-green-800: #2c5a3a;
+  --color-green-900: #22452d;
+  --color-amber-50: #fbf5e8;
+  --color-amber-900: #6b4a12;
+
+  --color-paper: #f7f8fb;
+  --color-rule: #dde3ec;
+  --color-margin: #2f5596;
+  --color-accent: #2f5596;
+
+  --radius-sm: 0.375rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-slate-900);
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1 {
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+  h2 {
+    letter-spacing: -0.01em;
+  }
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  a.underline:hover {
+    color: var(--color-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    background-color: #fff;
+    min-height: 2.75rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 0;
+    accent-color: var(--color-slate-900);
+  }
+  button,
+  [type="submit"] {
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-slate-600);
+  }
+  th,
+  td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Bordered lists and boxes sit on white like a page in the book. */
+  ul.border,
+  ol.border,
+  div.border,
+  section.border,
+  table.border,
+  a.border {
+    background-color: #fff;
+  }
+  /* The one memorable element: the muted blue margin line beside each page's content. */
+  main {
+    position: relative;
+  }
+  @media (min-width: 640px) {
+    main::before {
+      content: "";
+      position: absolute;
+      top: 1.5rem;
+      bottom: 1.5rem;
+      left: 0;
+      width: 2px;
+      background: var(--color-margin);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    /* Centered entry pages (sign in, start) stay plain. */
+    main.justify-center::before {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  main::before {
+    display: none;
+  }
+}
+
+/*
+ * Page rhythm. Unlayered on purpose: it sets the shared spacing and title size for every page
+ * without editing each page's classes. Pages with a large title mark it with .hero-title.
+ */
+main h1:not(.hero-title) {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+main h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  main.mx-auto {
+    padding: 2.5rem 2.5rem 3rem;
+  }
+  main h1:not(.hero-title) {
+    font-size: 2rem;
+  }
+}
