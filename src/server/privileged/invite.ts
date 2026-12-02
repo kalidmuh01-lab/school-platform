@@ -72,8 +72,11 @@ export async function inviteMember(
     .insert({ school_id: input.schoolId, user_id: userId, role: input.role, status: "invited", invited_by: callerId })
     .select("id").single();
   if (error || !row) {
-    if (createdHere) {
-      // Undo the smallest step: the account exists only because of this call.
+    // Undo the smallest step only for an account nobody uses: not a duplicate (23505: the person
+    // already has this role) and no membership in any school. Supabase returns an existing,
+    // unconfirmed user on a repeated invite, so "created here" alone is not enough.
+    const unused = createdHere && error?.code !== "23505" && (await hasNoMemberships(admin, userId));
+    if (unused) {
       await admin.auth.admin.deleteUser(userId);
       await admin.from("audit_log").insert({
         school_id: input.schoolId, actor_user_id: callerId, action: "invite_rolled_back",
@@ -88,4 +91,10 @@ export async function inviteMember(
     table_name: "memberships", record_id: row.id, details: { role: input.role },
   });
   return { ok: true, membershipId: row.id };
+}
+
+/** True only when the user has no membership in any school. On a read error, assume in use. */
+async function hasNoMemberships(admin: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await admin.from("memberships").select("id").eq("user_id", userId).limit(1);
+  return !error && Array.isArray(data) && data.length === 0;
 }

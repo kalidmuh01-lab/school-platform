@@ -8,6 +8,7 @@ const priv = {
   generateLink: vi.fn(),
   deleteUser: vi.fn(),
   auditInsert: vi.fn(),
+  otherMemberships: vi.fn(),
 };
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
@@ -18,7 +19,10 @@ vi.mock("@supabase/supabase-js", () => ({
         deleteUser: priv.deleteUser,
       },
     },
-    from: () => ({ insert: priv.auditInsert }),
+    from: (table: string) =>
+      table === "memberships"
+        ? { select: () => ({ eq: () => ({ limit: priv.otherMemberships }) }) }
+        : { insert: priv.auditInsert },
   }),
 }));
 
@@ -62,6 +66,7 @@ beforeEach(() => {
   priv.invite.mockResolvedValue({ data: { user: { id: NEW_USER } }, error: null });
   priv.deleteUser.mockResolvedValue({ data: {}, error: null });
   priv.auditInsert.mockResolvedValue({ error: null });
+  priv.otherMemberships.mockResolvedValue({ data: [], error: null });
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -91,6 +96,19 @@ describe("inviteMember", () => {
     expect(r).toEqual({ ok: false, error: "forbidden" });
     expect(priv.deleteUser).toHaveBeenCalledWith(NEW_USER);
     expect(priv.auditInsert).toHaveBeenCalledWith(expect.objectContaining({ action: "invite_rolled_back", school_id: SCHOOL }));
+  });
+
+  it("never removes the account when the same person is invited twice (Supabase returns the existing user)", async () => {
+    // Re-inviting an unconfirmed user returns that user, not email_exists. The membership already exists (23505).
+    const r = await inviteMember(caller({ insertError: { code: "23505" } }), input);
+    expect(r).toEqual({ ok: false, error: "already_member" });
+    expect(priv.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("never removes an account that has a membership in any school", async () => {
+    priv.otherMemberships.mockResolvedValue({ data: [{ id: "other" }], error: null });
+    await inviteMember(caller({ insertError: { code: "42501" } }), input);
+    expect(priv.deleteUser).not.toHaveBeenCalled();
   });
 
   it("never removes an existing account (a person already in another school)", async () => {
