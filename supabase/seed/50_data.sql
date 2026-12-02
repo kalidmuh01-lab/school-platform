@@ -219,3 +219,14 @@ join public.enrollments e on e.class_id = a.class_id
 join public.grading_scales gs on gs.school_id = a.school_id and gs.is_default
 join public.grading_levels l on l.scale_id = gs.id
   and l.code = (array['EE','ME','ME','AE','BE'])[1 + (abs(hashtext(e.student_id::text)) % 5)];
+
+-- Report cards: Alpha 2026 term 1 (A0001 published with a PDF, A0002 draft) and a published card in archived 2025.
+insert into public.report_cards (school_id, student_id, term_id, status, teacher_comment, pdf_path)
+select s.school_id, s.id, t.id, r.status, r.comment,
+       case when r.pdf then s.school_id::text || '/' || s.id::text || '.pdf' end
+from (values ('A0001', '2026', 'published', 'Works hard and helps others.', true),
+             ('A0002', '2026', 'draft', 'Good progress in reading.', false),
+             ('A0001', '2025', 'published', 'A good year.', false)) r(adm, yr, status, comment, pdf)
+join public.students s on s.admission_number = r.adm
+join public.academic_years y on y.school_id = s.school_id and y.name = r.yr
+join public.terms t on t.academic_year_id = y.id and t.number = 1;
