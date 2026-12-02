@@ -233,7 +233,7 @@ alter table public.audit_log enable row level security;
 alter table public.audit_log force row level security;
 
 -- Explicit grants (the project does not auto-grant). RLS decides which rows.
-revoke all on public.schools, public.profiles, public.audit_log from anon;
+revoke all on public.schools, public.profiles, public.audit_log from anon, authenticated, service_role;
 grant select, insert, update on public.schools to authenticated;
 grant select, insert, update, delete on public.schools to service_role;
 grant select, insert, update, delete on public.profiles to service_role;
