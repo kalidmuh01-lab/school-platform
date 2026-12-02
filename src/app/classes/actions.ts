@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/session";
+import { levelForScore, levelsForClass } from "@/lib/grading";
 import { UUID } from "@/lib/validate";
 
 // school_id always comes from the domain's school, never from the form. RLS decides who may write.
@@ -94,12 +95,15 @@ export async function saveResults(formData: FormData): Promise<void> {
   const { data: a } = await supabase.from("assessments").select("class_id").eq("id", assessmentId).maybeSingle();
   if (!a) redirect("/classes?error=forbidden");
   const { data: enrolled } = await supabase.from("enrollments").select("student_id").eq("class_id", a.class_id).limit(500);
+  const levels = await levelsForClass(supabase, tenant.schoolId, a.class_id);
   const rows = (enrolled ?? []).flatMap(({ student_id }) => {
-    const level = String(formData.get(`l_${student_id}`) ?? "");
-    if (!UUID.test(level)) return [];
     const raw = String(formData.get(`p_${student_id}`) ?? "").trim();
     const score = raw === "" ? null : Number(raw);
     if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) return [];
+    // A chosen level wins; otherwise the level is picked from the score (lowest % per level in Settings).
+    const chosen = String(formData.get(`l_${student_id}`) ?? "");
+    const level = UUID.test(chosen) ? chosen : score !== null ? levelForScore(levels, score)?.id ?? "" : "";
+    if (!UUID.test(level)) return [];
     return [{ school_id: tenant.schoolId, assessment_id: assessmentId, student_id, grading_level_id: level, score, entered_by: userId }];
   });
   const { error } = rows.length

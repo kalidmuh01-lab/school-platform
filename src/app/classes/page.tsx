@@ -20,7 +20,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   const [{ data: years }, { data: levels }] = isAdmin
     ? await Promise.all([
         supabase.from("academic_years").select("id, name").eq("school_id", tenant.schoolId).eq("status", "active").order("starts_on", { ascending: false }),
-        supabase.from("grade_levels").select("id, name").eq("school_id", tenant.schoolId).order("sort_order"),
+        supabase.from("grade_levels").select("id, name, programs(name)").eq("school_id", tenant.schoolId).order("sort_order"),
       ])
     : [{ data: [] }, { data: [] }];
 
@@ -52,7 +52,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           </label>
           <label className="flex flex-col text-sm">{t.classes.level}
             <select name="gradeLevelId" required className="rounded border border-slate-400 p-2">
-              {(levels ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              {(levels ?? []).map((l) => <option key={l.id} value={l.id}>{one(l.programs) ? `${one(l.programs)?.name}: ` : ""}{l.name}</option>)}
             </select>
           </label>
           <label className="flex flex-1 flex-col text-sm">{t.classes.name}

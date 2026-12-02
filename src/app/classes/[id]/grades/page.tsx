@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
+import { classProgram } from "@/lib/grading";
 import { UUID } from "@/lib/validate";
 import { createAssessment, publishReportCards } from "../../actions";
 
@@ -19,12 +20,14 @@ export default async function GradesPage({ params, searchParams }: {
   const { data: cls } = await supabase.from("classes").select("id, name, academic_year_id")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
-  const [{ data: assessments }, { data: subjects }, { data: terms }] = await Promise.all([
+  const program = await classProgram(supabase, id);
+  const [{ data: assessments }, { data: allSubjects }, { data: terms }] = await Promise.all([
     supabase.from("assessments").select("id, title, date, subjects(name), terms(number)").eq("class_id", id).order("date", { ascending: false }).limit(200),
-    supabase.from("subjects").select("id, name").eq("school_id", tenant.schoolId).order("name"),
+    supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name"),
     supabase.from("terms").select("id, number, starts_on, ends_on").eq("academic_year_id", cls.academic_year_id).order("number"),
   ]);
   const today = new Date().toISOString().slice(0, 10);
+  const subjects = (allSubjects ?? []).filter((x) => x.program_id === null || x.program_id === program);
   // Default to the term we are in now, else the latest one that has started, else the first.
   const termList = terms ?? [];
   const currentTerm = termList.find((x) => x.starts_on <= today && today <= x.ends_on)
@@ -56,7 +59,7 @@ export default async function GradesPage({ params, searchParams }: {
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex flex-1 flex-col text-sm">{t.reportCards.subject}
             <select name="subjectId" required className="rounded border border-slate-400 p-2">
-              {(subjects ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
           <label className="flex flex-col text-sm">{t.reportCards.term}

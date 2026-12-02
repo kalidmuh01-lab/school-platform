@@ -6,6 +6,7 @@ import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { saveResults } from "@/app/classes/actions";
+import { levelsForClass } from "@/lib/grading";
 
 export default async function AssessmentPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }>;
@@ -20,11 +21,10 @@ export default async function AssessmentPage({ params, searchParams }: {
   const { data: a } = await supabase.from("assessments").select("id, title, date, class_id, subjects(name), classes(name)")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!a) notFound();
-  const [{ data: enrolled }, { data: results }, { data: levels }] = await Promise.all([
+  const [{ data: enrolled }, { data: results }, levels] = await Promise.all([
     supabase.from("enrollments").select("students(id, first_name, last_name)").eq("class_id", a.class_id).limit(500),
     supabase.from("assessment_results").select("student_id, grading_level_id, score").eq("assessment_id", id).limit(500),
-    supabase.from("grading_levels").select("id, code, label_en, label_sw, sort_order, grading_scales!inner(is_default)")
-      .eq("school_id", tenant.schoolId).eq("grading_scales.is_default", true).order("sort_order"),
+    levelsForClass(supabase, tenant.schoolId, a.class_id),
   ]);
   const byStudent = new Map((results ?? []).map((r) => [r.student_id, r]));
   const students = (enrolled ?? []).flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
@@ -50,7 +50,7 @@ export default async function AssessmentPage({ params, searchParams }: {
                   <label className="sr-only" htmlFor={`l_${s.id}`}>{t.reportCards.level}</label>
                   <select id={`l_${s.id}`} name={`l_${s.id}`} defaultValue={r?.grading_level_id ?? ""} className="rounded border border-slate-400 p-2">
                     <option value="">-</option>
-                    {(levels ?? []).map((l) => <option key={l.id} value={l.id}>{l.code} {locale === "sw" ? l.label_sw : l.label_en}</option>)}
+                    {levels.map((l) => <option key={l.id} value={l.id}>{l.code} {locale === "sw" ? l.label_sw : l.label_en}</option>)}
                   </select>
                   <label className="sr-only" htmlFor={`p_${s.id}`}>{t.classes.score}</label>
                   <input id={`p_${s.id}`} name={`p_${s.id}`} type="number" min={0} max={100} step="0.5" placeholder="%"

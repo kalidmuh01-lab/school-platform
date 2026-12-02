@@ -21,6 +21,7 @@ export default async function DashboardPage() {
           <Link href="/students" className="underline">{t.nav.students}</Link>
           {!(roles.length === 1 && roles[0] === "parent") && <Link href="/classes" className="underline">{t.nav.classes}</Link>}
           {roles.includes("school_admin") && <Link href="/members" className="underline">{t.nav.members}</Link>}
+          {roles.includes("school_admin") && <Link href="/settings" className="underline">{t.nav.settings}</Link>}
         </nav>
       )}
       <p data-testid="roles">

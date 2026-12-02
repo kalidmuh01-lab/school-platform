@@ -79,7 +79,8 @@
   "nav": {
     "members": "People",
     "students": "Students",
-    "classes": "Classes"
+    "classes": "Classes",
+    "settings": "Settings"
   },
   "students": {
     "title": "Students",
@@ -173,5 +174,39 @@
     "publish": "Publish report cards for this term",
     "publishedOk": "Report cards published. Parents can see them now.",
     "duplicate": "A class with that name already exists in that grade."
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Set up the school once together with the school. Everything can be changed later.",
+    "program": "Program",
+    "wholeSchool": "Whole school",
+    "programs": "Programs",
+    "programsHelp": "For example School and Madrasa. Each program can have its own grades, subjects and grading.",
+    "name": "Name",
+    "remove": "Remove",
+    "yearsTerms": "School years and terms",
+    "yearName": "Year name",
+    "start": "Start",
+    "end": "End",
+    "addYear": "Add year",
+    "year": "Year",
+    "addTerm": "Add term",
+    "levels": "Grades and levels",
+    "order": "Order",
+    "subjects": "Subjects",
+    "code": "Code",
+    "grading": "Grading",
+    "gradingHelp": "Each program can have its own scale. Lowest % picks the level from the score automatically.",
+    "defaultScale": "Default for the school",
+    "label": "Name",
+    "minScore": "Lowest %",
+    "scaleName": "Scale name",
+    "addScale": "Add scale",
+    "errors": {
+      "invalid_input": "Check the fields and try again.",
+      "duplicate": "That already exists.",
+      "in_use": "It is in use and cannot be removed.",
+      "forbidden": "That did not work. Check your access."
+    }
   }
 }

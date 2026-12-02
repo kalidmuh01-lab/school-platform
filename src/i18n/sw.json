@@ -79,7 +79,8 @@
   "nav": {
     "members": "Watu",
     "students": "Wanafunzi",
-    "classes": "Madarasa"
+    "classes": "Madarasa",
+    "settings": "Mipangilio"
   },
   "students": {
     "title": "Wanafunzi",
@@ -173,5 +174,39 @@
     "publish": "Chapisha ripoti za muhula huu",
     "publishedOk": "Ripoti zimechapishwa. Wazazi wanaweza kuziona sasa.",
     "duplicate": "Darasa lenye jina hilo tayari lipo katika kidato hicho."
+  },
+  "settings": {
+    "title": "Mipangilio",
+    "intro": "Weka mipangilio ya shule mara moja pamoja na shule. Kila kitu kinaweza kubadilishwa baadaye.",
+    "program": "Programu",
+    "wholeSchool": "Shule nzima",
+    "programs": "Programu",
+    "programsHelp": "Kwa mfano Shule na Madrasa. Kila programu inaweza kuwa na madarasa, masomo na alama zake.",
+    "name": "Jina",
+    "remove": "Ondoa",
+    "yearsTerms": "Miaka ya shule na mihula",
+    "yearName": "Jina la mwaka",
+    "start": "Mwanzo",
+    "end": "Mwisho",
+    "addYear": "Ongeza mwaka",
+    "year": "Mwaka",
+    "addTerm": "Ongeza muhula",
+    "levels": "Madarasa na viwango",
+    "order": "Mpangilio",
+    "subjects": "Masomo",
+    "code": "Msimbo",
+    "grading": "Alama",
+    "gradingHelp": "Kila programu inaweza kuwa na kipimo chake. Asilimia ya chini huchagua kiwango kiotomatiki.",
+    "defaultScale": "Chaguo-msingi la shule",
+    "label": "Jina",
+    "minScore": "Asilimia ya chini",
+    "scaleName": "Jina la kipimo",
+    "addScale": "Ongeza kipimo",
+    "errors": {
+      "invalid_input": "Angalia sehemu na ujaribu tena.",
+      "duplicate": "Hiyo tayari ipo.",
+      "in_use": "Inatumika na haiwezi kuondolewa.",
+      "forbidden": "Haikufanikiwa. Angalia ruhusa yako."
+    }
   }
 }
