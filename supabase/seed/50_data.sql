@@ -188,3 +188,17 @@ join public.timetable_periods p on p.school_id = y.school_id and p.name = e.peri
 join public.subjects sub on sub.school_id = y.school_id and sub.code = e.subj
 left join auth.users u on u.email = e.who || '@example.test'
 left join public.memberships m on m.user_id = u.id and m.school_id = y.school_id and m.role = 'teacher';
+
+-- Attendance: 5 school days in the archived 2025 class and 5 days in 2026 for Alpha G4 East.
+insert into public.attendance_records (school_id, student_id, class_id, date, status)
+select e.school_id, e.student_id, e.class_id, d::date,
+       (array['present','present','present','present','late','absent','excused'])[1 + (abs(hashtext(e.student_id::text || d::text)) % 7)]
+from public.enrollments e
+join public.classes c on c.id = e.class_id
+join public.grade_levels g on g.id = c.grade_level_id
+join public.academic_years y on y.id = c.academic_year_id
+cross join lateral generate_series(
+  case when y.name = '2025' then date '2025-03-03' else date '2026-03-02' end,
+  case when y.name = '2025' then date '2025-03-07' else date '2026-03-06' end, interval '1 day') d
+where e.school_id = '5c000000-0000-0000-0000-000000000001'
+  and ((y.name = '2025') or (g.name = 'Grade 4' and c.name = 'East'));
