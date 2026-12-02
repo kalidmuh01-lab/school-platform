@@ -9,3 +9,9 @@ Every function here must:
 3. Write an audit log row.
 
 - `invite.ts`: invite a person to a school (auth user + email only; membership is inserted with the caller's session).
+- `school-deletion.ts`: the 30-day school deletion job (CLAUDE.md 8). Not a user action: it is called only by
+  `GET /api/cron/school-deletion` with `Authorization: Bearer $CRON_SECRET` (no secret set = always 401).
+  For every school in `leaving` status for 30+ days: removes its files in `report-cards` and `exports`
+  (`{school_id}/...`), then calls `purge_school` (service_role only), which deletes the school row; every
+  table cascades. If files fail, the row is kept and the next run retries. A platform audit row
+  (`school_purged`) records each deletion. Schedule: once a day (e.g. Vercel Cron), set by the reviewer at deploy.
