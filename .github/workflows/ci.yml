@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Typecheck, lint, guards, audit, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (strict)
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Static guards (service role key, public env)
+        run: npm run guards
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Unit tests
+        run: npm run test:unit
+
+  database:
+    name: Fresh Supabase, migrations, seed, pgTAP, integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Start local Supabase (applies all migrations and seed)
+        run: supabase start
+      - name: Reset database from scratch (migrations + seed)
+        run: supabase db reset
+      - name: pgTAP tests
+        run: supabase test db
+      - name: Export local connection settings
+        run: |
+          status="$(supabase status -o json)"
+          url="$(jq -r '.API_URL' <<<"$status")"
+          key="$(jq -r '.ANON_KEY // .PUBLISHABLE_KEY' <<<"$status")"
+          echo "::add-mask::$key"
+          echo "SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Integration tests
+        run: npm run test:integration
+      - if: always()
+        run: supabase stop --no-backup
+
+  e2e:
+    name: Build and Playwright (phone + desktop, axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Playwright tests
+        run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  ci-ok:
+    name: All checks passed
+    if: always()
+    needs: [static, database, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          [ "${{ needs.static.result }}" = success ] && [ "${{ needs.database.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]
