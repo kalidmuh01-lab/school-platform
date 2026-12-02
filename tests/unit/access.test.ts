@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { decidePlatformAccess, decideSchoolAccess, toAal, type Role } from "@/lib/access";
+import { decidePlatformAccess, decideSchoolAccess, requireMfaFromEnv, toAal, type Role } from "@/lib/access";
 
 const base = { schoolStatus: "active", aal: "aal1" as const, hasVerifiedFactor: false };
 
@@ -56,5 +56,20 @@ describe("toAal", () => {
     expect(toAal("aal2")).toBe("aal2");
     expect(toAal("aal3")).toBe("aal1");
     expect(toAal(undefined)).toBe("aal1");
+  });
+});
+
+describe("MFA switch", () => {
+  it("is on unless set to exactly false", () => {
+    expect(requireMfaFromEnv(undefined)).toBe(true);
+    expect(requireMfaFromEnv("")).toBe(true);
+    expect(requireMfaFromEnv("no")).toBe(true);
+    expect(requireMfaFromEnv("false")).toBe(false);
+  });
+  it("lets an admin in without MFA only when switched off", () => {
+    expect(decideSchoolAccess({ ...base, roles: ["school_admin"] })).toEqual({ ok: false, reason: "mfa_enroll" });
+    expect(decideSchoolAccess({ ...base, roles: ["school_admin"], requireMfa: false })).toEqual({ ok: true, roles: ["school_admin"] });
+    expect(decidePlatformAccess({ isSuperAdmin: true, aal: "aal1", hasVerifiedFactor: false, requireMfa: false })).toEqual({ ok: true });
+    expect(decidePlatformAccess({ isSuperAdmin: false, aal: "aal1", hasVerifiedFactor: false, requireMfa: false }).ok).toBe(false);
   });
 });

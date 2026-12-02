@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { decidePlatformAccess, decideSchoolAccess, toAal, type Role } from "@/lib/access";
+import { decidePlatformAccess, decideSchoolAccess, requireMfaFromEnv, toAal, type Role } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { getTenant } from "@/lib/tenant-server";
 import type { Tenant } from "@/lib/tenant";
@@ -36,7 +36,7 @@ export async function requireAccess(): Promise<SessionContext> {
   if (tenant.kind === "admin") {
     const { data: profile } = await supabase
       .from("profiles").select("is_super_admin").eq("user_id", userId).maybeSingle();
-    const decision = decidePlatformAccess({ isSuperAdmin: profile?.is_super_admin === true, aal, hasVerifiedFactor });
+    const decision = decidePlatformAccess({ isSuperAdmin: profile?.is_super_admin === true, aal, hasVerifiedFactor, requireMfa: requireMfaFromEnv(process.env.REQUIRE_ADMIN_MFA) });
     if (!decision.ok) redirectFor(decision.reason);
     return { supabase, userId, tenant, roles: [] };
   }
@@ -49,6 +49,7 @@ export async function requireAccess(): Promise<SessionContext> {
     roles: (rows ?? []).map((r) => r.role as Role),
     aal,
     hasVerifiedFactor,
+    requireMfa: requireMfaFromEnv(process.env.REQUIRE_ADMIN_MFA),
   });
   if (!decision.ok) redirectFor(decision.reason);
   return { supabase, userId, tenant, roles: decision.roles };

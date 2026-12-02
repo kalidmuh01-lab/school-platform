@@ -15,13 +15,15 @@ export function decideSchoolAccess(input: {
   roles: readonly Role[];
   aal: Aal;
   hasVerifiedFactor: boolean;
+  /** Owner's switch: false only on the test level. Default true. */
+  requireMfa?: boolean;
 }): AccessDecision {
   if (input.schoolStatus !== "active" && input.schoolStatus !== "leaving") {
     return { ok: false, reason: "school_suspended" };
   }
   const roles = [...new Set(input.roles)];
   if (roles.length === 0) return { ok: false, reason: "no_membership" };
-  if (roles.some((r) => ADMIN_ROLES.includes(r))) {
+  if (input.requireMfa !== false && roles.some((r) => ADMIN_ROLES.includes(r))) {
     if (!input.hasVerifiedFactor) return { ok: false, reason: "mfa_enroll" };
     if (input.aal !== "aal2") return { ok: false, reason: "mfa_verify" };
   }
@@ -33,8 +35,10 @@ export function decidePlatformAccess(input: {
   isSuperAdmin: boolean;
   aal: Aal;
   hasVerifiedFactor: boolean;
+  requireMfa?: boolean;
 }): { ok: true } | { ok: false; reason: Exclude<AccessDenied, "school_suspended"> } {
   if (!input.isSuperAdmin) return { ok: false, reason: "no_membership" };
+  if (input.requireMfa === false) return { ok: true };
   if (!input.hasVerifiedFactor) return { ok: false, reason: "mfa_enroll" };
   if (input.aal !== "aal2") return { ok: false, reason: "mfa_verify" };
   return { ok: true };
@@ -42,4 +46,9 @@ export function decidePlatformAccess(input: {
 
 export function toAal(value: unknown): Aal {
   return value === "aal2" ? "aal2" : "aal1";
+}
+
+/** MFA is on unless REQUIRE_ADMIN_MFA is exactly "false" (test level only). The database has the same switch. */
+export function requireMfaFromEnv(value: string | undefined): boolean {
+  return value?.trim().toLowerCase() !== "false";
 }
