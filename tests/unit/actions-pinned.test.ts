@@ -11,8 +11,8 @@ function unpinned(text: string): string[] {
   const bad: string[] = [];
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*(?:-\s*)?uses:\s*["']?([^"'\s#]+)/);
-    if (!m) continue;
-    const ref = m[1];
+    const ref = m?.[1];
+    if (!ref) continue;
     if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
     if (!/@[0-9a-f]{40}$/.test(ref)) bad.push(ref);
   }
