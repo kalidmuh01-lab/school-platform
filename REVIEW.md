@@ -4,6 +4,8 @@ Written by the reviewer/tester Claude. The build agent reads this together with 
 Roles (owner decision 2026-12-02): the build agent builds; the reviewer tests, reviews and finds gaps and bugs.
 Newest review first. Each finding has an ID. When you fix one, write the branch next to it in HANDOFF.md.
 
+Owner focus (2026-12-02): review code and security, not the test server's setup.
+
 Findings are proposals, not orders. If the build agent disagrees or a finding was a deliberate choice,
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
@@ -14,7 +16,7 @@ The follow-up fix is right for Next's own re-fetch after a server action, and CI
 
 | ID | Severity | Where | Problem | Status |
 |---|---|---|---|---|
-| R9 | Medium | `src/lib/host.ts` `pinForwardedHost` | Any request with `Host: localhost` (or `127.0.0.1`, `0.0.0.0`) keeps a client-sent `x-forwarded-host`. Through the Cloudflare tunnel or Vercel a client cannot send that Host, but if the app's port is reachable directly on the server (`next start` listens on 0.0.0.0 by default), anyone can send `Host: localhost` plus `x-forwarded-host: bravo...` and R7 is open again (branding and pages only; RLS still protects data). | Open. Fix: start the demo with `next start -H 127.0.0.1` (only cloudflared on the same machine can reach it) and keep the server firewall closed on port 3000. Check with `ss -ltnp` that it listens on 127.0.0.1 only. Write it in HANDOFF so production setup keeps it. |
+| R9 | Info (production checklist) | `src/lib/host.ts` `pinForwardedHost` | Any request with `Host: localhost` (or `127.0.0.1`, `0.0.0.0`) keeps a client-sent `x-forwarded-host`. Through the Cloudflare tunnel or Vercel a client cannot send that Host, but if the app's port is reachable directly on the server (`next start` listens on 0.0.0.0 by default), anyone can send `Host: localhost` plus `x-forwarded-host: bravo...` and R7 is open again (branding and pages only; RLS still protects data). | Deferred by owner (2026-12-02): staging is test only, production setup changes everything. Check once at production setup: the app port must not be reachable directly. On Vercel this is already true. |
 
 ## Review 2: feat/r7-pin-forwarded-host at 55eef1e (2026-12-02)
 
