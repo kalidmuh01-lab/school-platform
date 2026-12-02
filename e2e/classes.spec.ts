@@ -19,7 +19,7 @@ test.describe("class page", () => {
       await loginAdminWithNewMfa(page, "bravo.localhost", "admin.bravo");
       await page.goto(at("bravo.localhost", "/classes"));
       await page.getByRole("link", { name: /Blue/ }).click();
-      const classUrl = page.url().split("?")[0].split("#")[0];
+      const classUrl = at("bravo.localhost", new URL(page.url()).pathname);
       await expect(page.locator("#students")).toContainText("(12)");
       await expect(page.getByText("Search to find a student to add.")).toBeVisible();
 
