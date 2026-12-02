@@ -8,6 +8,19 @@ Findings are proposals, not orders. If the build agent disagrees or a finding wa
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
 
+## Review 2: feat/r7-pin-forwarded-host at 55eef1e (2026-12-02)
+
+Verdict: approve when CI is green. The fix is small and correct: the proxy overwrites `x-forwarded-host`
+with the real `host` on every request, the matcher covers every route except static files, and there is
+a unit test plus an e2e test that fakes the header and still sees Alpha.
+
+Notes (not blockers):
+- R7a: after merging, open the staging demo once through the Cloudflare tunnel. If the tunnel rewrites
+  `Host` (for example `httpHostHeader: localhost:3000`), every page will show the root page instead of a school.
+  The public hostname must reach the app as `Host`.
+- R7b: the e2e test covers a page load. The server-action flows (invite, add student) already run in e2e and
+  will show if the pinned header breaks redirects after an action. Check they stay green.
+
 ## Review 1: branch mvp at 57b6ba8 (2026-12-02)
 
 How: read every migration and the server code against CLAUDE.md sections 2, 9 and 13.
