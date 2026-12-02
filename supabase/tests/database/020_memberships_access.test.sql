@@ -24,7 +24,7 @@ select throws_ok($$ insert into public.memberships (school_id, user_id, role)
 reset role;
 select tests.as_user(tests.u('super'), 'aal1');
 select throws_ok($$ insert into public.memberships (school_id, user_id, role)
-  values (tests.s('charlie'), tests.u('nobody'), 'school_admin') $$, '42501', null, 'super without MFA: cannot add admins');
+  values (tests.s('delta'), tests.u('nobody'), 'school_admin') $$, '42501', null, 'super without MFA: cannot add admins');
 reset role;
 
 -- school admin, alpha, with MFA -----------------------------------------------
