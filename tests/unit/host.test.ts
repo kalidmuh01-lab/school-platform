@@ -57,4 +57,9 @@ describe("pinForwardedHost (R7)", () => {
     pinForwardedHost(none);
     expect(none.get("x-forwarded-host")).toBeNull();
   });
+  it("keeps the header on Next's internal re-fetch after a server action (host = localhost)", () => {
+    const h = new Headers({ host: "localhost:3000", "x-forwarded-host": "alpha.localhost:3000" });
+    pinForwardedHost(h);
+    expect(requestHost(h)).toBe("alpha.localhost");
+  });
 });
