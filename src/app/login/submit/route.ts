@@ -23,5 +23,7 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return go("/login?error=invalid");
+  // Existing accounts invited to another school accept on their next sign-in.
+  await supabase.rpc("accept_my_invitations");
   return go("/dashboard");
 }

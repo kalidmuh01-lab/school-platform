@@ -39,5 +39,44 @@
   "notFound": {
     "title": "Ukurasa haupatikani",
     "body": "Ukurasa huu au shule hii haipo."
+  },
+  "setPassword": {
+    "title": "Chagua nenosiri lako",
+    "password": "Nenosiri jipya (angalau herufi 10)",
+    "confirm": "Rudia nenosiri",
+    "submit": "Hifadhi nenosiri",
+    "errors": {
+      "short": "Nenosiri lazima liwe na angalau herufi 10.",
+      "mismatch": "Manenosiri mawili hayafanani.",
+      "failed": "Nenosiri halikuhifadhiwa. Tafadhali jaribu tena."
+    }
+  },
+  "members": {
+    "title": "Watu",
+    "email": "Barua pepe",
+    "role": "Jukumu",
+    "invite": "Tuma mwaliko",
+    "name": "Jina",
+    "status": "Hali",
+    "actions": "Vitendo",
+    "disable": "Zima",
+    "statuses": {
+      "invited": "Amealikwa",
+      "active": "Hai",
+      "disabled": "Imezimwa"
+    },
+    "errors": {
+      "invalid_input": "Tafadhali kagua barua pepe na jukumu.",
+      "forbidden": "Huruhusiwi kufanya hivi.",
+      "already_member": "Mtu huyu tayari ana jukumu hili shuleni.",
+      "failed": "Mwaliko haukutumwa. Tafadhali jaribu tena."
+    },
+    "done": {
+      "invited": "Mwaliko umetumwa.",
+      "disabled": "Ruhusa imeondolewa."
+    }
+  },
+  "nav": {
+    "members": "Watu"
   }
 }

@@ -92,6 +92,10 @@ jobs:
           echo "::add-mask::$key"
           echo "NEXT_PUBLIC_SUPABASE_URL=$url" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
+          srk="$(jq -r '.SERVICE_ROLE_KEY // .SECRET_KEY' <<<"$status")"
+          echo "::add-mask::$srk"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$srk" >> "$GITHUB_ENV"
+          echo "MAILPIT_URL=$(jq -r '.INBUCKET_URL // .MAILPIT_URL // "http://127.0.0.1:54324"' <<<"$status")" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Build
         run: npm run build

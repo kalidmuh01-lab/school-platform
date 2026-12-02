@@ -1,0 +1,76 @@
+import { expect, test, type Page } from "@playwright/test";
+import { waitForLink } from "./helpers/mail";
+import { totp } from "./helpers/totp";
+
+const port = Number(process.env.PORT ?? 3000);
+const at = (host: string, path = "/") => `http://${host}:${port}${path}`;
+
+async function login(page: Page, host: string, user: string) {
+  await page.goto(at(host, "/login"));
+  await page.getByLabel("Email").fill(`${user}@example.test`);
+  await page.getByLabel("Password").fill("Fake-password-123");
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test.describe("invitations", () => {
+  test.describe.configure({ retries: 0, mode: "serial" });
+
+  test("a teacher cannot open the people page", async ({ page }) => {
+    await login(page, "alpha.localhost", "teacher.multi");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto(at("alpha.localhost", "/members"));
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
+  test("an admin invites a teacher, who sets a password and gets in", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    await login(page, "alpha.localhost", "admin1.alpha");
+    await expect(page).toHaveURL(/\/mfa$/);
+    const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
+    await page.getByLabel("6-digit code").fill(totp(secret));
+    await page.getByRole("button", { name: "Verify" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await page.getByRole("link", { name: "People" }).click();
+    const email = `new.teacher.${Date.now()}@example.test`;
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Role").selectOption("teacher");
+    await page.getByRole("button", { name: "Send invitation" }).click();
+    await expect(page.getByRole("status")).toHaveText("Invitation sent.");
+
+    // Inviting the same person again is refused.
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Send invitation" }).click();
+    await expect(page.getByRole("alert")).toContainText("already has this role");
+
+    const link = await waitForLink(email);
+    expect(link.startsWith(at("alpha.localhost", "/auth/confirm"))).toBe(true);
+
+    const invitee = await browser.newContext();
+    const p2 = await invitee.newPage();
+    await p2.goto(link);
+    await expect(p2).toHaveURL(/\/set-password$/);
+    await p2.getByLabel(/^New password/).fill("short");
+    await p2.getByLabel("Repeat the password").fill("short");
+    // Browser validation blocks short passwords; the server checks too.
+    await p2.getByLabel(/^New password/).fill("Another-fake-pass-1");
+    await p2.getByLabel("Repeat the password").fill("Another-fake-pass-1");
+    await p2.getByRole("button", { name: "Save password" }).click();
+    await expect(p2).toHaveURL(/\/dashboard$/);
+    await expect(p2.getByTestId("roles")).toContainText("Teacher");
+
+    // The same invite link cannot be used twice.
+    const p3 = await (await browser.newContext()).newPage();
+    await p3.goto(link);
+    await expect(p3).toHaveURL(/error=invalid/);
+
+    // The admin disables the new teacher; the teacher loses access.
+    await page.reload();
+    const row = page.getByRole("row").filter({ hasText: "Active" }).filter({ hasText: "Teacher" }).last();
+    await row.getByRole("button", { name: "Disable" }).click();
+    await expect(page.getByRole("status")).toHaveText("Access removed.");
+    await p2.goto(at("alpha.localhost", "/dashboard"));
+    await expect(p2).toHaveURL(/error=no_membership/);
+    await invitee.close();
+  });
+});

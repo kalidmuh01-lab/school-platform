@@ -1,0 +1,74 @@
+import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
+import { supabasePublicEnv } from "@/lib/env";
+
+export type InviteRole = "school_admin" | "teacher" | "parent";
+export type InviteResult =
+  | { ok: true; membershipId: string }
+  | { ok: false; error: "invalid_input" | "forbidden" | "already_member" | "failed" };
+
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,63}$/i;
+
+/** Service role client. Only ever created inside src/server/privileged/. */
+function adminClient(): SupabaseClient {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
+  return createSupabaseClient(supabasePublicEnv().url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
+ * Invites a person to a school.
+ * 1. Checks the caller's permission with the caller's own session (RLS applies).
+ * 2. Service role does only the smallest step: create the auth user and send the invite email.
+ * 3. The membership row is inserted with the caller's session, so RLS is the final gate,
+ *    and the audit trigger records the caller as actor. An extra audit row records the email step.
+ */
+export async function inviteMember(
+  caller: SupabaseClient,
+  input: { schoolId: string; email: string; role: InviteRole; redirectTo: string },
+): Promise<InviteResult> {
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL.test(email) || !["school_admin", "teacher", "parent"].includes(input.role)) {
+    return { ok: false, error: "invalid_input" };
+  }
+
+  // 1. Permission, with the caller's own session.
+  const { data: auth } = await caller.auth.getClaims();
+  const callerId = auth?.claims?.sub;
+  if (!callerId || auth?.claims?.aal !== "aal2") return { ok: false, error: "forbidden" };
+  if (input.role === "school_admin") {
+    const { data } = await caller.from("profiles").select("is_super_admin").eq("user_id", callerId).maybeSingle();
+    if (data?.is_super_admin !== true) return { ok: false, error: "forbidden" };
+  } else {
+    const { data } = await caller.from("memberships").select("id")
+      .eq("school_id", input.schoolId).eq("user_id", callerId)
+      .eq("role", "school_admin").eq("status", "active").maybeSingle();
+    if (!data) return { ok: false, error: "forbidden" };
+  }
+
+  // 2. Smallest privileged step: find or create the auth user (sends the invite email).
+  const admin = adminClient();
+  let userId: string | undefined;
+  const invited = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: input.redirectTo });
+  if (invited.data.user) {
+    userId = invited.data.user.id;
+  } else if (invited.error?.code === "email_exists") {
+    // Existing account (e.g. a teacher elsewhere): no email, they accept at next sign-in.
+    const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    userId = link.data.user?.id;
+  }
+  if (!userId) return { ok: false, error: "failed" };
+
+  // 3. Membership with the caller's session: RLS decides.
+  const { data: row, error } = await caller.from("memberships")
+    .insert({ school_id: input.schoolId, user_id: userId, role: input.role, status: "invited", invited_by: callerId })
+    .select("id").single();
+  if (error || !row) return { ok: false, error: error?.code === "23505" ? "already_member" : "forbidden" };
+
+  await admin.from("audit_log").insert({
+    school_id: input.schoolId, actor_user_id: callerId, action: "invite_sent",
+    table_name: "memberships", record_id: row.id, details: { role: input.role },
+  });
+  return { ok: true, membershipId: row.id };
+}

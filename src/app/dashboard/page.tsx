@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
@@ -15,6 +16,9 @@ export default async function DashboardPage() {
           <button type="submit" className="rounded border border-slate-400 px-3 py-1 text-sm">{t.dashboard.signOut}</button>
         </form>
       </header>
+      {roles.includes("school_admin") && (
+        <nav><Link href="/members" className="underline">{t.nav.members}</Link></nav>
+      )}
       <p data-testid="roles">
         {t.dashboard.yourRoles}{" "}
         {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}

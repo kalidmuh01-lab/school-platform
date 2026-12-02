@@ -8,4 +8,4 @@ Every function here must:
 2. Do the smallest possible action.
 3. Write an audit log row.
 
-Empty in step 0.
+- `invite.ts`: invite a person to a school (auth user + email only; membership is inserted with the caller's session).
