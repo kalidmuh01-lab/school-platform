@@ -5,6 +5,7 @@ import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
+import { fetchAll } from "@/lib/paging";
 import { saveAttendance } from "../../actions";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
@@ -21,12 +22,14 @@ export default async function AttendancePage({ params, searchParams }: {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : new Date().toISOString().slice(0, 10);
   const { data: cls } = await supabase.from("classes").select("id, name").eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
-  const [{ data: enrolled }, { data: records }] = await Promise.all([
-    supabase.from("enrollments").select("students(id, first_name, last_name)").eq("class_id", id).limit(500),
-    supabase.from("attendance_records").select("student_id, status").eq("class_id", id).eq("date", day).limit(500),
+  // R4: read every row in .range() pages; if the cap is hit the page says so.
+  const [{ rows: enrolled, cut: cutA }, { rows: records, cut: cutB }] = await Promise.all([
+    fetchAll((from, to) => supabase.from("enrollments").select("student_id, students(id, first_name, last_name)").eq("class_id", id).order("student_id").range(from, to)),
+    fetchAll((from, to) => supabase.from("attendance_records").select("student_id, status").eq("class_id", id).eq("date", day).order("student_id").range(from, to)),
   ]);
-  const current = new Map((records ?? []).map((r) => [r.student_id, r.status]));
-  const students = (enrolled ?? []).flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
+  const cut = cutA || cutB;
+  const current = new Map(records.map((r) => [r.student_id, r.status]));
+  const students = enrolled.flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((a, b) => a.last_name.localeCompare(b.last_name));
 
   return (
@@ -36,6 +39,7 @@ export default async function AttendancePage({ params, searchParams }: {
         <Link href={`/classes/${id}`} className="text-sm underline">{t.classes.back}</Link>
       </header>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
+      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
       {sp.saved && <p role="status" className="rounded bg-green-50 p-2 text-green-800">{t.classes.saved}</p>}
       <form className="flex items-end gap-2">
         <label className="flex flex-col text-sm">{t.classes.date}

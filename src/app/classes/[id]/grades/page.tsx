@@ -6,6 +6,9 @@ import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { classProgram } from "@/lib/grading";
 import { UUID } from "@/lib/validate";
+import { cutList } from "@/lib/paging";
+
+const ASSESSMENT_LIMIT = 200;
 import { createAssessment, publishReportCards } from "../../actions";
 
 export default async function GradesPage({ params, searchParams }: {
@@ -21,11 +24,12 @@ export default async function GradesPage({ params, searchParams }: {
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
   const program = await classProgram(supabase, id);
-  const [{ data: assessments }, { data: allSubjects }, { data: terms }] = await Promise.all([
-    supabase.from("assessments").select("id, title, date, subjects(name), terms(number)").eq("class_id", id).order("date", { ascending: false }).limit(200),
+  const [{ data: assessmentRows }, { data: allSubjects }, { data: terms }] = await Promise.all([
+    supabase.from("assessments").select("id, title, date, subjects(name), terms(number)").eq("class_id", id).order("date", { ascending: false }).limit(ASSESSMENT_LIMIT + 1),
     supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name"),
     supabase.from("terms").select("id, number, starts_on, ends_on").eq("academic_year_id", cls.academic_year_id).order("number"),
   ]);
+  const { rows: assessments, cut } = cutList(assessmentRows, ASSESSMENT_LIMIT);
   const today = new Date().toISOString().slice(0, 10);
   const subjects = (allSubjects ?? []).filter((x) => x.program_id === null || x.program_id === program);
   // Default to the term we are in now, else the latest one that has started, else the first.
@@ -41,7 +45,8 @@ export default async function GradesPage({ params, searchParams }: {
       </header>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
       {sp.published && <p role="status" className="rounded bg-green-50 p-2 text-green-800">{t.classes.publishedOk}</p>}
-      {assessments && assessments.length > 0 ? (
+      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
+      {assessments.length > 0 ? (
         <ul className="divide-y divide-slate-200 rounded border border-slate-300">
           {assessments.map((a) => (
             <li key={a.id}>

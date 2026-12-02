@@ -158,6 +158,7 @@
     "grades": "Grades",
     "students": "Students in this class",
     "noStudents": "No students in this class yet.",
+    "listCut": "This list is cut: not every row is shown. Narrow the list or contact support.",
     "addStudent": "Add a student",
     "enroll": "Add to class",
     "date": "Date",
