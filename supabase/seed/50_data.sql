@@ -81,3 +81,30 @@ insert into public.school_domains (school_id, hostname, kind) values
   ('5c000000-0000-0000-0000-000000000002', 'bravo-primary.example', 'custom');
 -- Alpha's custom domain is verified; Bravo's is still waiting for the DNS check.
 update public.school_domains set verified_at = now() where hostname = 'portal.alpha-academy.example';
+
+-- Students (fake names). Alpha is the "large" school; others are small.
+insert into public.students (school_id, admission_number, first_name, last_name, date_of_birth, gender)
+select '5c000000-0000-0000-0000-000000000001', 'A' || lpad(n::text, 4, '0'),
+       (array['Achieng','Baraka','Chebet','Daudi','Esther','Faraji','Halima','Imani','Juma','Kamau'])[1 + n % 10],
+       (array['Otieno','Mwangi','Wanjiru','Kiprop','Njeri','Odhiambo','Mutua','Wambui'])[1 + n % 8],
+       date '2014-01-01' + (n * 37 % 2500), (array['female','male'])[1 + n % 2]
+from generate_series(1, 60) n;
+insert into public.students (school_id, admission_number, first_name, last_name, gender)
+select '5c000000-0000-0000-0000-000000000002', 'B' || lpad(n::text, 3, '0'),
+       (array['Zawadi','Neema','Tumaini','Rehema','Hamisi'])[1 + n % 5], (array['Ali','Hassan','Salim'])[1 + n % 3],
+       (array['female','male'])[1 + n % 2]
+from generate_series(1, 12) n;
+insert into public.students (school_id, admission_number, first_name, last_name)
+values ('5c000000-0000-0000-0000-000000000003', 'C001', 'Pendo', 'Kariuki'),
+       ('5c000000-0000-0000-0000-000000000005', 'E001', 'Wema', 'Chege');
+update public.students set status = 'left' where admission_number = 'A0060';
+
+-- Guardians: parent.many has 2 children in Alpha; parent.nochild has none;
+-- parent.bravo and the dual user each have a child in Bravo.
+insert into public.student_guardians (school_id, student_id, parent_membership_id, relationship)
+select s.school_id, s.id, m.id, rel
+from (values ('A0001', 'parent.many', 'mother'), ('A0002', 'parent.many', 'mother'),
+             ('B001', 'parent.bravo', 'father'), ('B002', 'dual', 'guardian')) v(adm, who, rel)
+join public.students s on s.admission_number = v.adm
+join auth.users u on u.email = v.who || '@example.test'
+join public.memberships m on m.user_id = u.id and m.school_id = s.school_id and m.role = 'parent';
