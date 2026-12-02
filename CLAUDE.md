@@ -225,6 +225,19 @@ Do not build the whole system at once. Build in small pull requests, as many as 
 5. Try one cross-school attack by hand.
 6. Merge only when everything passes. Otherwise, request changes in the pull request.
 
-## 14. Before the first paying school
+## 14. Session memory and saving tokens
+
+You have no memory between sessions. The repo is your memory.
+
+1. At the start of every session, read CLAUDE.md and HANDOFF.md before doing anything else.
+2. Work on one pull request per session.
+3. Commit often. Commit unfinished work as WIP before you stop. Never leave work uncommitted.
+4. Update HANDOFF.md after every pull request and before every stop. It lists: PRs in merge order, CI status, what is done, what is next, and open problems.
+5. Never rewrite or refactor code that already passes CI unless asked.
+6. Fix failing CI with the smallest change. Read only the failing log lines.
+7. Batch fixes and push once per branch.
+8. Send one short status every 30 minutes, not after every step.
+
+## 15. Before the first paying school
 
 A human security expert must test the system. This is required, not optional.
