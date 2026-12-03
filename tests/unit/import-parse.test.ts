@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { MAX_BYTES, MAX_ROWS, parseUpload } from "@/lib/import/parse";
+import { unzipSync, zipSync } from "fflate";
+import { MAX_BYTES, MAX_ROWS, MAX_UNZIPPED_BYTES, parseUpload, zipUnpackedSize } from "@/lib/import/parse";
 
 const csvFile = (text: string, name = "s.csv") => new File([text], name, { type: "text/csv" });
 
@@ -52,5 +53,34 @@ describe("parseUpload", () => {
   });
   it("rejects a broken xlsx", async () => {
     expect(await parseUpload(new File(["not a zip"], "s.xlsx"))).toEqual({ ok: false, error: "import.errRead" });
+  });
+});
+
+describe("R13: zip bomb guard", () => {
+  async function bomb(padBytes: number): Promise<File> {
+    const wb = new ExcelJS.Workbook();
+    wb.addWorksheet("Students").addRow(["Adm", "Name"]);
+    const parts = unzipSync(new Uint8Array(await wb.xlsx.writeBuffer()));
+    // Highly compressed: many MB of the same byte inside the sheet folder packs to a few KB.
+    parts["xl/worksheets/padding.xml"] = new Uint8Array(padBytes).fill(32);
+    const zipped = zipSync(parts, { level: 9 });
+    return new File([zipped], "bomb.xlsx");
+  }
+  it("rejects a small xlsx that unzips to more than the limit, before reading it", async () => {
+    const f = await bomb(MAX_UNZIPPED_BYTES + 1024 * 1024);
+    expect(f.size).toBeLessThan(MAX_BYTES / 10);
+    expect(await parseUpload(f)).toEqual({ ok: false, error: "import.errUnzipped" });
+  });
+  it("still reads a normal xlsx", async () => {
+    const f = await xlsxFile([["Adm"], ["A1"]]);
+    const size = zipUnpackedSize(new Uint8Array(await f.arrayBuffer()));
+    expect(size).toBeGreaterThan(0);
+    expect(size!).toBeLessThan(MAX_UNZIPPED_BYTES);
+    expect((await parseUpload(f)).ok).toBe(true);
+  });
+  it("counts the declared sizes of every entry and refuses a broken directory", () => {
+    expect(zipUnpackedSize(new TextEncoder().encode("not a zip"))).toBeNull();
+    const z = zipSync({ a: new Uint8Array(1000), b: new Uint8Array(234) });
+    expect(zipUnpackedSize(z)).toBe(1234);
   });
 });
