@@ -12,6 +12,16 @@ owner before the first real customer. Those items are collected below so nothing
 The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
 If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
 
+- 2026-12-03 05:55: Reviewed 7.1 year-end and 7.2 export on mvp. Both are solid: every step is admin + MFA in
+  RLS and storage policies, downloads are 60-second signed URLs under the admin's session, CSV cells are
+  protected against formula injection, promotion is a definer function that checks `is_school_admin_mfa`
+  and only closes the active year. Two findings, after the import PRs (not blockers):
+  - R14 (Low, privacy): export zips are never deleted. Each one is a full copy of a school's personal data,
+    kept in storage forever. Delete export files and mark the row `expired` after 7 days (add it to the
+    daily deletion cron), with a pgTAP or unit test.
+  - R15 (Medium, scale): `createExport` builds the whole zip inside one server action. A large school
+    (years of attendance, many report card PDFs) will hit the request time limit and memory. Include it in
+    the CI load test; if it is slow, move it to a background job that the page polls.
 - 2026-12-03 05:40: Import PR A reviewed (feat/import-1-students). Good: school_id from the domain,
   admin only, admin's own session, file never stored, re-parse on confirm, formula stripping, limits,
   `log_import` checks `is_school_admin_mfa(p_school)`. **Fix R12 before merging**, R13 can follow:
