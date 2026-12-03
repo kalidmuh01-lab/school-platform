@@ -24,18 +24,22 @@ Goal: the MVP is ready for one free pilot school.
 3. Error log and a small load test in CI.
 4. Demo updated after every merged step; the owner tests each role.
 
+## Owner decision 2026-12-03 06:40: save quota
+Only the tasks marked NOW below, then STOP and wait until the owner has tested the demo.
+Everything else waits. The reviewer's hourly run is paused. The owner works on design this weekend.
+
 ## Today: Thursday 2026-12-03
 | # | Task | Owner | Status | Done when |
 |---|---|---|---|---|
 | 1 | R12: only mapped fields on re-import; remove committed `node_modules` | builder | done | merged into mvp, CI green |
 | 2 | Import PR B: teachers and parents as invitations | builder | done | merged into mvp, CI green |
-| 3 | Staging: migration 20261203060000 + demo restart; send the owner the link and test logins | builder | todo | owner can open /import in the demo |
+| 3 | NOW (2nd): Staging: all new migrations (incl. error_log) + 20261203060000 demo restart; send the owner the link and test logins | builder | todo | owner can open /import in the demo |
 | 4 | Import PR C: "Get started" for every school | builder | done | merged, CI green |
-| 5 | R13: xlsx zip bomb guard (streaming reader, row cap) | builder | todo | merged, test with a compressed file |
-| 6 | Error log: `error_log` table (RLS, super admin read), server helper | builder | review (R16) | merged, pgTAP + unit |
-| 7 | R14: delete export files after 7 days (in the daily cron) | builder | todo | merged, test |
-| 8 | CI load test: 50 schools, 50,000 students, EXPLAIN ANALYZE, export timing (R15) | builder | todo | numbers written in HANDOFF.md |
-| 9 | Owner tests every role in the demo (admin, teacher, parent) | owner | todo | findings sent to the reviewer |
+| 5 | LATER (before pilot): R13: xlsx zip bomb guard (streaming reader, row cap) | builder | todo | merged, test with a compressed file |
+| 6 | NOW (1st): R16 error log: no anon, cap per caller, delete after 30 days | builder | todo | merged, pgTAP + unit |
+| 7 | LATER (before pilot): R14: delete export files after 7 days (in the daily cron) | builder | todo | merged, test |
+| 8 | LATER (before pilot): CI load test: 50 schools, 50,000 students, EXPLAIN ANALYZE, export timing (R15) | builder | todo | numbers written in HANDOFF.md |
+| 9 | NEXT, after 3: Owner tests every role in the demo (admin, teacher, parent) | owner | todo | findings sent to the reviewer |
 
 ## Later (needs the owner's yes)
 - Full load test (1,000 schools, 500,000 students): may cost money.
