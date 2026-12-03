@@ -194,6 +194,15 @@
       "invalid_input": "Tafadhali kagua sehemu.",
       "duplicate": "Nambari hii ya usajili tayari inatumika.",
       "forbidden": "Huruhusiwi kufanya hivi."
+    },
+    "view": {
+      "today": "Leo",
+      "notMarked": "Mahudhurio bado hayajawekwa",
+      "attendanceTerm": "Mahudhurio muhula huu",
+      "last10": "Siku 10 za mwisho za shule",
+      "latestResults": "Matokeo ya karibuni",
+      "noResults": "Hakuna matokeo bado.",
+      "levelsLegend": "EE Kuzidi · ME Kufikia · AE Kukaribia · BE Chini ya matarajio"
     }
   },
   "reportCards": {

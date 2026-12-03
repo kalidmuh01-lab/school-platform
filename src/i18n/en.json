@@ -194,6 +194,15 @@
       "invalid_input": "Please check the fields.",
       "duplicate": "This admission number is already used.",
       "forbidden": "You are not allowed to do this."
+    },
+    "view": {
+      "today": "Today",
+      "notMarked": "Attendance not marked yet",
+      "attendanceTerm": "Attendance this term",
+      "last10": "Last 10 school days",
+      "latestResults": "Latest results",
+      "noResults": "No results yet.",
+      "levelsLegend": "EE Exceeding · ME Meeting · AE Approaching · BE Below expectations"
     }
   },
   "reportCards": {
