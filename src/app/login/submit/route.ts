@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requestHost } from "@/lib/host";
 import { createClient } from "@/lib/supabase/server";
+import { getTenant } from "@/lib/tenant-server";
 
 /**
  * Sign in with a plain form POST (not a server action), so every following redirect
@@ -25,5 +26,11 @@ export async function POST(request: NextRequest) {
   if (error) return go("/login?error=invalid");
   // Existing accounts invited to another school accept on their next sign-in.
   await supabase.rpc("accept_my_invitations");
+  // R20: audit the sign-in for this domain's school (refused, and so not written, for non-members;
+  // /dashboard then signs them out). On the admin host: platform login, super admin only.
+  const tenant = await getTenant();
+  if (tenant.kind === "school" || tenant.kind === "admin") {
+    await supabase.rpc("log_login", { p_school: tenant.kind === "school" ? tenant.schoolId : null });
+  }
   return go("/dashboard");
 }

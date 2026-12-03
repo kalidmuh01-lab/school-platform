@@ -22,6 +22,8 @@ export default async function AssessmentPage({ params, searchParams }: {
   const { data: a } = await supabase.from("assessments").select("id, title, date, class_id, subjects(name), classes(name)")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!a) notFound();
+  // R20: every view of grades is audited (one row per opened assessment).
+  await supabase.rpc("log_view", { p_table: "assessments", p_id: a.id });
   // R4: read every row in .range() pages; if the cap is hit the page says so.
   const [{ rows: enrolled, cut: cutA }, { rows: results, cut: cutB }, levels] = await Promise.all([
     fetchAll((from, to) => supabase.from("enrollments").select("student_id, students(id, first_name, last_name)").eq("class_id", a.class_id).order("student_id").range(from, to)),
