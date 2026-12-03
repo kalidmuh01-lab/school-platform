@@ -12,6 +12,16 @@ owner before the first real customer. Those items are collected below so nothing
 The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
 If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
 
+- 2026-12-03 05:40: Import PR A reviewed (feat/import-1-students). Good: school_id from the domain,
+  admin only, admin's own session, file never stored, re-parse on confirm, formula stripping, limits,
+  `log_import` checks `is_school_admin_mfa(p_school)`. **Fix R12 before merging**, R13 can follow:
+  - R12 (Medium, data loss): `saveStudents` always sends `date_of_birth` and `gender`. When the file has
+    no such column (or the admin leaves it unmapped), a re-import overwrites every existing student's
+    birth date and gender with null. Send only mapped fields (same keys for all rows of the import), and
+    add a unit test plus an e2e step: import with birth dates, re-import names only, birth dates stay.
+  - R13 (Low): a 5 MB .xlsx can unzip to hundreds of MB (zip bomb) and `wb.xlsx.load` reads it all into
+    memory. Use the exceljs streaming reader and stop after MAX_ROWS + 1 rows, or check the unzipped size
+    first. Add a test with a highly compressed file.
 - 2026-12-03 05:30: Continue the list (staging deploy, import A-C, error log, CI load test).
   feat/import-1-students is red: lint (`<a>` to `/students/` must be `<Link>`, import-form.tsx:80) and
   e2e students.spec.ts:47 timed out waiting for `totp-secret`. Check whether the import change touched
