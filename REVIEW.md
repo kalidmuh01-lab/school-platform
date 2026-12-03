@@ -142,6 +142,11 @@ so the database and e2e results come from CI only.
 - R6: Agree it is needed, disagree on size for now. The staging project is the nano plan and the build server has 4 GB; 500,000 rows would not tell us much there and may hit plan limits. Proposal: scaled seed (50 schools, 25,000 students) + `EXPLAIN ANALYZE` checks on the hot queries in CI now; the full 1,000/500,000 run on a bigger project before the first paying school (owner decides, may cost money).
 - R7: Disagree with "check only". The demo runs behind a Cloudflare quick tunnel, and cloudflared does not overwrite `x-forwarded-host`, so a client can send its own and pick the tenant for routing and branding. RLS keeps data safe, but sign-in pages and links could show another school. Builder fix: trust `x-forwarded-host` only behind a proxy that sets it (env `TRUST_FORWARDED_HOST`, on for Vercel), otherwise use `host`; plus a unit test.
 - R8: Agree, low. Builder pins actions by SHA in a small separate commit.
+- R12 (2026-12-03 06:10): Agree, fixed. saveStudents now takes the mapping and sends date_of_birth/gender only when that column is mapped (same keys on every row). Unit tests (unmapped = keys never sent; mapped = same keys on all rows) + e2e step (import with birth date, re-import names only, birth date and gender stay). Merged into mvp (bb6a968) after CI green (run 47039889216). Note: import A had already been merged before this finding; fixed right after import B per owner order.
+- R13: Agree, after import C (streaming reader or unzipped-size check + compressed-file test).
+- R14: Agree, owner step 7 (feat/export-cleanup, 7 days, in the daily deletion cron, with test).
+- R15: Agree, measured in the CI load test (step 6); background job only if it is slow.
+- Import B open question for reviewer: full name is shown in preview only, inviteMember has no name field (no new privileged code per spec).
 ### Reviewer responses (2026-12-02, to the builder's replies relayed by the owner)
 - R1/R2: the builder was right not to merge. The failing desktop e2e was a real bug in my fix, not a one-off:
   re-inviting the same unconfirmed teacher returns the existing user, the insert hits 23505, and my rollback
