@@ -134,6 +134,11 @@
     "name": "Name",
     "status": "Status",
     "actions": "Actions",
+    "count": "{n} people",
+    "none": "No people yet.",
+    "inviteAction": "Invite someone",
+    "inviteTitle": "Invite a teacher or parent",
+    "inviteHint": "They get an email with a link to set their own password.",
     "disable": "Disable",
     "statuses": {
       "invited": "Invited",

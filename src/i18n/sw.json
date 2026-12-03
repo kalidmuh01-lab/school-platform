@@ -134,6 +134,11 @@
     "name": "Jina",
     "status": "Hali",
     "actions": "Vitendo",
+    "count": "{n} qof",
+    "none": "Weli dad ma jiraan.",
+    "inviteAction": "Casuun qof",
+    "inviteTitle": "Casuun macallin ama waalid",
+    "inviteHint": "Waxay heli doonaan iimayl leh xiriir ay ku dejiyaan erayga sirta ah ee iyaga u gaar ah.",
     "disable": "Zima",
     "statuses": {
       "invited": "Amealikwa",
