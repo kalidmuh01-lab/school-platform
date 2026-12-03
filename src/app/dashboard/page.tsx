@@ -43,11 +43,6 @@ export default async function DashboardPage() {
             {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}
           </p>
         </div>
-        {tenant.kind !== "school" && (
-          <form action="/logout" method="post">
-            <button type="submit" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm">{t.dashboard.signOut}</button>
-          </form>
-        )}
       </header>
       {setup && !setup.allDone && (
         <section data-testid="get-started" aria-labelledby="get-started-title" className="flex flex-col gap-3 rounded-xl border border-slate-200 border-l-4 border-l-[color:var(--color-accent)] bg-white p-5 shadow-sm sm:p-6">
@@ -62,6 +57,27 @@ export default async function DashboardPage() {
             ))}
           </ol>
         </section>
+      )}
+      {tenant.kind === "admin" && (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {([
+            { href: "/platform/schools", label: t.platform.nav.schools, hint: t.platform.home.schoolsHint, icon: "school" },
+            { href: "/platform/schools/new", label: t.platform.schools.new, hint: t.platform.home.newHint, icon: "plus" },
+            { href: "/platform/errors", label: t.platform.nav.errors, hint: t.platform.home.errorsHint, icon: "alert" },
+          ] as { href: string; label: string; hint: string; icon: IconName }[]).map((x, i) => (
+            <li key={x.href}>
+              <Link href={x.href} className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-slate-300 hover:shadow-md">
+                <span aria-hidden className="flex h-16 items-center px-5 text-white sm:h-24" style={{ background: bands[i % bands.length] }}>
+                  <Icon name={x.icon} className="size-10 opacity-90" />
+                </span>
+                <span className="flex flex-col gap-1 p-5">
+                  <span className="text-lg font-semibold text-slate-900 group-hover:text-[color:var(--color-accent)]">{x.label}</span>
+                  <span className="text-sm text-slate-600">{x.hint}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
       {tenant.kind === "school" && (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,6 +1,6 @@
 /** Small line icons (24px grid, stroke). Decorative: the visible label always names the action. */
 export type IconName =
-  | "home" | "students" | "classes" | "people" | "settings" | "import" | "export" | "yearEnd" | "signOut";
+  | "home" | "students" | "classes" | "people" | "settings" | "import" | "export" | "yearEnd" | "signOut" | "school" | "plus" | "alert";
 
 const PATHS: Record<IconName, string> = {
   home: "M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5",
@@ -11,6 +11,9 @@ const PATHS: Record<IconName, string> = {
   import: "M12 3v12m0 0-4-4m4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
   export: "M12 15V3m0 0L8 7m4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
   yearEnd: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
+  school: "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 8.5v.01",
+  plus: "M12 5v14M5 12h14",
+  alert: "M12 3 2 20h20L12 3Zm0 6v5m0 3v.01",
   signOut: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
 };
 

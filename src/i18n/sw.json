@@ -364,5 +364,107 @@
     "students": "Ingiza wanafunzi",
     "staff": "Ingiza walimu na wazazi",
     "classes": "Unda madarasa na uongeze wanafunzi"
+  },
+  "platform": {
+    "nav": {
+      "schools": "Shule",
+      "errors": "Kumbukumbu za hitilafu"
+    },
+    "home": {
+      "schoolsHint": "Shule zote, hali yao na wasimamizi",
+      "newHint": "Ongeza shule yenye anwani yake",
+      "errorsHint": "Hitilafu za seva, za karibuni kwanza"
+    },
+    "schools": {
+      "title": "Shule",
+      "new": "Shule mpya",
+      "search": "Tafuta kwa jina au anwani",
+      "searchButton": "Tafuta",
+      "empty": "Hakuna shule.",
+      "name": "Jina",
+      "address": "Anwani",
+      "status": "Hali",
+      "students": "Wanafunzi",
+      "admins": "Wasimamizi",
+      "created": "Imeundwa",
+      "count": "Shule {n}",
+      "previous": "Iliyotangulia",
+      "next": "Inayofuata",
+      "open": "Fungua"
+    },
+    "status": {
+      "active": "Hai",
+      "suspended": "Imesimamishwa",
+      "leaving": "Inasubiri kufutwa",
+      "deleted": "Imefutwa"
+    },
+    "create": {
+      "title": "Shule mpya",
+      "intro": "Shule inapata anwani yake mara moja. Kisha unaweza kualika wasimamizi.",
+      "name": "Jina la shule",
+      "slug": "Anwani",
+      "slugHelp": "Herufi ndogo, nambari na vistari. Acha tupu ili itengenezwe kutoka kwa jina.",
+      "template": "Anza na",
+      "kenya_cbc": "Kenya CBC (PP1 hadi Gredi 9, masomo, EE/ME/AE/BE)",
+      "madrasa": "Madrasa (viwango, masomo, upimaji)",
+      "blank": "Shule tupu",
+      "language": "Lugha ya shule",
+      "en": "Kiingereza",
+      "sw": "Kiswahili",
+      "submit": "Unda shule",
+      "cancel": "Ghairi"
+    },
+    "school": {
+      "back": "Shule zote",
+      "admins": "Wasimamizi wa shule",
+      "noAdmins": "Hakuna msimamizi bado. Alika mmoja hapa chini.",
+      "adminLimit": "Shule inaweza kuwa na wasimamizi 2 tu.",
+      "email": "Barua pepe",
+      "invite": "Alika msimamizi",
+      "invited": "Amealikwa",
+      "activeMember": "Hai",
+      "disabled": "Amezimwa",
+      "actions": "Hali ya shule",
+      "suspend": "Simamisha shule",
+      "suspendHelp": "Hakuna mtu wa shule atakayeweza kuingia hadi uiwashe tena. Hakuna data inayofutwa.",
+      "reactivate": "Washa shule tena",
+      "reactivateHelp": "Kila mtu wa shule anaweza kuingia tena.",
+      "requestDeletion": "Omba kufutwa",
+      "deletionHelp": "Data na faili zote zinafutwa kabisa siku 30 baada ya ombi. Hadi wakati huo unaweza kuiwasha shule tena.",
+      "deletionOn": "Itafutwa tarehe {date}.",
+      "confirmDeletion": "Andika anwani {slug} kuthibitisha",
+      "open": "Fungua tovuti ya shule"
+    },
+    "errors": {
+      "title": "Kumbukumbu za hitilafu",
+      "intro": "Hitilafu zisizotarajiwa za seva. Barua pepe, funguo na nambari huondolewa kabla ya kuhifadhiwa.",
+      "allSchools": "Shule zote",
+      "platform": "Jukwaa",
+      "filter": "Onyesha",
+      "when": "Wakati",
+      "school": "Shule",
+      "source": "Wapi",
+      "message": "Ujumbe",
+      "empty": "Hakuna hitilafu.",
+      "previous": "Mpya zaidi",
+      "next": "Za zamani"
+    },
+    "done": {
+      "created": "Shule imeundwa.",
+      "invited": "Mwaliko umetumwa.",
+      "suspended": "Shule imesimamishwa.",
+      "reactivated": "Shule imewashwa tena.",
+      "deletion_requested": "Ombi la kufuta limepokelewa. Shule itafutwa baada ya siku 30."
+    },
+    "fail": {
+      "invalid_input": "Angalia sehemu na ujaribu tena.",
+      "slug_taken": "Anwani hiyo tayari inatumika. Chagua nyingine.",
+      "forbidden": "Huruhusiwi kufanya hivi. Ingia tena kwa nambari yako ya tarakimu 6.",
+      "admin_limit": "Shule hii tayari ina wasimamizi 2.",
+      "already_member": "Mtu huyu tayari ni msimamizi wa shule hii.",
+      "bad_status": "Mabadiliko haya hayawezekani kwa hali ya sasa ya shule.",
+      "confirm": "Anwani uliyoandika hailingani.",
+      "failed": "Kuna hitilafu. Jaribu tena."
+    }
   }
 }

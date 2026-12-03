@@ -364,5 +364,107 @@
     "students": "Import students",
     "staff": "Import teachers and parents",
     "classes": "Create classes and add students"
+  },
+  "platform": {
+    "nav": {
+      "schools": "Schools",
+      "errors": "Error log"
+    },
+    "home": {
+      "schoolsHint": "All schools, their status and admins",
+      "newHint": "Add a school with its own address",
+      "errorsHint": "Unexpected server errors, newest first"
+    },
+    "schools": {
+      "title": "Schools",
+      "new": "New school",
+      "search": "Search by name or address",
+      "searchButton": "Search",
+      "empty": "No schools found.",
+      "name": "Name",
+      "address": "Address",
+      "status": "Status",
+      "students": "Students",
+      "admins": "Admins",
+      "created": "Created",
+      "count": "{n} schools",
+      "previous": "Previous",
+      "next": "Next",
+      "open": "Open"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "leaving": "Deletion pending",
+      "deleted": "Deleted"
+    },
+    "create": {
+      "title": "New school",
+      "intro": "The school gets its own address right away. You can invite its admins next.",
+      "name": "School name",
+      "slug": "Address",
+      "slugHelp": "Lowercase letters, numbers and dashes. Leave empty to make it from the name.",
+      "template": "Start with",
+      "kenya_cbc": "Kenya CBC (PP1 to Grade 9, subjects, EE/ME/AE/BE)",
+      "madrasa": "Madrasa (levels, subjects, grading)",
+      "blank": "Empty school",
+      "language": "School language",
+      "en": "English",
+      "sw": "Swahili",
+      "submit": "Create school",
+      "cancel": "Cancel"
+    },
+    "school": {
+      "back": "All schools",
+      "admins": "School admins",
+      "noAdmins": "No admins yet. Invite one below.",
+      "adminLimit": "A school can have at most 2 admins.",
+      "email": "Email",
+      "invite": "Invite admin",
+      "invited": "Invited",
+      "activeMember": "Active",
+      "disabled": "Disabled",
+      "actions": "School status",
+      "suspend": "Suspend school",
+      "suspendHelp": "Nobody at the school can sign in until you reactivate it. No data is removed.",
+      "reactivate": "Reactivate school",
+      "reactivateHelp": "Everyone at the school can sign in again.",
+      "requestDeletion": "Request deletion",
+      "deletionHelp": "All data and files are deleted permanently 30 days after the request. Until then you can reactivate the school.",
+      "deletionOn": "Will be deleted on {date}.",
+      "confirmDeletion": "Type the address {slug} to confirm",
+      "open": "Open the school site"
+    },
+    "errors": {
+      "title": "Error log",
+      "intro": "Unexpected server errors. Emails, keys and numbers are removed before they are saved.",
+      "allSchools": "All schools",
+      "platform": "Platform",
+      "filter": "Show",
+      "when": "Time",
+      "school": "School",
+      "source": "Where",
+      "message": "Message",
+      "empty": "No errors.",
+      "previous": "Newer",
+      "next": "Older"
+    },
+    "done": {
+      "created": "School created.",
+      "invited": "Invitation sent.",
+      "suspended": "School suspended.",
+      "reactivated": "School reactivated.",
+      "deletion_requested": "Deletion requested. The school will be deleted in 30 days."
+    },
+    "fail": {
+      "invalid_input": "Check the fields and try again.",
+      "slug_taken": "That address is already used. Choose another.",
+      "forbidden": "You are not allowed to do this. Sign in again with your 6-digit code.",
+      "admin_limit": "This school already has 2 admins.",
+      "already_member": "This person is already an admin of this school.",
+      "bad_status": "This change is not possible for the school's current status.",
+      "confirm": "The address you typed does not match.",
+      "failed": "Something went wrong. Try again."
+    }
   }
 }
