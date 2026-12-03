@@ -35,7 +35,10 @@
     "settingsHint": "Years, terms, subjects and grading",
     "childrenHint": "Attendance, grades and report cards",
     "yearEndHint": "Move students up and archive the year",
-    "exportHint": "Download all school data as files"
+    "exportHint": "Download all school data as files",
+    "hello": "Hello, {name}",
+    "helloNoName": "Welcome",
+    "importHint": "Add students and staff from a file"
   },
   "roles": {
     "school_admin": "School admin",

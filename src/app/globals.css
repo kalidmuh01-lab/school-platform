@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 /*
- * Visual language: a school exercise book. Cool paper, ink-blue text, faint ruled lines,
- * and one muted blue margin line as the only decoration. Pages keep their utility classes; the
+ * Visual language: a calm school system. A navy menu rail, white panels on a light grey page,
+ * navy text and one muted blue accent for links and focus. Pages keep their utility classes; the
  * palette below re-tones them, so every page follows the same system.
  */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Ink scale (replaces slate). Text on paper stays above WCAG AA. */
+  /* Navy scale (replaces slate). Text on white stays above WCAG AA. */
   --color-slate-50: #f3f5f9;
-  --color-slate-100: #e9edf4;
-  --color-slate-200: #dde3ec;
-  --color-slate-300: #c9d1de;
-  --color-slate-400: #8b96aa;
-  --color-slate-500: #66718a;
-  --color-slate-600: #4b5670;
-  --color-slate-700: #36405a;
-  --color-slate-800: #243049;
-  --color-slate-900: #1b2540;
-  --color-slate-950: #121a30;
+  --color-slate-100: #e8ecf3;
+  --color-slate-200: #dbe1eb;
+  --color-slate-300: #c5cedc;
+  --color-slate-400: #8794ab;
+  --color-slate-500: #64718a;
+  --color-slate-600: #4a5670;
+  --color-slate-700: #34405a;
+  --color-slate-800: #22304d;
+  --color-slate-900: #1b2b4b;
+  --color-slate-950: #121d36;
 
   /* Red: errors only. */
   --color-red-50: #fbf1ef;
@@ -35,10 +35,10 @@
   --color-amber-50: #fbf5e8;
   --color-amber-900: #6b4a12;
 
-  --color-paper: #f7f8fb;
+  --color-paper: #f3f5f9;
+  --color-navy: #1b2b4b;
   --color-rule: #dde3ec;
-  --color-margin: #2f5596;
-  --color-accent: #2f5596;
+    --color-accent: #2a55a4;
 
   --radius-sm: 0.375rem;
 }
@@ -125,36 +125,12 @@
   a.border {
     background-color: #fff;
   }
-  /* The one memorable element: the muted blue margin line beside each page's content. */
-  main {
-    position: relative;
-  }
-  @media (min-width: 640px) {
-    main::before {
-      content: "";
-      position: absolute;
-      top: 1.5rem;
-      bottom: 1.5rem;
-      left: 0;
-      width: 2px;
-      background: var(--color-margin);
-      opacity: 0.35;
-      pointer-events: none;
-    }
-    /* Centered entry pages (sign in, start) stay plain. */
-    main.justify-center::before {
-      display: none;
-    }
-  }
 }
 
 @media print {
   html,
   body {
     background: #fff;
-  }
-  main::before {
-    display: none;
   }
 }
 
@@ -176,5 +152,38 @@ main h2 {
   }
   main h1:not(.hero-title) {
     font-size: 2rem;
+  }
+}
+
+/*
+ * App shell for signed-in members (the menu is nav.app-rail, first child of body).
+ * From md the menu is a fixed rail on the left and each page sits in a white panel.
+ */
+@media (min-width: 768px) {
+  body:has(> nav.app-rail) {
+    padding-left: 5.5rem;
+  }
+}
+body:has(> nav.app-rail) > main:not(.board) {
+  background: #fff;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(27 43 75 / 0.06);
+  margin: 0.75rem;
+}
+@media (min-width: 640px) {
+  body:has(> nav.app-rail) > main:not(.board) {
+    margin: 1.5rem auto;
+    width: calc(100% - 3rem);
+  }
+}
+body:has(> nav.app-rail) > main:not(.board) > h1:first-child,
+body:has(> nav.app-rail) > main:not(.board) > header:first-child {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+@media print {
+  body:has(> nav.app-rail) {
+    padding-left: 0;
   }
 }
