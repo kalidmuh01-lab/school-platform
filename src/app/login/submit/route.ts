@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clientIp, loginLimiter } from "@/lib/attempt-limit";
 import { requestHost } from "@/lib/host";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,9 +21,16 @@ export async function POST(request: NextRequest) {
   const email = String(form?.get("email") ?? "").trim().toLowerCase();
   const password = String(form?.get("password") ?? "");
   if (!email || !password || email.length > 320 || password.length > 200) return go("/login?error=invalid");
+  // R19: too many failures for this IP + email, this email or this IP -> wait (15 minutes window).
+  const ip = clientIp(request.headers);
+  if (!loginLimiter.allowed(ip, email)) return go("/login?error=too_many");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return go("/login?error=invalid");
+  if (error) {
+    loginLimiter.fail(ip, email);
+    return go("/login?error=invalid");
+  }
+  loginLimiter.succeed(ip, email);
   // Existing accounts invited to another school accept on their next sign-in.
   await supabase.rpc("accept_my_invitations");
   return go("/dashboard");

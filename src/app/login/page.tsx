@@ -3,7 +3,7 @@ import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 
-const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out"] as const;
+const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out", "too_many"] as const;
 type ErrorKey = (typeof ERRORS)[number];
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

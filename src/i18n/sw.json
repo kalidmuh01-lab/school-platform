@@ -13,7 +13,8 @@
       "invalid": "Barua pepe au nenosiri si sahihi.",
       "no_membership": "Huna ruhusa kwa shule hii. Umetolewa.",
       "school_suspended": "Shule hii haipatikani kwa sasa. Tafadhali wasiliana na shule.",
-      "signed_out": "Umetoka."
+      "signed_out": "Umetoka.",
+      "too_many": "Majaribio mengi yameshindwa. Subiri dakika 15 kisha ujaribu tena."
     }
   },
   "mfa": {
@@ -24,7 +25,8 @@
     "secretLabel": "Au weka ufunguo huu:",
     "code": "Msimbo wa tarakimu 6",
     "submit": "Thibitisha",
-    "wrongCode": "Msimbo si sahihi. Tafadhali jaribu tena."
+    "wrongCode": "Msimbo si sahihi. Tafadhali jaribu tena.",
+    "tooMany": "Nambari nyingi zisizo sahihi. Subiri dakika 15 kisha ujaribu tena."
   },
   "dashboard": {
     "yourRoles": "Jukumu lako:",

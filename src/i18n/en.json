@@ -13,7 +13,8 @@
       "invalid": "Wrong email or password.",
       "no_membership": "You do not have access to this school. You have been signed out.",
       "school_suspended": "This school is not available right now. Please contact the school.",
-      "signed_out": "You have been signed out."
+      "signed_out": "You have been signed out.",
+      "too_many": "Too many failed attempts. Wait 15 minutes and try again."
     }
   },
   "mfa": {
@@ -24,7 +25,8 @@
     "secretLabel": "Or enter this key:",
     "code": "6-digit code",
     "submit": "Verify",
-    "wrongCode": "Wrong code. Please try again."
+    "wrongCode": "Wrong code. Please try again.",
+    "tooMany": "Too many wrong codes. Wait 15 minutes and try again."
   },
   "dashboard": {
     "yourRoles": "Your role:",
