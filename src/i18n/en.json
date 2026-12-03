@@ -319,6 +319,7 @@
     "errRows": "The file has more than 5,000 rows.",
     "errEmpty": "The file is empty.",
     "errRead": "The file could not be read.",
+    "errUnzipped": "The file is too large when unpacked (max 50 MB). Remove extra sheets, images or empty formatted rows and try again.",
     "errMapping": "Choose a column for admission number, first name and last name.",
     "errSave": "Saving failed.",
     "errAudit": "Students were saved, but the import could not be recorded in the audit log.",

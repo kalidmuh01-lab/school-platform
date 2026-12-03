@@ -319,6 +319,7 @@
     "errRows": "Faili ina safu zaidi ya 5,000.",
     "errEmpty": "Faili ni tupu.",
     "errRead": "Faili haikuweza kusomwa.",
+    "errUnzipped": "Faili ni kubwa mno likifunguliwa (zaidi ya MB 50). Ondoa karatasi za ziada, picha au safu tupu zilizopangwa kisha ujaribu tena.",
     "errMapping": "Chagua safu ya namba ya usajili, jina la kwanza na jina la ukoo.",
     "errSave": "Kuhifadhi kumeshindwa.",
     "errAudit": "Wanafunzi wamehifadhiwa, lakini uingizaji haukuweza kurekodiwa kwenye kumbukumbu ya ukaguzi.",

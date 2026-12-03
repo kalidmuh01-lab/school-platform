@@ -3,6 +3,35 @@ import ExcelJS from "exceljs";
 
 export const MAX_BYTES = 5 * 1024 * 1024;
 export const MAX_ROWS = 5000;
+/** R13: an .xlsx is a zip; refuse files whose parts unzip to more than this (zip bomb). */
+export const MAX_UNZIPPED_BYTES = 50 * 1024 * 1024;
+const MAX_ZIP_ENTRIES = 2000;
+
+/**
+ * Sum of the uncompressed sizes in the zip central directory, read without unzipping anything.
+ * null = not a zip we accept (no end record, broken directory, ZIP64, too many entries).
+ */
+export function zipUnpackedSize(buf: Uint8Array): number | null {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 0xffff); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return null;
+  const entries = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  if (entries === 0xffff || cdOffset === 0xffffffff || entries > MAX_ZIP_ENTRIES) return null;
+  let p = cdOffset;
+  let total = 0;
+  for (let n = 0; n < entries; n++) {
+    if (p + 46 > eocd || dv.getUint32(p, true) !== 0x02014b50) return null;
+    const size = dv.getUint32(p + 24, true);
+    if (size === 0xffffffff) return null;
+    total += size;
+    p += 46 + dv.getUint16(p + 28, true) + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  return total;
+}
 
 export type Parsed = { ok: true; headers: string[]; rows: string[][] } | { ok: false; error: string };
 
@@ -37,8 +66,12 @@ export async function parseUpload(file: File): Promise<Parsed> {
       const res = Papa.parse<string[]>(text, { skipEmptyLines: true });
       table = res.data.map((r) => r.map((c) => String(c ?? "")));
     } else {
+      const buf = await file.arrayBuffer();
+      const unpacked = zipUnpackedSize(new Uint8Array(buf));
+      if (unpacked === null) return { ok: false, error: "import.errRead" };
+      if (unpacked > MAX_UNZIPPED_BYTES) return { ok: false, error: "import.errUnzipped" };
       const wb = new ExcelJS.Workbook();
-      await wb.xlsx.load(await file.arrayBuffer());
+      await wb.xlsx.load(buf);
       const ws = wb.worksheets[0];
       table = [];
       if (ws) {
