@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
-// Bravo is a Swahili school, so the UI text below is Swahili.
+// Bravo is a Somali school, so the UI text below is Somali.
 // R3: the class page is paged on the server and "Add student" is a server search (?sq=).
 test.describe("class page", () => {
   test("a teacher sees the class list and count but no student search", async ({ page }) => {
@@ -23,13 +23,13 @@ test.describe("class page", () => {
       await expect(page).toHaveURL(/\/classes\/[0-9a-f-]{36}/);
       const classUrl = at("bravo.localhost", new URL(page.url()).pathname);
       await expect(page.locator("#students")).toContainText("(12)");
-      await expect(page.getByText("Tafuta ili kupata mwanafunzi wa kuongeza.")).toBeVisible();
+      await expect(page.getByText("Raadi si aad u hesho arday aad ku darto.")).toBeVisible();
 
       // Everyone in Bravo is already in Blue: a search finds nobody to add.
-      await page.getByPlaceholder("Tafuta mwanafunzi kwa jina au namba ya usajili").fill("B001");
-      await page.getByRole("button", { name: "Tafuta", exact: true }).click();
+      await page.getByPlaceholder("Ku raadi ardayga magac ama lambarka diiwaangelinta").fill("B001");
+      await page.getByRole("button", { name: "Raadi", exact: true }).click();
       await expect(page).toHaveURL(/sq=B001/);
-      await expect(page.getByText("Hakuna mwanafunzi anayeweza kuongezwa.")).toBeVisible();
+      await expect(page.getByText("Ma jiraan arday ku habboon oo lagu dari karo.")).toBeVisible();
 
       // Filter syntax in the search is harmless.
       await page.goto(`${classUrl}?sq=${encodeURIComponent("a,school_id.neq.x")}`);
@@ -37,19 +37,19 @@ test.describe("class page", () => {
 
       // A new student shows up in the search and can be added.
       await page.goto(at("bravo.localhost", "/students/new"));
-      await page.getByLabel("Nambari ya usajili").fill("B900");
-      await page.getByLabel("Jina la kwanza").fill("Zed");
-      await page.getByLabel("Jina la ukoo").fill("Newpupil");
-      await page.getByRole("button", { name: "Hifadhi" }).click();
+      await page.getByLabel("Lambarka diiwaangelinta").fill("B900");
+      await page.getByLabel("Magaca hore").fill("Zed");
+      await page.getByLabel("Magaca dambe").fill("Newpupil");
+      await page.getByRole("button", { name: "Kaydi" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zed Newpupil");
       await page.goto(`${classUrl}?sq=Newpupil`);
-      await expect(page.getByLabel("Ongeza mwanafunzi")).toContainText("Newpupil, Zed (B900)");
-      await page.getByRole("button", { name: "Ongeza darasani" }).click();
+      await expect(page.getByLabel("Ku dar arday")).toContainText("Newpupil, Zed (B900)");
+      await page.getByRole("button", { name: "Ku dar fasalka" }).click();
       await expect(page.locator("#students")).toContainText("(13)");
       await expect(page.getByRole("link", { name: "Newpupil, Zed" })).toBeVisible();
       // Once enrolled, the same search offers nobody.
       await page.goto(`${classUrl}?sq=Newpupil`);
-      await expect(page.getByText("Hakuna mwanafunzi anayeweza kuongezwa.")).toBeVisible();
+      await expect(page.getByText("Ma jiraan arday ku habboon oo lagu dari karo.")).toBeVisible();
     });
   });
 });

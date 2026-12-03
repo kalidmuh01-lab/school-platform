@@ -106,9 +106,9 @@ export async function addGradingLevel(f: FormData): Promise<void> {
   const order = int(f, "sort_order", 0, 50);
   const min = num(f, "min_score");
   if (!scale || !code || !label || order === null || min === undefined) bad("grading");
-  const labelSw = text(f, "label_sw", 100) ?? label;
+  const labelSo = text(f, "label_so", 100) ?? label;
   const { error } = await supabase.from("grading_levels").insert({
-    school_id: tenant.schoolId, scale_id: scale, code, label_en: label, label_sw: labelSw, sort_order: order, min_score: min,
+    school_id: tenant.schoolId, scale_id: scale, code, label_en: label, label_so: labelSo, sort_order: order, min_score: min,
   });
   done("grading", error);
 }

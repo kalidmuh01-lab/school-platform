@@ -30,7 +30,7 @@ export type Card = {
 export type CardResult = {
   id: string; score: number | null; comment: string | null;
   assessments: { title: string; subjects: { name: string } | null } | null;
-  grading_levels: { code: string; label_en: string; label_sw: string; sort_order: number } | null;
+  grading_levels: { code: string; label_en: string; label_so: string; sort_order: number } | null;
 };
 
 /** A card and its term's results, read with the user's own session (RLS decides). */
@@ -42,7 +42,7 @@ export async function loadCard(supabase: Client, schoolId: string, id: string) {
   if (!card) return null;
   // R4: a report card must never drop results silently: read every page, report a cut.
   const { rows, cut } = await fetchAll((from, to) => supabase.from("assessment_results")
-    .select("id, score, comment, assessments!inner(title, term_id, subjects(name)), grading_levels(code, label_en, label_sw, sort_order)")
+    .select("id, score, comment, assessments!inner(title, term_id, subjects(name)), grading_levels(code, label_en, label_so, sort_order)")
     .eq("school_id", schoolId).eq("student_id", card.student_id).eq("assessments.term_id", card.term_id)
     .order("id").range(from, to));
   return { card, results: rows as unknown as CardResult[], cut };

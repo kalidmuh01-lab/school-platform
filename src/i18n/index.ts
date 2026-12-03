@@ -1,11 +1,11 @@
 import en from "./en.json";
-import sw from "./sw.json";
+import so from "./so.json";
 
-export const locales = ["en", "sw"] as const;
+export const locales = ["en", "so"] as const;
 export type Locale = (typeof locales)[number];
 export type Dictionary = typeof en;
 
-const dictionaries: Record<Locale, Dictionary> = { en, sw };
+const dictionaries: Record<Locale, Dictionary> = { en, so };
 
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];

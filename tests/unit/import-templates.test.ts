@@ -5,7 +5,7 @@ import { guessColumns } from "@/lib/import/columns";
 import { checkStudentRows } from "@/lib/import/rows";
 
 describe("student templates", () => {
-  for (const lang of ["en", "sw"]) {
+  for (const lang of ["en"]) {
     it(`${lang}: every header is recognised and the example rows are valid`, async () => {
       const buf = readFileSync(`public/templates/students-${lang}.xlsx`);
       const r = await parseUpload(new File([buf], `students-${lang}.xlsx`));

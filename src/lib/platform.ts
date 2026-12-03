@@ -3,7 +3,7 @@
 export type SchoolStatus = "active" | "suspended" | "leaving" | "deleted";
 export type StatusAction = "suspend" | "reactivate" | "request_deletion";
 export type Template = "kenya_cbc" | "madrasa" | "blank";
-export type CreateSchoolInput = { name: string; slug: string; template: Template; locale: "en" | "sw" };
+export type CreateSchoolInput = { name: string; slug: string; template: Template; locale: "en" | "so" };
 
 const RESERVED = new Set(["admin", "www", "api", "app", "mail", "static"]);
 const SLUG_SHAPE = /^[a-z0-9](-?[a-z0-9])*$/;
@@ -46,7 +46,7 @@ export function parseCreateSchool(form: FormData): CreateSchoolInput | null {
   if (name.length < 2 || name.length > 200) return null;
   if (!SLUG.test(slug)) return null;
   if (template !== "kenya_cbc" && template !== "madrasa" && template !== "blank") return null;
-  if (locale !== "en" && locale !== "sw") return null;
+  if (locale !== "en" && locale !== "so") return null;
   return { name, slug, template, locale };
 }
 
