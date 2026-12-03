@@ -39,7 +39,7 @@ test.describe("super admin console", () => {
     await page.getByLabel(/^Kenya CBC/).check();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("button", { name: "Create school" }).click();
-    await expect(page.getByRole("status")).toHaveText("School created.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("School created.");
     await expect(page.getByRole("heading", { level: 1, name: `E2E School ${slug}` })).toBeVisible();
     await expect(page.getByText(`${slug}.localhost`)).toBeVisible();
 
@@ -48,7 +48,7 @@ test.describe("super admin console", () => {
     await page.getByLabel("School name").fill("Duplicate");
     await page.getByLabel("Address").fill(slug);
     await page.getByRole("button", { name: "Create school" }).click();
-    await expect(page.getByRole("alert")).toContainText("already used");
+    await expect(page.locator("main").getByRole("alert")).toContainText("already used");
 
     // Invite the school's admin; the email links to the new school's own domain.
     await page.goto(at("admin.localhost", `/platform/schools?q=${slug}`));
@@ -56,25 +56,25 @@ test.describe("super admin console", () => {
     const email = `admin.${slug}@example.test`;
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Invite admin" }).click();
-    await expect(page.getByRole("status")).toHaveText("Invitation sent.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Invitation sent.");
     await expect(page.getByText(email)).toBeVisible();
     expect((await waitForLink(email)).startsWith(at(`${slug}.localhost`, "/auth/confirm"))).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // Suspend: the school's domain refuses sign-in. Reactivate again.
     await page.getByRole("button", { name: "Suspend school" }).click();
-    await expect(page.getByRole("status")).toHaveText("School suspended.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("School suspended.");
     await expect(page.locator("main").getByText("Suspended", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Reactivate school" }).click();
-    await expect(page.getByRole("status")).toHaveText("School reactivated.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("School reactivated.");
 
     // Deletion needs the address typed; a wrong one is refused.
     await page.getByLabel(/Type the address/).fill("wrong");
     await page.getByRole("button", { name: "Request deletion" }).click();
-    await expect(page.getByRole("alert")).toContainText("does not match");
+    await expect(page.locator("main").getByRole("alert")).toContainText("does not match");
     await page.getByLabel(/Type the address/).fill(slug);
     await page.getByRole("button", { name: "Request deletion" }).click();
-    await expect(page.getByRole("status")).toContainText("Deletion requested");
+    await expect(page.locator("main").getByRole("status")).toContainText("Deletion requested");
     await expect(page.getByText(/Will be deleted on \d{4}-\d{2}-\d{2}/)).toBeVisible();
 
     // Error log opens (super admin reads it).

@@ -23,7 +23,7 @@ select ok(exists (select 1 from public.audit_log where table_name = 'schools'
 
 select tests.as_user(tests.u('super'), 'aal2');
 select lives_ok($$ select public.create_school('Yankee Madrasa', 'yankee', 'yankee.localhost', 'blank', 'sw') $$, 'super aal2: blank template');
-select throws_ok($$ select public.create_school('Zulu Again', 'zulu', 'zulu2.localhost', 'blank', 'en') $$, '23505', null, 'duplicate slug refused');
+select throws_ok($$ select public.create_school('Zulu Again', 'zulu', 'zulu.other.localhost', 'blank', 'en') $$, '23505', null, 'duplicate slug refused');
 select throws_ok($$ select public.create_school('Bad Host', 'xray', 'other.localhost', 'blank', 'en') $$, '22023', null, 'hostname must start with the slug');
 select throws_ok($$ select public.create_school('Bad Tpl', 'whisky', 'whisky.localhost', 'unknown', 'en') $$, '22023', null, 'unknown template refused');
 reset role;
