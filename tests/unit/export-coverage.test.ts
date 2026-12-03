@@ -5,7 +5,12 @@ import { EXPORT_TABLES } from "@/lib/export";
 
 // Platform tables (no school data of their own) and the export log itself.
 // error_log is internal (super admin only, cleaned messages), not school data to hand over.
-const NOT_EXPORTED = new Set(["schools", "profiles", "data_exports", "error_log"]);
+// Affiliate program tables are the platform's own business records (who brought the school, what
+// it paid, commissions): super admin only, the school cannot read them, so they are not handed over.
+const NOT_EXPORTED = new Set([
+  "schools", "profiles", "data_exports", "error_log",
+  "affiliates", "school_referrals", "school_payments", "affiliate_commissions",
+]);
 
 function migrations(): string[] {
   const dir = path.join(process.cwd(), "supabase/migrations");

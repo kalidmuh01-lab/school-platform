@@ -5,7 +5,9 @@ select plan(10);
 
 -- Tables that are allowed to have no school_id (CLAUDE.md 2.2).
 create temp table no_school_id(name text);
-insert into no_school_id values ('schools'), ('profiles');
+-- affiliates: platform level (an affiliate is a person outside every school, who can bring many
+-- schools). Super admin with MFA only, plus the affiliate's own row (20261203130000).
+insert into no_school_id values ('schools'), ('profiles'), ('affiliates');
 -- Tables where school_id may be null (platform-level rows).
 create temp table nullable_school_id(name text);
 insert into nullable_school_id values ('audit_log'), ('error_log');
