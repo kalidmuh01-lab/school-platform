@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
+import { Icon } from "@/components/Icon";
+import { LinkRow, Stat } from "@/components/Panel";
+import { FIELD, Initials, Notice, Pager, Pill, PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
 import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { searchTerm, UUID } from "@/lib/validate";
+import { canEdit, myAssignments } from "@/lib/class-access";
 import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
 
 const PAGE_SIZE = 50;
@@ -14,9 +18,10 @@ const SEARCH_SIZE = 25;
 export default async function ClassPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; page?: string; sq?: string }>;
 }) {
-  const { supabase, tenant, roles } = await requireAccess();
+  const { supabase, tenant, roles, userId } = await requireAccess();
   if (tenant.kind !== "school") redirect("/dashboard");
   const t = getDictionary(tenantLocale(tenant));
+  const c = t.classes;
   const { id } = await params;
   const sp = await searchParams;
   const { error } = sp;
@@ -24,10 +29,11 @@ export default async function ClassPage({ params, searchParams }: {
   const sq = searchTerm(sp.sq);
   if (!UUID.test(id)) notFound();
   const { data: cls } = await supabase.from("classes")
-    .select("id, name, academic_year_id, academic_years(name), grade_levels(name, program_id)")
+    .select("id, name, academic_year_id, academic_years(name, status), grade_levels(name, program_id)")
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
   const isAdmin = roles.includes("school_admin");
+  const archived = one(cls.academic_years)?.status !== "active";
 
   // Students in this class, paged on the server (CLAUDE.md 9.5).
   const [from, to] = pageRange(page, PAGE_SIZE);
@@ -86,100 +92,170 @@ export default async function ClassPage({ params, searchParams }: {
   const nameByUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || "-"]));
   const teacherName = new Map((tms ?? []).map((m) => [m.id, nameByUser.get(m.user_id) ?? "-"]));
 
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{cls.name} <span className="text-base font-normal text-slate-600">{one(cls.grade_levels)?.name} · {one(cls.academic_years)?.name}</span></h1>
-        <Link href="/classes" className="text-sm underline">{t.classes.back}</Link>
-      </header>
-      {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{error === "duplicate" ? t.classes.duplicate : t.classes.error}</p>}
-      <nav className="flex gap-3">
-        <Link href={`/classes/${id}/attendance`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.attendance}</Link>
-        <Link href={`/classes/${id}/grades`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.grades}</Link>
-      </nav>
-      <section id="teachers" className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t.classes.teachers}</h2>
-        {assignments && assignments.length > 0 ? (
-          <ul className="divide-y divide-slate-200 rounded border border-slate-300">
-            {assignments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                <span>{teacherName.get(a.membership_id) ?? "-"}</span>
-                <span className="text-sm text-slate-600">{one(a.subjects)?.name ?? t.classes.allSubjects} · {a.access === "view" ? t.classes.accessView : t.classes.accessEdit}</span>
-                {isAdmin && (
-                  <form action={removeTeacher}>
-                    <input type="hidden" name="classId" value={id} />
-                    <input type="hidden" name="assignmentId" value={a.id} />
-                    <button type="submit" className="text-sm underline">{t.classes.removeTeacher}</button>
-                  </form>
-                )}
+  // Display only: which buttons to show. RLS still decides every read and write.
+  const mine = roles.includes("teacher") ? await myAssignments(supabase, tenant.schoolId, userId, [id]) : [];
+  const sees = isAdmin || mine.length > 0;
+  const edit = !archived && (isAdmin || canEdit(mine, id));
+  const day = new Date().toISOString().slice(0, 10);
+  const head = { count: "exact", head: true } as const;
+  const [marked = 0, present = 0, assessed = 0] = sees ? await Promise.all([
+    supabase.from("attendance_records").select("id", head).eq("school_id", tenant.schoolId).eq("class_id", id).eq("date", day),
+    supabase.from("attendance_records").select("id", head).eq("school_id", tenant.schoolId).eq("class_id", id).eq("date", day).in("status", ["present", "late"]),
+    supabase.from("assessments").select("id", head).eq("school_id", tenant.schoolId).eq("class_id", id),
+  ]).then((r) => r.map((x) => x.count ?? 0)) : [0, 0, 0];
+  const total = enrolledCount ?? 0;
+  const level = one(cls.grade_levels)?.name ?? "";
+  const nameStudent = (s: { first_name: string; last_name: string }) => `${s.last_name}, ${s.first_name}`;
+
+  const actions = sees && (
+    <section aria-labelledby="actions-h" className="flex flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6 lg:col-start-2 lg:row-start-1">
+      <h2 id="actions-h" className="font-display text-xl font-extrabold">{c.classActions}</h2>
+      {edit && total > 0 && (
+        <Link href={`/classes/${id}/attendance`} className={`${PILL_PRIMARY} w-full`}>
+          <Icon name="attendance" className="size-5" />{t.dashboard.takeAttendance}
+        </Link>
+      )}
+      <div className="flex flex-col">
+        {edit && <LinkRow href={`/classes/${id}/attendance`} label={c.attendance} hint={c.attendanceHint} icon="attendance" />}
+        <LinkRow href={`/classes/${id}/grades`} label={c.grades} hint={edit ? c.gradesHint : c.gradesViewHint} icon="grades" />
+        <LinkRow href={`/report-cards?class=${id}`} label={t.reportCards.list} hint={c.reportCardsHint} icon="reportCards" />
+      </div>
+    </section>
+  );
+
+  const teachersPanel = (
+    <section id="teachers" aria-labelledby="teachers-h" className="flex scroll-mt-6 flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6 lg:col-start-2 lg:row-start-2">
+      <h2 id="teachers-h" className="font-display text-xl font-extrabold">{c.teachers}</h2>
+      {assignments && assignments.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {assignments.map((a) => {
+            const name = teacherName.get(a.membership_id) ?? "-";
+            const [first = "", ...rest] = name.split(/\s+/);
+            return (
+              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5">
+                <Initials first={first} last={rest.at(-1) ?? ""} />
+                <span className="flex min-w-0 flex-1 basis-32 flex-col">
+                  <span className="font-bold">{name}</span>
+                  <span className="text-sm text-slate-600">{one(a.subjects)?.name ?? c.allSubjects}</span>
+                </span>
+                <span className="ml-auto flex items-center gap-2">
+                  <Pill tone={a.access === "view" ? "plain" : "info"}>{a.access === "view" ? c.accessView : c.accessEdit}</Pill>
+                  {isAdmin && !archived && (
+                    <form action={removeTeacher}>
+                      <input type="hidden" name="classId" value={id} />
+                      <input type="hidden" name="assignmentId" value={a.id} />
+                      <button type="submit" className="min-h-10 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</button>
+                    </form>
+                  )}
+                </span>
               </li>
-            ))}
-          </ul>
-        ) : <p className="text-slate-600">{t.classes.noTeachers}</p>}
-        {isAdmin && (teachers.length > 0 ? (
-          <form action={assignTeacher} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <input type="hidden" name="classId" value={id} />
-            <label className="flex flex-1 flex-col text-sm">{t.classes.teacher}
-              <select name="membershipId" required className="rounded border border-slate-400 p-2">
-                {teachers.map((m) => <option key={m.id} value={m.id}>{teacherName.get(m.id) ?? "-"}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col text-sm">{t.classes.subject}
-              <select name="subjectId" className="rounded border border-slate-400 p-2">
-                <option value="">{t.classes.allSubjects}</option>
+            );
+          })}
+        </ul>
+      ) : <p className="text-slate-600">{c.noTeachers}</p>}
+      {isAdmin && !archived && (teachers.length > 0 ? (
+        <form action={assignTeacher} className="flex flex-col gap-3 border-t border-slate-200 pt-4">
+          <input type="hidden" name="classId" value={id} />
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{c.teacher}
+            <select name="membershipId" required className={FIELD}>
+              {teachers.map((m) => <option key={m.id} value={m.id}>{teacherName.get(m.id) ?? "-"}</option>)}
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1.5 text-sm font-bold">{c.subject}
+              <select name="subjectId" className={FIELD}>
+                <option value="">{c.allSubjects}</option>
                 {subjects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
             </label>
-            <label className="flex flex-col text-sm">{t.classes.access}
-              <select name="access" className="rounded border border-slate-400 p-2">
-                <option value="edit">{t.classes.accessEdit}</option>
-                <option value="view">{t.classes.accessView}</option>
+            <label className="flex flex-col gap-1.5 text-sm font-bold">{c.access}
+              <select name="access" className={FIELD}>
+                <option value="edit">{c.accessEdit}</option>
+                <option value="view">{c.accessView}</option>
               </select>
             </label>
-            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.assign}</button>
-          </form>
-        ) : <p className="text-sm text-slate-600">{t.classes.noTeacherMembers}</p>)}
-      </section>
-      <h2 id="students" className="text-lg font-semibold">{t.classes.students} <span className="text-base font-normal text-slate-600">({enrolledCount ?? 0})</span></h2>
-      {enrolled.length > 0 ? (
-        <ul className="divide-y divide-slate-200 rounded border border-slate-300">
-          {enrolled.map((st) => (
-            <li key={st.id} className="flex justify-between gap-3 p-3">
-              <Link href={`/students/${st.id}`} className="underline">{st.last_name}, {st.first_name}</Link>
-              <span className="text-sm text-slate-600">{st.admission_number}</span>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="text-slate-600">{t.classes.noStudents}</p>}
-      {pages > 1 && (
-        <nav className="flex items-center justify-between text-sm" aria-label={t.classes.pages}>
-          {page > 0 ? <Link href={href(page - 1)} className="underline">{t.classes.previous}</Link> : <span />}
-          <span>{page + 1} / {pages}</span>
-          {page + 1 < pages ? <Link href={href(page + 1)} className="underline">{t.classes.next}</Link> : <span />}
-        </nav>
-      )}
-      {isAdmin && (
-        <section id="add-student" className="flex flex-col gap-2">
-          <form className="flex gap-2" role="search" action={`/classes/${id}#add-student`}>
-            <label className="sr-only" htmlFor="sq">{t.classes.studentSearch}</label>
-            <input id="sq" name="sq" defaultValue={sq ?? ""} placeholder={t.classes.studentSearch} maxLength={50}
-              className="flex-1 rounded border border-slate-400 p-2 text-base" />
-            <button type="submit" className="rounded border border-slate-400 px-3">{t.classes.studentSearchButton}</button>
-          </form>
-          {!sq ? <p className="text-sm text-slate-600">{t.classes.searchHint}</p>
-            : candidates.length > 0 ? (
-            <form action={enrollStudent} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <input type="hidden" name="classId" value={id} />
-              <label className="flex flex-1 flex-col text-sm">{t.classes.addStudent}
-                <select name="studentId" required className="rounded border border-slate-400 p-2">
-                  {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
-                </select>
-              </label>
-              <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.enroll}</button>
-            </form>
-          ) : <p className="text-sm text-slate-600">{t.classes.noMatches}</p>}
+          </div>
+          <button type="submit" className={`${PILL_PRIMARY} self-start`}>{c.assign}</button>
+        </form>
+      ) : <p className="text-sm text-slate-600">{c.noTeacherMembers}</p>)}
+    </section>
+  );
+
+  return (
+    <main className="board mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
+      <header className="flex flex-col gap-3">
+        <Link href="/classes" className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {c.title}</Link>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h1 className="font-display text-3xl font-black sm:text-4xl">{level ? `${level} ${cls.name}` : cls.name}</h1>
+            <p className="flex flex-wrap items-center gap-2 text-slate-600">
+              <span>{one(cls.academic_years)?.name}</span>
+              {archived && <Pill>{c.archived}</Pill>}
+              {!archived && sees && !edit && <Pill tone="info">{c.accessView}</Pill>}
+            </p>
+          </div>
+        </div>
+      </header>
+      {error && <Notice tone="bad" role="alert">{error === "duplicate" ? c.duplicate : c.error}</Notice>}
+
+      {sees && (
+        <section aria-label={t.dashboard.atAGlance} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label={c.statStudents} value={total} />
+          <Stat label={t.dashboard.presentToday} value={marked ? `${present} / ${total}` : "–"} tone={archived ? "plain" : marked ? "good" : "warn"}
+            hint={marked ? t.dashboard.statusDone : t.dashboard.statusNotMarked} />
+          <Stat label={c.teachers} value={(assignments ?? []).length} />
+          <Stat label={c.statAssessments} value={assessed} href={`/classes/${id}/grades`} />
         </section>
       )}
+
+      {/* Phones: actions, students, teachers. Desktop: students on the left, actions and teachers on the right. */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        {actions}
+          <section aria-labelledby="students" className="flex min-w-0 flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <h2 id="students" className="font-display text-xl font-extrabold">{c.students} <span className="font-sans text-base font-semibold text-slate-600">({total})</span></h2>
+            {enrolled.length > 0 ? (
+              <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                {enrolled.map((st) => (
+                  <li key={st.id}>
+                    <Link href={`/students/${st.id}`} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5 hover:ring-2 hover:ring-slate-200">
+                      <Initials first={st.first_name} last={st.last_name} />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-bold">{nameStudent(st)}</span>
+                        <span className="text-sm text-slate-600">{st.admission_number}</span>
+                      </span>
+                      <span aria-hidden className="text-lg text-slate-400">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-slate-600">{c.noStudents}</p>}
+            <Pager page={page} pages={pages} href={href} labels={c} />
+            {isAdmin && !archived && (
+              <div id="add-student" className="flex scroll-mt-6 flex-col gap-3 border-t border-slate-200 pt-4">
+                <h3 className="font-display text-lg font-extrabold">{c.addStudent}</h3>
+                <form className="flex gap-2" role="search" action={`/classes/${id}#add-student`}>
+                  <label className="sr-only" htmlFor="sq">{c.studentSearch}</label>
+                  <input id="sq" name="sq" defaultValue={sq ?? ""} placeholder={c.studentSearch} maxLength={50}
+                    className={`${FIELD} min-w-0 flex-1`} />
+                  <button type="submit" className={PILL_OUTLINE}>{c.studentSearchButton}</button>
+                </form>
+                {!sq ? <p className="text-sm text-slate-600">{c.searchHint}</p>
+                  : candidates.length > 0 ? (
+                  <form action={enrollStudent} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <input type="hidden" name="classId" value={id} />
+                    <label className="flex flex-1 flex-col gap-1.5 text-sm font-bold">{c.addStudent}
+                      <select name="studentId" required className={FIELD}>
+                        {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
+                      </select>
+                    </label>
+                    <button type="submit" className={PILL_PRIMARY}>{c.enroll}</button>
+                  </form>
+                ) : <p className="text-sm text-slate-600">{c.noMatches}</p>}
+              </div>
+            )}
+          </section>
+        {teachersPanel}
+      </div>
     </main>
   );
 }
