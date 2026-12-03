@@ -119,9 +119,9 @@ export default async function DashboardPage() {
 
           {shortcuts.some((x) => x.show) && (
             <Panel title={d.shortcuts}>
-              <nav aria-label={d.shortcuts} className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
                 {shortcuts.filter((x) => x.show).map((x) => <LinkRow key={x.href} href={x.href} label={x.label} hint={x.hint} icon={x.icon} />)}
-              </nav>
+              </div>
             </Panel>
           )}
         </div>

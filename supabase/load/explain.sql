@@ -28,6 +28,7 @@ create or replace function pg_temp.check_plan(p_user text, p_aal text, p_name te
 returns void language plpgsql as $$
 declare
   v_line text;
+  v_try int;
   v_plan text := '';
   v_ms numeric;
   v_rows bigint;
@@ -38,10 +39,15 @@ begin
     json_build_object('sub', p_user, 'role', 'authenticated', 'aal', p_aal)::text, true);
   perform set_config('request.jwt.claim.sub', p_user, true);
   perform set_config('role', 'authenticated', true);
-  for v_line in execute 'explain (analyze, buffers) ' || p_sql loop
-    v_plan := v_plan || v_line || E'\n';
+  -- R17: shared CI machines vary by tens of ms. Run 3 times and judge the fastest run; plan and
+  -- buffers are taken from the last (warm) run. A real slow query is slow on every run.
+  for v_try in 1..3 loop
+    v_plan := '';
+    for v_line in execute 'explain (analyze, buffers) ' || p_sql loop
+      v_plan := v_plan || v_line || E'\n';
+    end loop;
+    v_ms := least(coalesce(v_ms, 1e9), substring(v_plan from 'Execution Time: ([0-9.]+) ms')::numeric);
   end loop;
-  v_ms := substring(v_plan from 'Execution Time: ([0-9.]+) ms')::numeric;
   -- First Buffers line = total for the whole query (shared hit + read).
   v_buf := coalesce(substring(v_plan from 'Buffers: shared hit=([0-9]+)')::int, 0)
          + coalesce(substring(v_plan from 'Buffers: shared (?:hit=[0-9]+ )?read=([0-9]+)')::int, 0);
