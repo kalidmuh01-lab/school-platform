@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { EXPORT_TABLES } from "@/lib/export";
 
 // Platform tables (no school data of their own) and the export log itself.
-const NOT_EXPORTED = new Set(["schools", "profiles", "data_exports"]);
+// error_log is internal (super admin only, cleaned messages), not school data to hand over.
+const NOT_EXPORTED = new Set(["schools", "profiles", "data_exports", "error_log"]);
 
 function migrations(): string[] {
   const dir = path.join(process.cwd(), "supabase/migrations");

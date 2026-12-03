@@ -8,6 +8,7 @@ import { checkStaffRows, guessStaffColumns, STAFF_FIELDS, type StaffInput, type 
 import { saveStaff, type StaffResult } from "@/lib/import/staff-save";
 import { cleanCell, type RowError } from "@/lib/import/rows";
 import { inviteMember } from "@/server/privileged/invite";
+import { logError } from "@/lib/error-log";
 
 export type StaffState = {
   step: "upload" | "map" | "preview" | "result";
@@ -71,6 +72,7 @@ export async function staffStep(_prev: StaffState, formData: FormData): Promise<
   try {
     saved = await saveStaff(supabase, tenant.schoolId, c.ok, (input) => inviteMember(supabase, input), `${scheme}://${host}/auth/confirm`);
   } catch (e) {
+    await logError(supabase, "action:import.staff-save", e, tenant.schoolId);
     return { step: "preview", headers: cols, mapping, error: e instanceof Error ? e.message : "import.errSave" };
   }
   // Saved-row errors carry the index in c.ok; show them with the file's row number like the checks.

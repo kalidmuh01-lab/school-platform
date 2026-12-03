@@ -8,7 +8,7 @@ create temp table no_school_id(name text);
 insert into no_school_id values ('schools'), ('profiles');
 -- Tables where school_id may be null (platform-level rows).
 create temp table nullable_school_id(name text);
-insert into nullable_school_id values ('audit_log');
+insert into nullable_school_id values ('audit_log'), ('error_log');
 grant select on no_school_id, nullable_school_id to public;
 
 select is_empty($$
@@ -76,11 +76,11 @@ $$, 'anon has no table privileges in public');
 
 select is_empty($$
   select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public' and c.relkind in ('r','p') and c.relname <> 'audit_log'
+  where n.nspname = 'public' and c.relkind in ('r','p') and c.relname not in ('audit_log', 'error_log')
     and not exists (
       select 1 from pg_trigger t join pg_proc p on p.oid = t.tgfoid
       where t.tgrelid = c.oid and p.proname = 'audit_row' and not t.tgisinternal)
-$$, 'every table (except audit_log) has the audit trigger');
+$$, 'every table (except audit_log and error_log) has the audit trigger');
 
 select * from finish();
 rollback;
