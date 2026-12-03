@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
 
-// Import PR A (docs/spec-import.md). Charlie is an English school with no other e2e admin test.
+// Import PR A (docs/spec-import.md). Charlie is an English school; admin2.charlie because students.spec enrolls MFA for admin.charlie.
 const stamp = Date.now().toString(36).slice(-5).toUpperCase();
 const csv = [
   "Adm,Given,Surname,DOB,Sex,school_id",
@@ -26,7 +26,7 @@ test.describe("admin import", () => {
   test.describe.configure({ retries: 0 });
   test("upload, fix a mapping, preview with one error row, confirm, then the same file updates", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
-    await loginAdminWithNewMfa(page, "charlie.localhost", "admin.charlie");
+    await loginAdminWithNewMfa(page, "charlie.localhost", "admin2.charlie");
     await page.goto(at("charlie.localhost", "/import"));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Import students");
     await axe(page);

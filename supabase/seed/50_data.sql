@@ -21,6 +21,7 @@ with u(id, email, name) as (values
   ('11111111-0000-0000-0000-000000000014', 'admin.delta@example.test', 'Eli Admin'),
   ('11111111-0000-0000-0000-000000000015', 'admin.echo@example.test', 'Fay Admin'),
   ('11111111-0000-0000-0000-000000000016', 'admin2.bravo@example.test', 'Zawadi Admin'),
+  ('11111111-0000-0000-0000-000000000017', 'admin2.charlie@example.test', 'Rafa Admin'),
   ('11111111-0000-0000-0000-000000000020', 'teacher.multi@example.test', 'Grace Teacher'),
   ('11111111-0000-0000-0000-000000000021', 'teacher.viewonly@example.test', 'Hassan Teacher'),
   ('11111111-0000-0000-0000-000000000022', 'teacher.noclass@example.test', 'Ivy Teacher'),
@@ -68,7 +69,9 @@ insert into public.memberships (school_id, user_id, role, status) values
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000023', 'teacher', 'active'),
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000032', 'parent', 'active'),
   ('5c000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000040', 'parent', 'active'),
+  -- Charlie: 2 admins (students.spec and import.spec each enroll MFA)
   ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000013', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000017', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000014', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000015', 'school_admin', 'active');
 
