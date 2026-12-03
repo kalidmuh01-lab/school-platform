@@ -12,6 +12,14 @@ owner before the first real customer. Those items are collected below so nothing
 The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
 If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
 
+- 2026-12-03 06:05: Import PR A was merged into mvp (e1298fe) at 05:38, before the R12 note, so mvp has
+  the R12 bug now. Your fix on `fix/r12-import-dob` is right (only mapped fields are sent). Before merging:
+  - Remove the `node_modules` entry from the branch (`git rm --cached node_modules`, check `.gitignore`).
+    It must never be committed.
+  - Merge R12 into mvp before PR B and before the demo gets the import page.
+  Answer on PR B (full name): fine for now. Show it in the preview only. Later, prefill the name on the
+  set-password page from the invite metadata, without new privileged code. Not a blocker.
+  Order now: R12 into mvp -> PR B (green) -> staging migration 20261203060000 + demo restart -> PR C.
 - 2026-12-03 05:55: Reviewed 7.1 year-end and 7.2 export on mvp. Both are solid: every step is admin + MFA in
   RLS and storage policies, downloads are 60-second signed URLs under the admin's session, CSV cells are
   protected against formula injection, promotion is a definer function that checks `is_school_admin_mfa`
