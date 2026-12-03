@@ -67,11 +67,51 @@ If an instruction here conflicts with HANDOFF.md, follow this one and note it in
 - [ ] Full load test: 1,000 schools, 500,000 students, `EXPLAIN ANALYZE` uses indexes (R6).
 - [ ] School deletion job after 30 days runs on schedule (R5).
 - [ ] Auth settings: invite redirect URLs limited to the real domains; email templates checked.
+- [ ] Supabase Auth: secure password change and leaked password protection on (review 7).
 - [ ] A human security expert tests the system (CLAUDE.md, required).
 
 Findings are proposals, not orders. If the build agent disagrees or a finding was a deliberate choice,
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
+
+## Review 7: security review of mvp at 5892d51, before the pilot school (2026-12-03)
+
+Scope agreed with the owner: read and review only, no code changes, no merges, nothing on staging or
+the demo. Read: every server action (12 files), every route handler (6), the auth flow (login, invite
+link, set password, MFA, logout), storage policies, report card PDFs, import, export, error log, the
+super admin console, security headers and `npm audit`.
+
+### Checked and OK
+- No server action or route trusts a `school_id` from the request. Only the super admin console takes a
+  school id from a form, and there the database checks super admin + aal2 on every read and write.
+- Storage: all buckets private. File paths are forced to start with the row's own `school_id` by check
+  constraints (`report_cards.pdf_path`, `data_exports.file_path`), so a row cannot point at another
+  school's file. Downloads are 60-second signed URLs made with the user's session.
+- MFA: the page only enrolls when no verified factor exists, and Supabase refuses a second factor at aal1,
+  so a stolen password alone cannot add the attacker's own authenticator.
+- Login is CSRF-protected (Origin must match the host); all redirects are relative (no open redirect).
+- No `dangerouslySetInnerHTML`; React escapes all output. Service role only in `src/server/privileged/`.
+
+### Findings (owner decides what gets fixed and when)
+
+| ID | Severity | Where | Problem | Suggested fix |
+|---|---|---|---|---|
+| R18 | Medium | `next.config.ts` | No security headers. Any site can load the app in a hidden frame and trick an admin into clicking "Suspend school" or "Request deletion" (clickjacking). No CSP, HSTS, nosniff or referrer policy either. | Add `headers()` for all routes: `Content-Security-Policy` with `frame-ancestors 'none'` (plus a basic default-src 'self' policy), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and HSTS on production. e2e: response headers present; the page refuses to render in an iframe. |
+| R19 | Medium | `login/submit`, `mfa/actions` | Every sign-in and MFA check reaches Supabase from the app server's single IP. Supabase's per-IP limit is therefore shared by all users: one script can block sign-in for every school, and there is no limit per account for password or 6-digit code guessing. | App-level limit per (client IP, email): for example 5 failures in 15 minutes, then a short wait, stored in a small table through a definer function. Same for MFA codes per user. pgTAP + e2e. |
+| R20 | Low (CLAUDE.md 8) | grades pages, login | Views of grades are not written to the audit log (only student records and report cards are), and logins are not recorded in the app's `audit_log` (only in Supabase's own auth log). CLAUDE.md asks for "every login" and "every view of a student's record, grades or report card". | Call `log_view` on pages that show a student's grades (assessment page, student grade section, parent view). Add a `log_login` call after a successful sign-in. |
+| R21 | Low (pilot risk) | `auth/confirm` | The invite link signs in on a plain GET. Email security scanners (Outlook Safe Links and similar) open links before the person does, which uses up the one-time token: the invited teacher then sees "invalid link". | Show a small "Continue" page with a button; verify the token on POST. e2e: a GET alone does not use the token. |
+| R22 | Low | `logout` | Logout works on GET, so any other site can sign a user out with an image tag. Only an annoyance, no data risk. | Keep POST for the button; for the internal redirects accept GET only when `Sec-Fetch-Site` is `same-origin` or `none`. |
+| R23 | Info | `npm audit` | 2 moderate: `uuid` inside `exceljs` (bounds check only when a buffer is passed, which our code never does). CI only blocks high. | Watch for an exceljs update; no action now. |
+
+### Add to the production checklist
+- Supabase Auth: turn on "Secure password change" (re-login before changing a password) and leaked
+  password protection; keep the minimum length at 10 to match the app.
+- Shorter session lifetime for admin accounts, if Supabase settings allow it per project.
+
+### Not done here
+- A hand-made cross-school attack against a running app (CLAUDE.md 13.5): not possible from the
+  reviewer's sandbox (no database). The pgTAP access matrix and the e2e cross-school tests cover it in CI;
+  the human security test before the first paying school stays required.
 
 ## Review 6: reviewer merges (2026-12-03)
 
