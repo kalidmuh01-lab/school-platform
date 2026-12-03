@@ -111,6 +111,13 @@
     "parent": "Mzazi",
     "super_admin": "Msimamizi mkuu"
   },
+  "appError": {
+    "title": "Wax baa khaldamay",
+    "body": "Boggan lama soo bandhigi karin. Fadlan isku day mar kale. Haddii ay sii socoto, u sheeg maamulaha dugsigaaga.",
+    "retry": "Isku day mar kale",
+    "home": "Tag bogga hore",
+    "code": "Koodhka khaladka: {code}"
+  },
   "notFound": {
     "title": "Ukurasa haupatikani",
     "body": "Ukurasa huu au shule hii haipo."

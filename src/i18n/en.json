@@ -111,6 +111,13 @@
     "parent": "Parent",
     "super_admin": "Super admin"
   },
+  "appError": {
+    "title": "Something went wrong",
+    "body": "This page could not be shown. Please try again. If it keeps happening, tell your school admin.",
+    "retry": "Try again",
+    "home": "Go to the start page",
+    "code": "Error code: {code}"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "This page or school does not exist."
