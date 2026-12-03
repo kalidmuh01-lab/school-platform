@@ -482,5 +482,11 @@
       "confirm": "The address you typed does not match.",
       "failed": "Something went wrong. Try again."
     }
+  },
+  "authContinue": {
+    "title": "Welcome",
+    "intro": "Press Continue to accept the invitation and choose your password.",
+    "introReset": "Press Continue to choose a new password.",
+    "button": "Continue"
   }
 }
