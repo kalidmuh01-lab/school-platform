@@ -57,6 +57,7 @@ B. Restore into a new project (also what the drill uses):
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: new anon key
    - `SUPABASE_SERVICE_ROLE_KEY`: new service role key (server only)
    - `PLATFORM_ROOT_DOMAIN`: unchanged
+   - `PLATFORM_ADMIN_HOST`: empty in production (only for a demo tunnel)
    - `REQUIRE_ADMIN_MFA`: empty (on) in production
    - `CRON_SECRET`: unchanged, or a new one also set in the cron caller
 7. Auth settings are not in the dump: set Site URL, redirect URLs (`*.<PLATFORM_ROOT_DOMAIN>`), SMTP and the
