@@ -27,8 +27,8 @@ Goal: the MVP is ready for one free pilot school.
 ## Today: Thursday 2026-12-03
 | # | Task | Owner | Status | Done when |
 |---|---|---|---|---|
-| 1 | R12: only mapped fields on re-import; remove committed `node_modules` | builder | doing | merged into mvp, CI green |
-| 2 | Import PR B: teachers and parents as invitations | builder | doing | merged into mvp, CI green |
+| 1 | R12: only mapped fields on re-import; remove committed `node_modules` | builder | done | merged into mvp, CI green |
+| 2 | Import PR B: teachers and parents as invitations | builder | done | merged into mvp, CI green |
 | 3 | Staging: migration 20261203060000 + demo restart; send the owner the link and test logins | builder | todo | owner can open /import in the demo |
 | 4 | Import PR C: "Get started" for every school | builder | todo | merged, CI green |
 | 5 | R13: xlsx zip bomb guard (streaming reader, row cap) | builder | todo | merged, test with a compressed file |
