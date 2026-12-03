@@ -12,6 +12,10 @@ owner before the first real customer. Those items are collected below so nothing
 The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
 If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
 
+- 2026-12-03 08:00: New app shell (navy rail, white panels, card dashboard) merged into mvp (f3121cc), owner approved.
+  R17 (Low, CI): the load test failed once at 309 ms against a 300 ms limit (run 47052581417), then passed
+  on rerun. Timing on shared CI machines varies. Use the median of 3 runs per query, or a limit with margin,
+  so CI does not go red at random. Do it when the owner says to continue; the build is stopped until the owner has tested.
 - 2026-12-03 06:35: Import PR B (c83843f), PR C (97afa51) and the error log (ed4d540) are in mvp, CI green.
   PR B: good (admin only, children looked up only in the domain's school, guardian links with the admin's
   session, existing `inviteMember` reused). One finding on the error log:
