@@ -548,5 +548,18 @@
     "intro": "Press Continue to accept the invitation and choose your password.",
     "introReset": "Press Continue to choose a new password.",
     "button": "Continue"
+  },
+  "welcome": {
+    "title": "Welcome to {school}",
+    "intro": "Sign in to follow attendance, results and report cards.",
+    "whoAreYou": "Who are you?",
+    "parent": "I'm a parent or guardian",
+    "parentHint": "See your child's attendance, results and report cards",
+    "teacher": "I'm a teacher",
+    "teacherHint": "Take attendance and enter results for your classes",
+    "staff": "I'm school staff",
+    "staffHint": "Run the school: students, classes and people",
+    "poweredBy": "Powered by",
+    "adminIntro": "For the platform team only. Sign in with your account and the code from your authenticator app."
   }
 }
