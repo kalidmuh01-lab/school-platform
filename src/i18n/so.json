@@ -4,11 +4,11 @@
     "tagline": "Madasha waa la diyaarinayaa."
   },
   "login": {
-    "title": "Gal",
+    "title": "Soo gal",
     "platformAdmin": "Maamulka madasha",
     "email": "Iimaylka",
     "password": "Erayga sirta ah",
-    "submit": "Gal",
+    "submit": "Soo gal",
     "errors": {
       "invalid": "Iimaylka ama erayga sirta ah waa khalad.",
       "no_membership": "Uma lihid oggolaansho dugsigan. Waad ka baxday nidaamka.",
@@ -25,8 +25,8 @@
     "helpStaffText": "Maamulaha dugsigaaga ka codso inuu kuu soo diro casuumaad cusub. Maamulayaashu sidoo kale waxay geliyaan koodh 6 god ah oo ka yimaada barnaamijka xaqiijinta."
   },
   "mfa": {
-    "enrollTitle": "Diyaari gelitaan laba-tallaabo ah",
-    "verifyTitle": "Gelitaan laba-tallaabo ah",
+    "enrollTitle": "Diyaari soo gelid laba-tallaabo ah",
+    "verifyTitle": "Soo gelid laba-tallaabo ah",
     "enrollHelp": "Ku sawir koodhka barnaamijka xaqiijinta (authenticator app), kadibna geli koodhka 6-da god ah.",
     "qrAlt": "Koodhka QR ee barnaamijka xaqiijinta",
     "secretLabel": "Ama geli furahan:",
@@ -41,13 +41,13 @@
     "studentsHint": "Diiwaannada, waalidiinta iyo warbixinnada natiijada",
     "classesHint": "Xaadiriska, darajooyinka iyo macallimiinta",
     "membersHint": "Casuun macallimiinta, waalidiinta iyo maamulayaasha",
-    "settingsHint": "Sannad-dugsiyeedyada, xilli-dugsiyeedyada, maaddooyinka iyo qiimeynta",
+    "settingsHint": "Sannad-dugsiyeedyada, xilli-dugsiyeedyada, maaddooyinka iyo darajaynta",
     "childrenHint": "Xaadiriska, darajooyinka iyo warbixinnada natiijada",
     "yearEndHint": "U dallacsii ardayda heerka xiga oo kaydi sannad-dugsiyeedka",
-    "exportHint": "La soo deg dhammaan xogta dugsiga adigoo u rogaya faylal",
+    "exportHint": "Soo dejiso dhammaan xogta dugsiga oo faylal ah",
     "hello": "Salaan, {name}",
     "helloNoName": "Soo dhawoow",
-    "importHint": "Ka soo geli ardayda iyo xubnaha fayl",
+    "importHint": "Ardayda iyo shaqaalaha ka soo geli fayl",
     "shortcuts": "Jidadka degdegga ah",
     "atAGlance": "Guudmar kooban",
     "myClasses": "Fasalladayda",
@@ -142,7 +142,7 @@
     },
     "errors": {
       "invalid_input": "Fadlan hubi iimaylka iyo doorka.",
-      "forbidden": "Uma laguu oggola inaad tan sameyso.",
+      "forbidden": "Laguuma oggola inaad tan samayso.",
       "already_member": "Qofkani mar hore ayuu dugsiga ku leeyahay doorkan.",
       "failed": "Casuumaadda lama diri karin. Fadlan isku day mar kale."
     },
@@ -160,7 +160,7 @@
     "signOut": "Ka bax",
     "menu": "Liiska guud",
     "yearEnd": "Xiritaanka sannadka",
-    "dataExport": "La soo deg xogta"
+    "dataExport": "Soo dejiso xogta"
   },
   "students": {
     "title": "Ardayda",
@@ -200,7 +200,7 @@
     "errors": {
       "invalid_input": "Fadlan hubi meelaha la buuxiyo.",
       "duplicate": "Lambarka diiwaangelintan mar hore ayaa la isticmaalay.",
-      "forbidden": "Uma laguu oggola inaad tan sameyso."
+      "forbidden": "Laguuma oggola inaad tan samayso."
     },
     "view": {
       "today": "Maanta",
@@ -223,7 +223,7 @@
     "level": "Heer",
     "noResults": "Natiijooyin looma hayo xilli-dugsiyeedkan.",
     "comment": "Faallada macallinka",
-    "download": "La soo deg PDF",
+    "download": "Soo dejiso PDF",
     "back": "Ku noqo ardayga",
     "statuses": {
       "draft": "Qabyo",
@@ -240,7 +240,7 @@
     },
     "errors": {
       "invalid_input": "Faalladu aad bay u dheer tahay (ugu badnaan 1000 xaraf).",
-      "forbidden": "Uma laguu oggola inaad tan sameyso."
+      "forbidden": "Laguuma oggola inaad tan samayso."
     }
   },
   "yearEnd": {
@@ -291,7 +291,7 @@
       "late": "Soo daahay",
       "excused": "Cudurdaran"
     },
-    "noAssessments": "Weli ma jiraan qiimeynaha.",
+    "noAssessments": "Weli qiimeyn lama samayn.",
     "newAssessment": "Qiimeyn cusub",
     "assessmentTitle": "Cinwaanka",
     "score": "Dhibco",
@@ -299,14 +299,14 @@
     "publishedOk": "Warbixinnada natiijada waa la baahiyay. Waalidiinta hadda way arki karaan.",
     "duplicate": "Fasal leh magacaas mar hore ayuu ka jiraa heerkaas.",
     "teachers": "Macallimiinta",
-    "noTeachers": "Weli macallin looma qorin.",
+    "noTeachers": "Weli macallin looma qoondeyn.",
     "teacher": "Macallin",
     "subject": "Maaddo",
     "allSubjects": "Dhammaan maaddooyinka",
     "access": "Oggolaanshaha",
     "accessEdit": "Wax ka beddeli kara",
-    "accessView": "Aragti keliya",
-    "assign": "U qor",
+    "accessView": "Arag keliya",
+    "assign": "U qoondee",
     "removeTeacher": "Ka saar",
     "noTeacherMembers": "Marka hore ka casuun macallin qaybta Xubnaha.",
     "studentSearch": "Ku raadi ardayga magac ama lambarka diiwaangelinta",
@@ -325,7 +325,7 @@
     "program": "Barnaamij",
     "wholeSchool": "Dugsiga oo dhan",
     "programs": "Barnaamijyada",
-    "programsHelp": "Tusaale ahaan Dugsi iyo Madrasa. Barnaamij kasta wuxuu yeelan karaa heerar, maaddooyin iyo qiimeyn u gaar ah.",
+    "programsHelp": "Tusaale ahaan Dugsi iyo Madrasa. Barnaamij kasta wuxuu yeelan karaa heerar, maaddooyin iyo darajayn u gaar ah.",
     "name": "Magaca",
     "remove": "Ka saar",
     "yearsTerms": "Sannad-dugsiyeedyada iyo xilli-dugsiyeedyada",
@@ -339,8 +339,8 @@
     "order": "Isku-xigxiga",
     "subjects": "Maaddooyinka",
     "code": "Koodhka",
-    "grading": "Qiimeyn",
-    "gradingHelp": "Barnaamij kasta wuxuu yeelan karaa miisaanka darajooyinka u gaar ah. % ugu hooseeya ayaa si toos ah uga soo xula heerka dhibcooyinka.",
+    "grading": "Darajaynta",
+    "gradingHelp": "Barnaamij kasta wuxuu yeelan karaa miisaan darajooyin u gaar ah. Heerka waxaa si toos ah looga doortaa dhibcaha iyadoo la eegayo % ugu hooseeya.",
     "defaultScale": "Miisaanka caadiga ah ee dugsiga",
     "label": "Magaca",
     "minScore": "% ugu hooseeya",
@@ -352,32 +352,32 @@
       "in_use": "Waa la isticmaalayaa lagamana saari karo.",
       "forbidden": "Taasi ma shaqayn. Hubi oggolaanshahaaga."
     },
-    "templates": "Ka bilow qaab-dhismeed",
-    "templatesHelp": "Wuxuu hal tallaabo ku abuurayaa barnaamij leh heerar, maaddooyin iyo qiimeyn. Wax kasta gadaal ayaad ka beddeli kartaa.",
-    "template": "Qaab-dhismeed",
+    "templates": "Ka bilow qaab diyaarsan",
+    "templatesHelp": "Hal tallaabo ayuu ku abuurayaa barnaamij leh heerar, maaddooyin iyo darajayn. Wax kasta gadaal ayaad ka beddeli kartaa.",
+    "template": "Qaab diyaarsan",
     "templateKenya": "Kenya CBC (PP1 - Heerka 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Heerka 1-6, Qur'aan, Carabi, Fiqhi, A-E)",
     "applyTemplate": "Abuur"
   },
   "dataExport": {
-    "title": "La soo deg xogta dugsiga",
-    "intro": "Fayl zip ah oo wata hal fayl CSV ah jadwal kasta iyo dhammaan warbixinnada natiijada ee PDF ah. Kaliya maamulayaasha dugsiga ayaa la soo degi kara. Xog kasta oo la soo degay waa la tirtiraa 7 maalmood kadib.",
-    "create": "Diyaari la soo degidda",
-    "done": "La soo degidda waa diyaar.",
-    "failed": "La soo degidda way fashilantay. Fadlan isku day mar kale.",
-    "download": "La soo deg",
+    "title": "Soo dejiso xogta dugsiga",
+    "intro": "Fayl zip ah oo wata hal fayl CSV ah jadwal kasta iyo dhammaan warbixinnada natiijada oo PDF ah. Kaliya maamulayaasha dugsiga ayaa soo dejisan kara. Fayl kasta waa la tirtiraa 7 maalmood kadib.",
+    "create": "Diyaari faylka xogta",
+    "done": "Faylka xogta waa diyaar.",
+    "failed": "Diyaarinta faylka xogta way fashilantay. Fadlan isku day mar kale.",
+    "download": "Soo dejiso",
     "statuses": {
       "pending": "Waa la diyaarinayaa",
       "ready": "Diyaar",
       "failed": "Fashilmay",
       "expired": "Dhacay (la tirtiray 7 maalmood kadib)"
     },
-    "olderHidden": "Kaliya 20-kii la soo degid ee u dambeeyay ayaa la muujinayaa."
+    "olderHidden": "Kaliya 20-ka fayl ee u dambeeyay ayaa la muujinayaa."
   },
   "import": {
     "title": "Soo geli ardayda",
-    "intro": "Soo geli fayl .csv ama .xlsx ah (marka hore ka la soo deg Google Sheets ama Excel). Ugu badnaan 5 MB iyo 5,000 saf. Ardayda mar hore ku jirta dugsiga waxaa lagu cusboonaysiinayaa lambarka diiwaangelinta; cidna lama tirtirayo.",
-    "template": "La soo deg qaab-dhismeedka",
+    "intro": "Soo geli fayl .csv ama .xlsx ah (marka hore ka soo saar Google Sheets ama Excel). Ugu badnaan 5 MB iyo 5,000 saf. Ardayda mar hore ku jirta dugsiga waxaa lagu cusboonaysiinayaa lambarka diiwaangelinta; cidna lama tirtirayo.",
+    "template": "Soo dejiso qaabka diyaarsan",
     "stepOf": "Tallaabada {n} ee 4",
     "file": "Faylka (.csv ama .xlsx)",
     "next": "Kan xiga",
@@ -412,7 +412,7 @@
     "tabStaff": "Macallimiinta iyo waalidiinta",
     "staffTitle": "Soo geli macallimiinta iyo waalidiinta",
     "staffIntro": "Soo geli fayl .csv ama .xlsx ah oo leh iimaylka, doorka (teacher ama parent) iyo magaca buuxa. Waalidiinta waxay yeelan karaan carruur: lambarada diiwaangelinta oo lagu kala saaray ;. Saf kasta wuxuu helayaa iimayl casuumaad ah (ugu badnaan 200 soo gelin kasta).",
-    "staffTemplate": "La soo deg qaab-dhismeedka",
+    "staffTemplate": "Soo dejiso qaabka diyaarsan",
     "fieldEmail": "Iimaylka",
     "fieldRole": "Doorka",
     "fieldFullName": "Magaca buuxa",
@@ -433,7 +433,7 @@
   },
   "getStarted": {
     "title": "Bilow",
-    "intro": "{done} kamid ah 4 tallaabo ayaa dhammaaday. Kaarkani wuu meesha ka baxayaa marka dhammaan tallaabooyinka la dhammeeyo.",
+    "intro": "{done} ka mid ah 4-ta tallaabo ayaa dhammaaday. Kaarkani wuu baaba'ayaa marka dhammaan tallaabooyinka la dhammeeyo.",
     "done": "Dhammaaday",
     "todo": "Harsan",
     "settings": "Dejinta: barnaamij, sannad-dugsiyeedyo iyo xilli-dugsiyeedyo",
@@ -449,7 +449,7 @@
     "home": {
       "schoolsHint": "Dhammaan dugsiyada, xaaladdooda iyo maamulayaashooda",
       "newHint": "Ku dar dugsi leh cinwaan u gaar ah",
-      "errorsHint": "Khaladaadka server-ka ee aan la filayn, kuwa ugu cusub ayaa horreeya"
+      "errorsHint": "Khaladaadka nidaamka ee aan la filayn, kuwa ugu cusub ayaa horreeya"
     },
     "schools": {
       "title": "Dugsiyada",
@@ -482,7 +482,7 @@
       "slugHelp": "Xarfo yaryar, tirooyin iyo xariiqmo (-). Madhan u daa si magaca looga sameeyo.",
       "template": "Ku bilow",
       "kenya_cbc": "Kenya CBC (PP1 ilaa Heerka 9, maaddooyinka, EE/ME/AE/BE)",
-      "madrasa": "Madrasa (heerarka, maaddooyinka, qiimeynta)",
+      "madrasa": "Madrasa (heerarka, maaddooyinka, darajaynta)",
       "blank": "Dugsi madhan",
       "language": "Luqadda dugsiga",
       "en": "Ingiriisi",
@@ -502,9 +502,9 @@
       "disabled": "La joojiyay",
       "actions": "Xaaladda dugsiga",
       "suspend": "Haki dugsiga",
-      "suspendHelp": "Qofna dugsiga kama gali karo ilaa aad dib u hawlgeliso. Xog lama tirtirayo.",
+      "suspendHelp": "Qofna oo dugsiga ka tirsan ma soo geli karo ilaa aad dib u hawlgeliso. Xog lama tirtirayo.",
       "reactivate": "Dib u hawlgeli dugsiga",
-      "reactivateHelp": "Qof kasta oo dugsiga ka tirsan mar kale wuu gali karaa.",
+      "reactivateHelp": "Qof kasta oo dugsiga ka tirsan mar kale wuu soo geli karaa.",
       "requestDeletion": "Codso tirtirid",
       "deletionHelp": "Dhammaan xogta iyo faylasha si joogto ah ayaa loo tirtirayaa 30 maalmood kadib codsiga. Inta ka horreysa dib ayaad u hawlgelin kartaa dugsiga.",
       "deletionOn": "Waxaa la tirtiri doonaa {date}.",
@@ -513,7 +513,7 @@
     },
     "errors": {
       "title": "Diiwaanka khaladaadka",
-      "intro": "Khaladaadka server-ka ee aan la filayn. Iimayllada, furayaasha iyo lambarada waa laga saaraa ka hor inta aan la kaydin.",
+      "intro": "Khaladaadka nidaamka ee aan la filayn. Iimayllada, furayaasha iyo lambarada waa laga saaraa ka hor inta aan la kaydin.",
       "allSchools": "Dhammaan dugsiyada",
       "platform": "Madasha",
       "filter": "Muuji",
@@ -535,7 +535,7 @@
     "fail": {
       "invalid_input": "Hubi meelaha la buuxiyo kadibna isku day mar kale.",
       "slug_taken": "Cinwaankaas mar hore ayaa la isticmaalay. Dooro mid kale.",
-      "forbidden": "Uma laguu oggola inaad tan sameyso. Mar kale ku gal koodhkaaga 6-da god ah.",
+      "forbidden": "Laguuma oggola inaad tan samayso. Mar kale soo gal adigoo isticmaalaya koodhkaaga 6-da god ah.",
       "admin_limit": "Dugsigan mar hore ayuu leeyahay 2 maamule.",
       "already_member": "Qofkani mar hore ayuu maamule ka yahay dugsigan.",
       "bad_status": "Isbeddelkan lama samayn karo iyadoo la eegayo xaaladda hadda ee dugsiga.",
