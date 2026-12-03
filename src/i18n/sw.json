@@ -299,7 +299,9 @@
     "searchHint": "Tafuta ili kupata mwanafunzi wa kuongeza.",
     "previous": "Iliyotangulia",
     "next": "Inayofuata",
-    "pages": "Kurasa"
+    "pages": "Kurasa",
+    "allPresent": "Wote wapo",
+    "saveAttendance": "Hifadhi mahudhurio"
   },
   "settings": {
     "title": "Mipangilio",

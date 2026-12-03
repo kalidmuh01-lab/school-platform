@@ -299,7 +299,9 @@
     "searchHint": "Search to find a student to add.",
     "previous": "Previous",
     "next": "Next",
-    "pages": "Pages"
+    "pages": "Pages",
+    "allPresent": "All present",
+    "saveAttendance": "Save attendance"
   },
   "settings": {
     "title": "Settings",

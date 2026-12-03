@@ -7,6 +7,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { fetchAll } from "@/lib/paging";
 import { saveAttendance } from "../../actions";
+import { AllPresentButton } from "./all-present";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
@@ -33,40 +34,59 @@ export default async function AttendancePage({ params, searchParams }: {
   const students = enrolled.flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((a, b) => a.last_name.localeCompare(b.last_name));
 
+  // Status colours by meaning (brand "Hav & sand"): green present, sand late, clay absent, grey excused.
+  const tone: Record<(typeof STATUSES)[number], string> = {
+    present: "peer-checked:border-green-800 peer-checked:bg-green-50 peer-checked:text-green-800",
+    absent: "peer-checked:border-red-700 peer-checked:bg-red-50 peer-checked:text-red-700",
+    late: "peer-checked:border-amber-900 peer-checked:bg-amber-50 peer-checked:text-amber-900",
+    excused: "peer-checked:border-slate-700 peer-checked:bg-slate-100 peer-checked:text-slate-800",
+  };
+  const dateLabel = new Intl.DateTimeFormat(tenantLocale(tenant) === "sw" ? "sw-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t.classes.attendance} · {cls.name}</h1>
-        <Link href={`/classes/${id}`} className="text-sm underline">{t.classes.back}</Link>
+    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">
+      <header className="flex flex-col gap-3">
+        <Link href={`/classes/${id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {t.classes.back}</Link>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h1 className="font-display text-3xl font-black">{cls.name}</h1>
+            <p className="text-slate-600">{t.classes.attendance} · {dateLabel}</p>
+          </div>
+          {students.length > 0 && <AllPresentButton label={t.classes.allPresent} formId="attendance-form" />}
+        </div>
       </header>
-      {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{t.classes.error}</p>}
-      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
-      {sp.saved && <p role="status" className="rounded bg-green-50 p-2 text-green-800">{t.classes.saved}</p>}
-      <form className="flex items-end gap-2">
-        <label className="flex flex-col text-sm">{t.classes.date}
-          <input type="date" name="date" defaultValue={day} className="rounded border border-slate-400 p-2" />
+      {sp.error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-800">{t.classes.error}</p>}
+      {cut && <p role="status" className="rounded-2xl bg-amber-50 p-3 text-amber-900">{t.classes.listCut}</p>}
+      {sp.saved && <p role="status" className="rounded-2xl bg-green-50 p-3 font-semibold text-green-800">{t.classes.saved}</p>}
+      <form className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-sm font-semibold">{t.classes.date}
+          <input type="date" name="date" defaultValue={day} className="border-2 border-slate-200 px-3 font-normal" />
         </label>
-        <button type="submit" className="rounded border border-slate-400 px-3 py-2 text-sm">{t.classes.show}</button>
+        <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</button>
       </form>
       {students.length === 0 ? <p className="text-slate-600">{t.classes.noStudents}</p> : (
-        <form action={saveAttendance} className="flex flex-col gap-2">
+        <form id="attendance-form" action={saveAttendance} className="flex flex-col gap-2">
           <input type="hidden" name="classId" value={id} />
           <input type="hidden" name="date" value={day} />
           {students.map((s) => (
-            <fieldset key={s.id} className="flex flex-col gap-1 rounded border border-slate-300 p-2 sm:flex-row sm:items-center sm:justify-between">
+            <fieldset key={s.id} className="flex flex-col gap-2 rounded-3xl bg-slate-50 p-3 pl-4 sm:flex-row sm:items-center sm:justify-between">
               <legend className="sr-only">{s.last_name}, {s.first_name}</legend>
-              <span aria-hidden>{s.last_name}, {s.first_name}</span>
-              <span className="flex flex-wrap gap-3">
+              <span aria-hidden className="font-bold">{s.first_name} {s.last_name}</span>
+              <span className="flex flex-wrap gap-1.5">
                 {STATUSES.map((st) => (
-                  <label key={st} className="flex items-center gap-1 text-sm">
-                    <input type="radio" name={`s_${s.id}`} value={st} defaultChecked={(current.get(s.id) ?? "present") === st} />
-                    {t.classes.statuses[st]}
+                  <label key={st} className="cursor-pointer">
+                    <input type="radio" name={`s_${s.id}`} value={st} defaultChecked={(current.get(s.id) ?? "present") === st} className="peer sr-only" />
+                    <span className={`inline-flex min-h-11 items-center rounded-full border-2 border-slate-200 bg-white px-3.5 text-sm font-bold text-slate-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${tone[st]}`}>
+                      {t.classes.statuses[st]}
+                    </span>
                   </label>
                 ))}
               </span>
             </fieldset>
           ))}
-          <button type="submit" className="self-start rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.save}</button>
+          <div className="sticky bottom-24 z-10 mt-2 flex justify-end lg:bottom-4">
+            <button type="submit" className="bg-primary min-h-12 w-full font-bold text-white shadow-sm sm:w-auto">{t.classes.saveAttendance}</button>
+          </div>
         </form>
       )}
     </main>
