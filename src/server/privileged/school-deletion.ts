@@ -11,6 +11,8 @@ export type SchoolDeletionReport = {
   purged: string[];
   failed: { schoolId: string; step: "files" | "database"; message: string }[];
   filesRemoved: number;
+  /** R16: error_log rows older than 30 days removed in this run (null = the purge failed). */
+  errorLogPurged: number | null;
 };
 
 /** Constant-time check of `Authorization: Bearer <CRON_SECRET>`. No secret set = always refused. */
@@ -58,7 +60,7 @@ export async function removeSchoolFiles(client: SupabaseClient, schoolId: string
  * not deleted, so no files are left without an owner; the next run tries again.
  */
 export async function runSchoolDeletion(client: SupabaseClient): Promise<SchoolDeletionReport> {
-  const report: SchoolDeletionReport = { purged: [], failed: [], filesRemoved: 0 };
+  const report: SchoolDeletionReport = { purged: [], failed: [], filesRemoved: 0, errorLogPurged: null };
   const { data: due, error } = await client.rpc("school_deletion_due");
   if (error) throw new Error(`school_deletion_due: ${error.message}`);
   for (const row of (due ?? []) as { school_id: string }[]) {
@@ -75,6 +77,9 @@ export async function runSchoolDeletion(client: SupabaseClient): Promise<SchoolD
       report.purged.push(row.school_id);
     }
   }
+  // R16: keep the error log short (30 days). A failure here does not undo the school deletions.
+  const { data: n, error: purgeErr } = await client.rpc("purge_old_errors");
+  report.errorLogPurged = purgeErr ? null : Number(n ?? 0);
   return report;
 }
 

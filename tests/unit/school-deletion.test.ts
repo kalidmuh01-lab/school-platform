@@ -11,6 +11,7 @@ function fake(files: Files, opts: { due?: string[]; failRemove?: string; purgeEr
   const purged: string[] = [];
   const client = {
     rpc: vi.fn(async (fn: string, args?: { p_school: string }) => {
+      if (fn === "purge_old_errors") return { data: 3, error: null };
       if (fn === "school_deletion_due") return { data: (opts.due ?? []).map((id) => ({ school_id: id })), error: null };
       if (opts.purgeError) return { data: null, error: { message: "boom" } };
       purged.push(args!.p_school);
@@ -70,7 +71,7 @@ describe("runSchoolDeletion", () => {
   it("removes files, then purges every due school", async () => {
     const { client, purged } = fake({ exports: { [A]: ["e.zip"] } }, { due: [A, B] });
     const r = await runSchoolDeletion(client);
-    expect(r).toEqual({ purged: [A, B], failed: [], filesRemoved: 1 });
+    expect(r).toEqual({ purged: [A, B], failed: [], filesRemoved: 1, errorLogPurged: 3 });
     expect(purged).toEqual([A, B]);
   });
   it("keeps the school row when its files could not be removed", async () => {

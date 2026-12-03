@@ -88,4 +88,11 @@ describe("request helpers", async () => {
     expect(toHeaders({ host: "alpha.localhost", x: ["1", "2"], y: undefined }).get("x")).toBe("1, 2");
     expect(sourceFor({ routeType: "action", routePath: "/import" })).toBe("action:/import");
   });
+  it("R16: when the database refuses (signed out), writes the cleaned entry to the server log", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rpc = vi.fn(async () => ({ data: null, error: { message: "permission denied" } }));
+    await logError({ rpc } as never, "route:login", new Error("bad a@b.co"));
+    expect(spy).toHaveBeenCalledWith("[error-log]", "route:login", "", "bad [email]");
+    spy.mockRestore();
+  });
 });

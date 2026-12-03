@@ -66,13 +66,11 @@ export async function logError(
   schoolId?: string | null,
 ): Promise<void> {
   if (isControlFlow(err)) return;
+  const entry = { p_source: cleanSource(source), p_code: errorCode(err), p_message: cleanErrorMessage(err), p_school: schoolId ?? null };
   try {
-    await supabase.rpc("log_error", {
-      p_source: cleanSource(source),
-      p_code: errorCode(err),
-      p_message: cleanErrorMessage(err),
-      p_school: schoolId ?? null,
-    });
+    const res = await supabase.rpc("log_error", entry);
+    // R16: signed-out callers may not write to error_log; their errors go to the server log only.
+    if (res?.error) console.error("[error-log]", entry.p_source, entry.p_code ?? "", entry.p_message);
   } catch {
     // Logging must never break the request.
   }

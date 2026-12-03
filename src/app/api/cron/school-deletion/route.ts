@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       await logError(await createClient(), "route:cron/school-deletion", Object.assign(new Error(`${report.failed.length} school(s) not purged, will retry`), { code: "partial" }));
     }
     return NextResponse.json(
-      { purged: report.purged.length, failed: report.failed.length, filesRemoved: report.filesRemoved },
+      { purged: report.purged.length, failed: report.failed.length, filesRemoved: report.filesRemoved, errorLogPurged: report.errorLogPurged },
       { status: report.failed.length ? 500 : 200 },
     );
   } catch (e) {
