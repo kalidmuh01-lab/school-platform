@@ -69,3 +69,28 @@ describe("checkStaffRows", () => {
     expect(() => checkStaffRows([], { email: 0, role: 1 })).toThrow("import.errMapping");
   });
 });
+
+import { guessStaffColumns } from "@/lib/import/staff";
+import { readFileSync } from "node:fs";
+import { parseUpload } from "@/lib/import/parse";
+
+describe("guessStaffColumns", () => {
+  it("recognises English and Swahili headers", () => {
+    expect(guessStaffColumns(["Email", "Role", "Full name", "Children"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
+    expect(guessStaffColumns(["Barua pepe", "Jukumu", "Jina kamili", "Watoto"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
+    expect(guessStaffColumns(["school_id", "x"])).toEqual({});
+  });
+  for (const lang of ["en", "sw"]) {
+    it(`${lang} template: every header recognised, example rows valid`, async () => {
+      const buf = readFileSync(`public/templates/staff-${lang}.xlsx`);
+      const r = await parseUpload(new File([buf], `staff-${lang}.xlsx`));
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const m = guessStaffColumns(r.headers);
+      expect(Object.keys(m).sort()).toEqual(["children", "email", "full_name", "role"]);
+      const c = checkStaffRows(r.rows, m);
+      expect(c.errors).toEqual([]);
+      expect(c.ok.length).toBe(2);
+    });
+  }
+});

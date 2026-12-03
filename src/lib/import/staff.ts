@@ -42,3 +42,23 @@ export function checkStaffRows(rows: string[][], mapping: StaffMapping): { ok: S
   });
   return { ok, errors };
 }
+
+const norm = (h: string) => h.toLowerCase().replace(/[\s_.\-]+/g, " ").trim();
+const NAMES: Record<StaffField, string[]> = {
+  email: ["email", "e mail", "email address", "barua pepe"],
+  role: ["role", "type", "jukumu", "nafasi"],
+  full_name: ["full name", "name", "fullname", "jina kamili", "jina"],
+  children: ["children", "child", "admission numbers", "watoto", "mtoto"],
+};
+
+/** Maps file headers to staff fields (first matching column). Unknown headers are ignored. */
+export function guessStaffColumns(headers: string[]): StaffMapping {
+  const out: StaffMapping = {};
+  headers.forEach((h, i) => {
+    const n = norm(h);
+    for (const f of STAFF_FIELDS) {
+      if (out[f] === undefined && NAMES[f].includes(n)) { out[f] = i; break; }
+    }
+  });
+  return out;
+}
