@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { IconName } from "@/components/Icon";
 import { LinkRow, Panel, Stat } from "@/components/Panel";
+import { cutList, fetchAll } from "@/lib/paging";
+import { one } from "@/lib/rel";
 import { getDictionary } from "@/i18n";
 import { getStartedSteps, loadGetStartedCounts } from "@/lib/get-started";
 import { requireAccess } from "@/lib/session";
@@ -20,38 +22,46 @@ async function count(q: PromiseLike<{ count: number | null }>): Promise<number> 
 
 // Layout: greeting on top, then the work area (panels) and a right-hand column with small widgets.
 // The menu and Sign out are in the shared menu (AppNav).
+type ClassRow = { id: string; name: string; grade_levels: { name: string; sort_order: number } | { name: string; sort_order: number }[] | null };
+type Dict = ReturnType<typeof getDictionary>;
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
+const PRESENT = new Set(["present", "late"]);
+
+// Layout (brand mockup "Hav & sand"): greeting and actions on top, a row of number tiles, then the
+// work area (attendance, classes or children) and a right-hand column (needs you, recent activity).
+// The menu and Sign out are in the shared menu (AppNav). Every read is the user's own session (RLS).
 export default async function DashboardPage() {
   const { tenant, roles, supabase, userId } = await requireAccess();
   const t = getDictionary(tenantLocale(tenant));
   const d = t.dashboard;
   const isAdmin = roles.includes("school_admin");
   const isTeacher = roles.includes("teacher");
-  const onlyParent = roles.length === 1 && roles[0] === "parent";
   const { data: me } = userId
     ? await supabase.from("profiles").select("full_name").eq("user_id", userId).maybeSingle()
     : { data: null };
   const firstName = (me?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const greeting = firstName ? d.hello.replace("{name}", firstName) : d.helloNoName;
   const today = new Intl.DateTimeFormat(tenantLocale(tenant) === "sw" ? "sw-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const day = new Date().toISOString().slice(0, 10);
 
-  const header = (title: string) => (
-    <header className="flex flex-col gap-1">
-      <p className="text-slate-600">{greeting}</p>
-      <h1 className="hero-title text-2xl font-semibold sm:text-3xl">{title}</h1>
-      <p data-testid="roles" className="text-sm text-slate-600">
-        {d.yourRoles} {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}
-      </p>
+  const header = (title: string, actions?: React.ReactNode) => (
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="hero-title font-display text-3xl font-black sm:text-4xl">{title}</h1>
+        <p className="text-slate-600">
+          {today} · <span data-testid="roles">{d.yourRoles} {roles.length ? roles.map((r) => t.roles[r]).join(", ") : t.roles.super_admin}</span>
+        </p>
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 
-  if (tenant.kind === "admin") return <PlatformHome supabase={supabase} t={t} header={header(t.login.platformAdmin)} today={today} />;
+  if (tenant.kind === "admin") return <PlatformHome supabase={supabase} t={t} header={header(t.login.platformAdmin)} />;
   if (tenant.kind !== "school") return null;
   const school = tenant.schoolId;
 
   const setup = isAdmin ? getStartedSteps(await loadGetStartedCounts(supabase, school)) : null;
   const shortcuts: { href: string; label: string; hint: string; icon: IconName; show: boolean }[] = [
-    { href: "/students", label: t.nav.students, hint: onlyParent ? d.childrenHint : d.studentsHint, icon: "students", show: !onlyParent },
-    { href: "/classes", label: t.nav.classes, hint: d.classesHint, icon: "classes", show: !onlyParent },
     { href: "/members", label: t.nav.members, hint: d.membersHint, icon: "people", show: isAdmin },
     { href: "/import", label: t.import.nav, hint: d.importHint, icon: "import", show: isAdmin },
     { href: "/settings", label: t.nav.settings, hint: d.settingsHint, icon: "settings", show: isAdmin },
@@ -59,64 +69,38 @@ export default async function DashboardPage() {
     { href: "/export", label: t.nav.dataExport, hint: d.exportHint, icon: "export", show: isAdmin },
   ];
 
-  const [students, classes, teachers, parents, myClasses, children] = await Promise.all([
-    isAdmin ? count(supabase.from("students").select("id", { count: "exact", head: true }).eq("school_id", school).eq("status", "active")) : 0,
-    isAdmin ? count(supabase.from("classes").select("id", { count: "exact", head: true }).eq("school_id", school)) : 0,
-    isAdmin ? count(supabase.from("memberships").select("id", { count: "exact", head: true }).eq("school_id", school).eq("role", "teacher").eq("status", "active")) : 0,
-    isAdmin ? count(supabase.from("memberships").select("id", { count: "exact", head: true }).eq("school_id", school).eq("role", "parent").eq("status", "active")) : 0,
-    isTeacher && !isAdmin
-      ? supabase.from("classes").select("id, name, grade_levels(name)", { count: "exact" }).eq("school_id", school).order("name").limit(8)
-      : null,
-    roles.includes("parent")
-      ? supabase.from("students").select("id, first_name, last_name, admission_number", { count: "exact" }).eq("school_id", school).order("last_name").limit(10)
-      : null,
-  ]);
-  type ClassRow = { id: string; name: string; grade_levels: { name: string } | { name: string }[] | null };
-  const gradeName = (g: ClassRow["grade_levels"]) => (Array.isArray(g) ? g[0]?.name : g?.name) ?? "";
+  const main = isAdmin ? await AdminHome({ supabase, t, school, day })
+    : isTeacher ? await TeacherHome({ supabase, t, school, day })
+    : roles.includes("parent") ? await ParentHome({ supabase, t, school, day })
+    : null;
+
+  const actions = isAdmin ? (
+    <>
+      <Link href="/members" className="inline-flex min-h-11 items-center rounded-full border-2 border-slate-200 bg-white px-5 font-bold text-slate-900 hover:border-slate-300">{d.inviteTeacher}</Link>
+      <Link href="/students/new" className="bg-primary inline-flex min-h-11 items-center font-bold text-white">{d.addStudent}</Link>
+    </>
+  ) : undefined;
 
   return (
     <main className="board mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
-      {header(tenant.name)}
+      {header(greeting, actions)}
+      {main?.tiles && <section aria-label={d.atAGlance} className="grid grid-cols-2 gap-3 lg:grid-cols-4">{main.tiles}</section>}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
           {setup && !setup.allDone && (
             <Panel title={t.getStarted.title} testId="get-started">
               <p className="mb-2 text-sm text-slate-600">{t.getStarted.intro.replace("{done}", String(setup.doneCount))}</p>
-              <ol className="flex flex-col divide-y divide-slate-100">
+              <ol className="flex flex-col gap-2">
                 {setup.steps.map((s, i) => (
-                  <li key={s.key} data-testid={`step-${s.key}`} data-done={s.done ? "true" : "false"} className="flex items-center justify-between gap-3 py-2">
-                    <Link href={s.href} className="underline underline-offset-2">{i + 1}. {t.getStarted[s.key]}</Link>
-                    <span className={s.done ? "rounded-full bg-green-50 px-2.5 py-0.5 text-sm font-medium text-green-800" : "rounded-full bg-slate-100 px-2.5 py-0.5 text-sm text-slate-600"}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
+                  <li key={s.key} data-testid={`step-${s.key}`} data-done={s.done ? "true" : "false"} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                    <Link href={s.href} className="font-semibold underline underline-offset-2">{i + 1}. {t.getStarted[s.key]}</Link>
+                    <span className={s.done ? "rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900"}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
                   </li>
                 ))}
               </ol>
             </Panel>
           )}
-
-          {myClasses && (
-            <Panel title={d.myClasses} action={{ href: "/classes", label: d.seeAll }}>
-              {(myClasses.data ?? []).length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
-                <div className="flex flex-col">
-                  {(myClasses.data as ClassRow[]).map((c) => (
-                    <LinkRow key={c.id} href={`/classes/${c.id}`} label={c.name} hint={gradeName(c.grade_levels)} icon="classes" />
-                  ))}
-                </div>
-              )}
-            </Panel>
-          )}
-
-          {children && (
-            <Panel title={d.myChildren} action={{ href: "/students", label: d.seeAll }}>
-              {(children.data ?? []).length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
-                <div className="flex flex-col">
-                  {(children.data ?? []).map((s) => (
-                    <LinkRow key={s.id} href={`/students/${s.id}`} label={`${s.first_name} ${s.last_name}`} hint={`${d.childrenHint} · ${s.admission_number}`} icon="students" />
-                  ))}
-                </div>
-              )}
-            </Panel>
-          )}
-
+          {main?.work}
           {shortcuts.some((x) => x.show) && (
             <Panel title={d.shortcuts}>
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
@@ -125,27 +109,199 @@ export default async function DashboardPage() {
             </Panel>
           )}
         </div>
-
-        <aside aria-label={d.atAGlance} className="order-first flex flex-col gap-3 lg:order-none">
-          <p className="text-sm font-medium text-slate-600">{d.today}: {today}</p>
-          {isAdmin && (
-            <div className="grid grid-cols-2 gap-3">
-              <Stat label={d.statStudents} value={students} href="/students" />
-              <Stat label={d.statClasses} value={classes} href="/classes" />
-              <Stat label={d.statTeachers} value={teachers} href="/members" />
-              <Stat label={d.statParents} value={parents} href="/members" />
-            </div>
-          )}
-          {myClasses && <Stat label={d.statMyClasses} value={myClasses.count ?? 0} href="/classes" />}
-          {children && <Stat label={d.statChildren} value={children.count ?? 0} href="/students" />}
-        </aside>
+        {main?.side && <aside aria-label={d.needsYou} className="flex min-w-0 flex-col gap-6">{main.side}</aside>}
       </div>
     </main>
   );
 }
 
-async function PlatformHome({ supabase, t, header, today }: {
-  supabase: Supa; t: ReturnType<typeof getDictionary>; header: React.ReactNode; today: string;
+type HomeArgs = { supabase: Supa; t: Dict; school: string; day: string };
+type HomeParts = { tiles?: React.ReactNode; work?: React.ReactNode; side?: React.ReactNode };
+
+function StatusChip({ done, t }: { done: boolean; t: Dict }) {
+  return done
+    ? <span className="rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800">{t.dashboard.statusDone}</span>
+    : <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900">{t.dashboard.statusNotMarked}</span>;
+}
+
+/** School admin: today's attendance for every class of the active year, what needs doing, latest changes. */
+async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomeParts> {
+  const d = t.dashboard;
+  const { data: year } = await supabase.from("academic_years").select("id").eq("school_id", school).eq("status", "active").maybeSingle();
+  const [students, teachers, parents, invited, classesRes, enrolled, marks, activity] = await Promise.all([
+    count(supabase.from("students").select("id", { count: "exact", head: true }).eq("school_id", school).eq("status", "active")),
+    count(supabase.from("memberships").select("id", { count: "exact", head: true }).eq("school_id", school).eq("role", "teacher").eq("status", "active")),
+    count(supabase.from("memberships").select("id", { count: "exact", head: true }).eq("school_id", school).eq("role", "parent").eq("status", "active")),
+    count(supabase.from("memberships").select("id", { count: "exact", head: true }).eq("school_id", school).eq("status", "invited")),
+    year ? supabase.from("classes").select("id, name, grade_levels(name, sort_order)").eq("school_id", school).eq("academic_year_id", year.id).order("name").limit(201) : null,
+    year ? fetchAll<{ class_id: string }>((from, to) => supabase.from("enrollments").select("class_id").eq("school_id", school).eq("academic_year_id", year.id).order("id").range(from, to)) : null,
+    fetchAll<{ class_id: string; status: string }>((from, to) => supabase.from("attendance_records").select("class_id, status").eq("school_id", school).eq("date", day).order("id").range(from, to)),
+    supabase.from("audit_log").select("id, action, table_name, created_at").eq("school_id", school).in("action", ["insert", "update", "delete"]).order("created_at", { ascending: false }).limit(5),
+  ]);
+  const { rows: classes, cut } = cutList((classesRes?.data ?? []) as ClassRow[], 200);
+  const sortKey = (c: ClassRow) => one(c.grade_levels)?.sort_order ?? 0;
+  classes.sort((a, b) => sortKey(a) - sortKey(b) || a.name.localeCompare(b.name));
+  const size = new Map<string, number>();
+  for (const e of enrolled?.rows ?? []) size.set(e.class_id, (size.get(e.class_id) ?? 0) + 1);
+  const present = new Map<string, number>();
+  const marked = new Set<string>();
+  for (const r of marks.rows) {
+    marked.add(r.class_id);
+    if (PRESENT.has(r.status)) present.set(r.class_id, (present.get(r.class_id) ?? 0) + 1);
+  }
+  const withStudents = classes.filter((c) => (size.get(c.id) ?? 0) > 0);
+  const notMarked = withStudents.filter((c) => !marked.has(c.id));
+  const totalEnrolled = withStudents.reduce((n, c) => n + (size.get(c.id) ?? 0), 0);
+  const totalPresent = [...present.values()].reduce((n, v) => n + v, 0);
+  const pct = totalEnrolled ? Math.round((totalPresent / totalEnrolled) * 100) : 0;
+  const listCut = cut || Boolean(enrolled?.cut) || marks.cut;
+
+  const tiles = (
+    <>
+      <Stat label={d.statStudents} value={students} href="/students" hint={fill(d.classesCount, { n: classes.length })} />
+      <Stat label={d.presentToday} value={totalEnrolled ? `${pct}%` : "–"} tone="good" hint={fill(d.presentOf, { n: totalPresent, total: totalEnrolled })} />
+      <Stat label={d.notMarked} value={notMarked.length} tone={notMarked.length ? "warn" : "good"} />
+      <Stat label={d.statTeachers} value={teachers} href="/members" hint={fill(d.parentsCount, { n: parents })} />
+    </>
+  );
+
+  const work = (
+    <Panel title={d.attendanceToday} action={{ href: "/classes", label: d.seeAll }}>
+      {withStudents.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
+        <div className="overflow-x-auto">
+          <table className="min-w-[24rem]">
+            <thead><tr><th>{d.colClass}</th><th>{d.colPresent}</th><th>{d.colStatus}</th></tr></thead>
+            <tbody>
+              {withStudents.map((c) => (
+                <tr key={c.id}>
+                  <td><Link href={`/classes/${c.id}/attendance`} className="font-semibold hover:underline">{c.name}</Link><span className="block text-sm text-slate-600">{one(c.grade_levels)?.name ?? ""}</span></td>
+                  <td className="tabular-nums">{marked.has(c.id) ? `${present.get(c.id) ?? 0} / ${size.get(c.id) ?? 0}` : "–"}</td>
+                  <td><StatusChip done={marked.has(c.id)} t={t} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {listCut && <p role="status" className="mt-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{t.classes.listCut}</p>}
+    </Panel>
+  );
+
+  const todo: { href: string; label: string }[] = [
+    ...(invited ? [{ href: "/members", label: fill(d.invitesPending, { n: invited }) }] : []),
+    ...(notMarked.length ? [{ href: "/classes", label: fill(d.classesNotMarked, { n: notMarked.length }) }] : []),
+  ];
+  const tables = d.tables as Record<string, string>;
+  const acts = d.activity as Record<string, string>;
+  const side = (
+    <>
+      <Panel title={d.needsYou}>
+        {todo.length === 0 ? <p className="text-slate-600">{d.nothingNeeded}</p> : (
+          <div className="flex flex-col gap-2">
+            {todo.map((x) => (
+              <Link key={x.label} href={x.href} className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 font-bold text-amber-900 hover:underline">
+                {x.label}<span aria-hidden>›</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Panel>
+      <Panel title={d.recentActivity}>
+        {(activity.data ?? []).length === 0 ? <p className="text-slate-600">{d.noActivity}</p> : (
+          <ul className="flex flex-col gap-3">
+            {(activity.data ?? []).map((a) => (
+              <li key={a.id} className="flex flex-col">
+                <span>{tables[a.table_name ?? ""] ?? tables.other}: {acts[a.action] ?? a.action}</span>
+                <span className="text-sm text-slate-600">{new Date(a.created_at).toISOString().slice(0, 16).replace("T", " ")}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </>
+  );
+  return { tiles, work, side };
+}
+
+/** Teacher: my classes with today's attendance status and a big "Take attendance" button each. */
+async function TeacherHome({ supabase, t, school, day }: HomeArgs): Promise<HomeParts> {
+  const d = t.dashboard;
+  const res = await supabase.from("classes").select("id, name, grade_levels(name, sort_order)", { count: "exact" }).eq("school_id", school).order("name").limit(8);
+  const classes = (res.data ?? []) as ClassRow[];
+  const ids = classes.map((c) => c.id);
+  const { data: marks } = ids.length
+    ? await supabase.from("attendance_records").select("class_id").eq("school_id", school).eq("date", day).in("class_id", ids).limit(5000)
+    : { data: [] as { class_id: string }[] };
+  const marked = new Set((marks ?? []).map((m) => m.class_id));
+  const open = classes.filter((c) => !marked.has(c.id)).length;
+  const tiles = (
+    <>
+      <Stat label={d.statMyClasses} value={res.count ?? 0} href="/classes" />
+      <Stat label={d.notMarked} value={open} tone={open ? "warn" : "good"} />
+    </>
+  );
+  const work = (
+    <Panel title={d.myClasses} action={{ href: "/classes", label: d.seeAll }}>
+      {classes.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
+        <ul className="flex flex-col gap-2">
+          {classes.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+              <span className="flex min-w-0 flex-col">
+                <Link href={`/classes/${c.id}`} className="font-bold hover:underline">{c.name}</Link>
+                <span className="text-sm text-slate-600">{one(c.grade_levels)?.name ?? ""}</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <StatusChip done={marked.has(c.id)} t={t} />
+                <Link href={`/classes/${c.id}/attendance`} className="bg-primary inline-flex min-h-11 items-center text-sm font-bold text-white">{d.takeAttendance}</Link>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+  return { tiles, work };
+}
+
+/** Parent: one card per child with today's attendance. */
+async function ParentHome({ supabase, t, school, day }: HomeArgs): Promise<HomeParts> {
+  const d = t.dashboard;
+  const res = await supabase.from("students").select("id, first_name, last_name, admission_number", { count: "exact" }).eq("school_id", school).order("last_name").limit(10);
+  const kids = res.data ?? [];
+  const ids = kids.map((k) => k.id);
+  const { data: marks } = ids.length
+    ? await supabase.from("attendance_records").select("student_id, status").eq("school_id", school).eq("date", day).in("student_id", ids)
+    : { data: [] as { student_id: string; status: string }[] };
+  const status = new Map((marks ?? []).map((m) => [m.student_id, m.status]));
+  const statuses = t.classes.statuses as Record<string, string>;
+  const tone = (s: string | undefined) => s === "present" ? "bg-green-50 text-green-800" : s === "late" ? "bg-amber-50 text-amber-900" : s ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700";
+  const work = (
+    <Panel title={d.myChildren} action={{ href: "/students", label: d.seeAll }}>
+      {kids.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
+        <ul className="flex flex-col gap-3">
+          {kids.map((k) => {
+            const s = status.get(k.id);
+            return (
+              <li key={k.id}>
+                <Link href={`/students/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-50 px-5 py-4 hover:ring-2 hover:ring-slate-200">
+                  <span className="flex flex-col">
+                    <span className="font-display text-xl font-extrabold">{k.first_name} {k.last_name}</span>
+                    <span className="text-sm text-slate-600">{d.childrenHint} · {k.admission_number}</span>
+                  </span>
+                  <span className={`rounded-full px-3 py-1 text-sm font-bold ${tone(s)}`}>{d.todayLabel}: {s ? statuses[s] ?? s : d.notMarkedYet}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
+  );
+  return { work };
+}
+
+async function PlatformHome({ supabase, t, header }: {
+  supabase: Supa; t: ReturnType<typeof getDictionary>; header: React.ReactNode;
 }) {
   const d = t.dashboard;
   const p = t.platform;
@@ -188,7 +344,6 @@ async function PlatformHome({ supabase, t, header, today }: {
           </Panel>
         </div>
         <aside aria-label={d.atAGlance} className="order-first flex flex-col gap-3 lg:order-none">
-          <p className="text-sm font-medium text-slate-600">{d.today}: {today}</p>
           <Link href="/platform/schools/new" className="rounded-lg bg-primary px-4 py-3 text-center font-medium text-white hover:bg-primary-dark">{p.schools.new}</Link>
           <div className="grid grid-cols-2 gap-3">
             <Stat label={d.statSchools} value={total} href="/platform/schools" />
