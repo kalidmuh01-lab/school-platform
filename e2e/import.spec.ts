@@ -60,6 +60,20 @@ test.describe("admin import", () => {
     await page.getByRole("button", { name: "Import 2 students" }).click();
     await expect(page.getByTestId("result-counts")).toHaveText("0 new, 2 updated, 1 not imported");
 
+    // R12: re-import with names only (no birth date or gender column) keeps the stored birth date and gender.
+    const namesOnly = { name: "names.csv", mimeType: "text/csv", buffer: Buffer.from(`Adm,First name,Surname\nI${stamp}1,Amina,Renamed\n`) };
+    await page.goto(at("charlie.localhost", "/import"));
+    await page.getByLabel("File (.csv or .xlsx)").setInputFiles(namesOnly);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await page.getByRole("button", { name: "Import 1 students" }).click();
+    await expect(page.getByTestId("result-counts")).toHaveText("0 new, 1 updated, 0 not imported");
+    await page.goto(at("charlie.localhost", `/students?q=I${stamp}1`));
+    await page.getByRole("link", { name: new RegExp(`I${stamp}1`) }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Amina Renamed");
+    await expect(page.getByText("2015-03-04", { exact: true })).toBeVisible();
+    await expect(page.getByText("Female", { exact: true })).toBeVisible();
+
     // Import PR B: teachers and parents as invitations. B001 is a Bravo student: never linked from Charlie.
     const low = stamp.toLowerCase();
     const staffCsv = [
