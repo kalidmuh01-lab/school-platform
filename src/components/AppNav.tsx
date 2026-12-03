@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { NavLinks, type NavItem } from "@/components/NavLinks";
 import type { Role } from "@/lib/access";
 import { getDictionary } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -23,29 +25,34 @@ export async function AppNav() {
   const t = getDictionary(tenantLocale(tenant));
   const isAdmin = roles.includes("school_admin");
   const onlyParent = roles.length === 1 && roles[0] === "parent";
-  const link = "shrink-0 rounded-md px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900";
   const initial = tenant.name.trim().charAt(0).toUpperCase() || "S";
+  const items: NavItem[] = [
+    { href: "/dashboard", label: t.nav.home, icon: "home" },
+    { href: "/students", label: t.nav.students, icon: "students" },
+    ...(!onlyParent ? [{ href: "/classes", label: t.nav.classes, icon: "classes" } as NavItem] : []),
+    ...(isAdmin ? ([
+      { href: "/members", label: t.nav.members, icon: "people" },
+      { href: "/import", label: t.import.nav, icon: "import" },
+      { href: "/export", label: t.nav.dataExport, icon: "export" },
+      { href: "/settings", label: t.nav.settings, icon: "settings" },
+    ] as NavItem[]) : []),
+  ];
 
+  // Phones: a navy bar on top that scrolls sideways. From md: a fixed navy rail on the left.
   return (
-    <nav aria-label={t.nav.menu} className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2 sm:px-6">
-        <Link href="/dashboard" className="flex shrink-0 items-center gap-2 rounded-md py-1 pr-2">
-          <span aria-hidden className="grid size-8 place-items-center rounded-md bg-slate-900 text-sm font-semibold text-white">{initial}</span>
-          <span className="sr-only max-w-48 truncate font-semibold sm:not-sr-only">{tenant.name}</span>
-        </Link>
-        <div className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 text-sm">
-          <Link href="/dashboard" className={link}>{t.nav.home}</Link>
-          <Link href="/students" className={link}>{t.nav.students}</Link>
-          {!onlyParent && <Link href="/classes" className={link}>{t.nav.classes}</Link>}
-          {isAdmin && <Link href="/members" className={link}>{t.nav.members}</Link>}
-          {isAdmin && <Link href="/settings" className={link}>{t.nav.settings}</Link>}
-          {isAdmin && <Link href="/import" className={link}>{t.import.nav}</Link>}
-          {isAdmin && <Link href="/export" className={link}>{t.nav.dataExport}</Link>}
-        </div>
-        <form action="/logout" method="post" className="shrink-0">
-          <button type="submit" className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:border-slate-400">{t.nav.signOut}</button>
-        </form>
-      </div>
+    <nav aria-label={t.nav.menu}
+      className="app-rail sticky top-0 z-20 flex items-center gap-1 overflow-x-auto bg-[color:var(--color-navy)] px-2 py-1.5 text-white print:hidden md:fixed md:inset-y-0 md:left-0 md:w-[5.5rem] md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-2 md:py-3">
+      <Link href="/dashboard" className="mr-1 flex shrink-0 items-center rounded-lg p-1 md:mr-0 md:mb-3">
+        <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-white text-lg font-semibold text-[color:var(--color-navy)]">{initial}</span>
+        <span className="sr-only">{tenant.name}</span>
+      </Link>
+      <NavLinks items={items} />
+      <form action="/logout" method="post" className="ml-auto shrink-0 md:ml-0 md:mt-auto">
+        <button type="submit" className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-white/80 hover:bg-white/10 hover:text-white md:w-[4.5rem]">
+          <Icon name="signOut" className="size-6" />
+          <span>{t.nav.signOut}</span>
+        </button>
+      </form>
     </nav>
   );
 }
