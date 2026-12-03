@@ -1,7 +1,7 @@
 -- Import PR A: public.log_import writes one audit row, only for the school's own admin with MFA.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(11);
 
 select tests.as_user(tests.u('teacher.multi'), 'aal2');
 select throws_ok($$ select public.log_import(tests.s('alpha'), 'students', 1, 0, 0) $$, '42501', null, 'teacher: refused');
@@ -29,6 +29,18 @@ select is(
     where action = 'import' and school_id = tests.s('alpha') and actor_user_id = tests.u('admin1.alpha')
       and details = '{"kind": "students", "created": 3, "updated": 2, "failed": 1}'::jsonb),
   1, 'exactly one import row with the counts');
+
+-- Saving under RLS: a teacher cannot upsert students; an admin cannot write into another school.
+select tests.as_user(tests.u('teacher.multi'), 'aal2');
+select throws_ok($ insert into public.students (school_id, admission_number, first_name, last_name)
+  values (tests.s('alpha'), 'IMP-T1', 'T', 'T') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $,
+  '42501', null, 'teacher: upsert of students refused by RLS');
+reset role;
+select tests.as_user(tests.u('admin1.alpha'), 'aal2');
+select throws_ok($ insert into public.students (school_id, admission_number, first_name, last_name)
+  values (tests.s('bravo'), 'IMP-X1', 'X', 'X') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $,
+  '42501', null, 'admin: upsert into another school refused by RLS');
+reset role;
 
 select * from finish();
 rollback;
