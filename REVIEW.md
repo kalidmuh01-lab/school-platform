@@ -22,6 +22,13 @@ Findings are proposals, not orders. If the build agent disagrees or a finding wa
 write the reason under "Builder replies" with the ID. The reviewer reads it next session and either
 agrees (closes it) or explains further. If you still disagree, the owner decides.
 
+## Review 6: reviewer merges (2026-12-03)
+
+- `feat/ui-polish` merged into mvp (553e076). Conflicts with the year-end and export links resolved:
+  both are in the menu and on the dashboard, with EN and SW hints. CI green before the merge.
+- R10 fixed by the reviewer (the build agent had stopped) and merged (68026cf), CI green.
+- Still open: R11 (backup retention in the restore docs).
+
 ## Review 5: 7.3 school deletion job on mvp at f0fa7a2 (2026-12-02)
 
 Mostly approved. Good: cron route needs `Bearer CRON_SECRET` (min 32 chars, constant-time compare,
@@ -31,7 +38,7 @@ definer functions in `private` with `search_path = ''`; pgTAP and unit tests.
 
 | ID | Severity | Where | Problem | Status |
 |---|---|---|---|---|
-| R10 | Medium | `schools.leaving_requested_at` | Nothing stops a past date. A super admin who sets `status = 'leaving'` with an old `leaving_requested_at` (a mistake, a bad script, or a stolen super admin account) gets the school permanently deleted on the next run, with no 30-day window to undo. This is the one irreversible action in the app. | Open. Fix: a trigger on `schools` that sets `leaving_requested_at = now()` when status changes to `leaving`, ignores any value sent, and clears it when status leaves `leaving` (undo). pgTAP: backdating is refused or overwritten; undo within 30 days keeps everything. |
+| R10 | Medium | `schools.leaving_requested_at` | Nothing stops a past date. A super admin who sets `status = 'leaving'` with an old `leaving_requested_at` (a mistake, a bad script, or a stolen super admin account) gets the school permanently deleted on the next run, with no 30-day window to undo. This is the one irreversible action in the app. | Fixed and merged into mvp (68026cf, CI green): `guard_leaving_date` trigger, pgTAP 171 (8 checks). Fix: a trigger on `schools` that sets `leaving_requested_at = now()` when status changes to `leaving`, ignores any value sent, and clears it when status leaves `leaving` (undo). pgTAP: backdating is refused or overwritten; undo within 30 days keeps everything. |
 | R11 | Info | docs | After a purge, the data still exists in Supabase backups until they expire. Write the backup retention in the restore docs, so the promise to schools ("deleted after 30 days") is exact. | Open (goes with the backup docs PR). |
 
 ## Review 4: R3 on mvp at 037880b (2026-12-02)
