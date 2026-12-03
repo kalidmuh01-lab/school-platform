@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function checkStaffRows(rows: string[][], mapping: StaffMapping): { ok: StaffInput[]; errors: RowError[] } {
   if (mapping.email === undefined || mapping.role === undefined || mapping.full_name === undefined) {
-    throw new Error("import.errMapping");
+    throw new Error("import.staffErrMapping");
   }
   if (rows.length > MAX_INVITES) throw new Error("import.errTooManyInvites");
   const ok: StaffInput[] = [];
@@ -30,13 +30,13 @@ export function checkStaffRows(rows: string[][], mapping: StaffMapping): { ok: S
     const roleRaw = get("role").toLowerCase();
     const name = get("full_name");
     const children = get("children").split(";").map((c) => cleanCell(c)).filter(Boolean);
-    if (!email || !roleRaw || !name) return errors.push({ row, reason: "import.rowRequired" });
+    if (!email || !roleRaw || !name) return errors.push({ row, reason: "import.staffRowRequired" });
     const role = ROLE[roleRaw];
     if (!role) return errors.push({ row, reason: "import.rowRole" });
     if (email.length > 254 || !EMAIL.test(email)) return errors.push({ row, reason: "import.rowEmail" });
     if (name.length > 100 || children.some((c) => c.length > 32)) return errors.push({ row, reason: "import.rowTooLong" });
     if (role === "teacher" && children.length) return errors.push({ row, reason: "import.rowChildrenTeacher" });
-    if (seen.has(email)) return errors.push({ row, reason: "import.rowDuplicate" });
+    if (seen.has(email)) return errors.push({ row, reason: "import.staffRowDuplicate" });
     seen.add(email);
     ok.push({ email, role, full_name: name, children });
   });

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { checkStaffRows, MAX_INVITES } from "@/lib/import/staff";
+import { readFileSync } from "node:fs";
+import { checkStaffRows, guessStaffColumns, MAX_INVITES } from "@/lib/import/staff";
+import { parseUpload } from "@/lib/import/parse";
 
 // Import PR B (docs/spec-import.md): email, role (teacher|parent), full name, optional children.
 const map = { email: 0, role: 1, full_name: 2, children: 3 };
@@ -37,7 +39,7 @@ describe("checkStaffRows", () => {
       map,
     );
     expect(r.errors).toEqual([
-      { row: 2, reason: "import.rowRequired" },
+      { row: 2, reason: "import.staffRowRequired" },
       { row: 3, reason: "import.rowEmail" },
       { row: 4, reason: "import.rowTooLong" },
     ]);
@@ -51,7 +53,7 @@ describe("checkStaffRows", () => {
   it("duplicate emails in the file are errors (case-insensitive)", () => {
     const r = checkStaffRows([["a@example.test", "teacher", "A", ""], ["A@example.test", "parent", "A", ""]], map);
     expect(r.ok).toHaveLength(1);
-    expect(r.errors).toEqual([{ row: 3, reason: "import.rowDuplicate" }]);
+    expect(r.errors).toEqual([{ row: 3, reason: "import.staffRowDuplicate" }]);
   });
 
   it("strips formula characters from names", () => {
@@ -66,13 +68,9 @@ describe("checkStaffRows", () => {
   });
 
   it("needs email, role and full name mapped", () => {
-    expect(() => checkStaffRows([], { email: 0, role: 1 })).toThrow("import.errMapping");
+    expect(() => checkStaffRows([], { email: 0, role: 1 })).toThrow("import.staffErrMapping");
   });
 });
-
-import { guessStaffColumns } from "@/lib/import/staff";
-import { readFileSync } from "node:fs";
-import { parseUpload } from "@/lib/import/parse";
 
 describe("guessStaffColumns", () => {
   it("recognises English and Swahili headers", () => {
