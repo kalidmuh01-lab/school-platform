@@ -15,7 +15,14 @@
       "school_suspended": "Shule hii haipatikani kwa sasa. Tafadhali wasiliana na shule.",
       "signed_out": "Umetoka.",
       "too_many": "Majaribio mengi yameshindwa. Subiri dakika 15 kisha ujaribu tena."
-    }
+    },
+    "welcome": "Karibu!",
+    "tagline": "Mahudhurio, matokeo na ripoti za shule yako, mahali pamoja.",
+    "help": "Una shida kuingia?",
+    "helpParent": "Mimi ni mzazi",
+    "helpParentText": "Tumia barua pepe ambayo shule inayo. Kama kiungo cha mwaliko kimeisha muda, omba shule ikutumie kipya.",
+    "helpStaff": "Ninafanya kazi shuleni",
+    "helpStaffText": "Omba msimamizi wa shule akutumie mwaliko mpya. Wasimamizi pia huweka msimbo wa tarakimu 6 kutoka programu ya uthibitishaji."
   },
   "mfa": {
     "enrollTitle": "Weka uthibitishaji wa hatua mbili",

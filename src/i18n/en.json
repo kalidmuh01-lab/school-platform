@@ -15,7 +15,14 @@
       "school_suspended": "This school is not available right now. Please contact the school.",
       "signed_out": "You have been signed out.",
       "too_many": "Too many failed attempts. Wait 15 minutes and try again."
-    }
+    },
+    "welcome": "Karibu!",
+    "tagline": "Attendance, results and report cards for your school, in one place.",
+    "help": "Trouble signing in?",
+    "helpParent": "I am a parent",
+    "helpParentText": "Use the email address the school has for you. If your invitation link has expired, ask the school to send a new one.",
+    "helpStaff": "I work at the school",
+    "helpStaffText": "Ask your school admin to send you a new invitation. Admins also enter a 6-digit code from an authenticator app."
   },
   "mfa": {
     "enrollTitle": "Set up two-step sign-in",
