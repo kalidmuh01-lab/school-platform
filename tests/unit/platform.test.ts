@@ -42,8 +42,8 @@ describe("parseCreateSchool", () => {
     return f;
   };
   it("accepts a valid form", () => {
-    expect(parseCreateSchool(form({ name: "Zulu Primary", slug: "zulu", template: "kenya_cbc", locale: "sw" })))
-      .toEqual({ name: "Zulu Primary", slug: "zulu", template: "kenya_cbc", locale: "sw" });
+    expect(parseCreateSchool(form({ name: "Zulu Primary", slug: "zulu", template: "kenya_cbc", locale: "so" })))
+      .toEqual({ name: "Zulu Primary", slug: "zulu", template: "kenya_cbc", locale: "so" });
   });
   it("makes the slug from the name when it is empty", () => {
     expect(parseCreateSchool(form({ name: "Zulu Primary", slug: "", template: "blank", locale: "en" }))?.slug).toBe("zulu-primary");

@@ -1,7 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
-export type Level = { id: string; code: string; label_en: string; label_sw: string; sort_order: number; min_score: number | null };
+export type Level = { id: string; code: string; label_en: string; label_so: string; sort_order: number; min_score: number | null };
 
 /** The level whose lowest score is the highest one at or below the score. Null if none fits. */
 export function levelForScore(levels: readonly Level[], score: number): Level | null {
@@ -35,6 +35,6 @@ export async function levelsForClass(supabase: Client, schoolId: string, classId
   }
   if (!scaleId) return [];
   const { data: levels } = await supabase.from("grading_levels")
-    .select("id, code, label_en, label_sw, sort_order, min_score").eq("scale_id", scaleId).order("sort_order");
+    .select("id, code, label_en, label_so, sort_order, min_score").eq("scale_id", scaleId).order("sort_order");
   return (levels ?? []).map((l) => ({ ...l, min_score: l.min_score === null ? null : Number(l.min_score) }));
 }

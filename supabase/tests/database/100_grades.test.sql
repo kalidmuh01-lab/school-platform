@@ -37,7 +37,7 @@ select throws_ok($$ insert into public.assessment_results (school_id, assessment
 select throws_ok($$ update public.assessment_results set grading_level_id = (select bravo_ee from k) where assessment_id = (select mid from k) $$, '23503', null, 'cannot use another school''s grading level');
 select throws_ok($$ update public.assessment_results set score = 101 where assessment_id = (select mid from k) and student_id = (select a7 from k) $$, '23514', null, 'score is 0-100');
 select throws_ok($$ update public.assessment_results set score = 50 where assessment_id = (select old from k) $$, '42501', null, 'archived year results are read only');
-select throws_ok($$ insert into public.grading_levels (school_id, scale_id, code, label_en, label_sw, sort_order)
+select throws_ok($$ insert into public.grading_levels (school_id, scale_id, code, label_en, label_so, sort_order)
   values (tests.s('alpha'), (select scale_id from public.grading_levels where id = (select ee from k)), 'X', 'X', 'X', 9) $$, '42501', null, 'teacher: cannot change the grading scale');
 reset role;
 
@@ -56,7 +56,7 @@ reset role;
 
 -- admins
 select tests.as_user(tests.u('admin1.alpha'), 'aal2');
-select lives_ok($$ insert into public.grading_levels (school_id, scale_id, code, label_en, label_sw, sort_order)
+select lives_ok($$ insert into public.grading_levels (school_id, scale_id, code, label_en, label_so, sort_order)
   values (tests.s('alpha'), (select scale_id from public.grading_levels where id = (select ee from k)), 'NA', 'Not assessed', 'Haijatathminiwa', 9) $$, 'admin: adjusts the scale');
 reset role;
 select tests.as_user(tests.u('admin1.alpha'), 'aal1');

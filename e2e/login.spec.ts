@@ -11,7 +11,7 @@ async function login(page: Page, host: string, user: string, password = PASSWORD
   await page.goto(at(host, "/login"));
   await page.getByLabel(/^Email|^Barua pepe/).fill(`${user}@example.test`);
   await page.getByLabel(/^Password|^Nenosiri/).fill(password);
-  await page.getByRole("button", { name: /^Sign in$|^Ingia$/ }).click();
+  await page.getByRole("button", { name: /^Sign in$|^Gal$/ }).click();
 }
 
 test.describe("school domains", () => {
@@ -33,10 +33,10 @@ test.describe("school domains", () => {
     expect(res?.status()).toBe(404);
   });
 
-  test("Bravo is shown in Swahili (school default)", async ({ page }) => {
+  test("Bravo is shown in Somali (school default)", async ({ page }) => {
     await page.goto(at("bravo.localhost", "/login"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ingia");
-    await expect(page.locator("html")).toHaveAttribute("lang", "sw");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gal");
+    await expect(page.locator("html")).toHaveAttribute("lang", "so");
   });
 
   test("a forged tenant header is ignored", async ({ request }) => {
@@ -72,7 +72,7 @@ test.describe("sign in", () => {
 
   test("a person with roles in two schools gets the right role on each", async ({ page }) => {
     await login(page, "bravo.localhost", "dual");
-    await expect(page.getByTestId("roles")).toContainText("Mzazi");
+    await expect(page.getByTestId("roles")).toContainText("Waalid");
   });
 
   test("wrong password, disabled user, unconfirmed invite and suspended school are refused", async ({ page }) => {

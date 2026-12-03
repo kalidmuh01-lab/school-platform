@@ -56,7 +56,7 @@ export default async function AssessmentPage({ params, searchParams }: {
                   <label className="sr-only" htmlFor={`l_${s.id}`}>{t.reportCards.level}</label>
                   <select id={`l_${s.id}`} name={`l_${s.id}`} defaultValue={r?.grading_level_id ?? ""} className="rounded border border-slate-400 p-2">
                     <option value="">-</option>
-                    {levels.map((l) => <option key={l.id} value={l.id}>{l.code} {locale === "sw" ? l.label_sw : l.label_en}</option>)}
+                    {levels.map((l) => <option key={l.id} value={l.id}>{l.code} {locale === "so" ? l.label_so : l.label_en}</option>)}
                   </select>
                   <label className="sr-only" htmlFor={`p_${s.id}`}>{t.classes.score}</label>
                   <input id={`p_${s.id}`} name={`p_${s.id}`} type="number" min={0} max={100} step="0.5" placeholder="%"

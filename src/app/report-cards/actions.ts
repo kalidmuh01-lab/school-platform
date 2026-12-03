@@ -52,7 +52,7 @@ export async function publishCard(formData: FormData): Promise<void> {
     rows: results.map((r) => ({
       subject: r.assessments?.subjects?.name ?? "-",
       assessment: r.assessments?.title ?? "-",
-      level: r.grading_levels ? `${r.grading_levels.code} (${locale === "sw" ? r.grading_levels.label_sw : r.grading_levels.label_en})` : "-",
+      level: r.grading_levels ? `${r.grading_levels.code} (${locale === "so" ? r.grading_levels.label_so : r.grading_levels.label_en})` : "-",
     })),
     comment: card.teacher_comment ?? "",
     publishedOn: new Date().toISOString().slice(0, 10),

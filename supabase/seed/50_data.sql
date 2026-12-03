@@ -5,7 +5,7 @@
 -- Schools: different sizes, one suspended, one leaving (CLAUDE.md 9.1).
 insert into public.schools (id, name, slug, status, default_locale) values
   ('5c000000-0000-0000-0000-000000000001', 'Alpha Academy (large)', 'alpha', 'active', 'en'),
-  ('5c000000-0000-0000-0000-000000000002', 'Bravo Primary', 'bravo', 'active', 'sw'),
+  ('5c000000-0000-0000-0000-000000000002', 'Bravo Primary', 'bravo', 'active', 'so'),
   ('5c000000-0000-0000-0000-000000000003', 'Charlie Small School', 'charlie', 'active', 'en'),
   ('5c000000-0000-0000-0000-000000000004', 'Delta School (suspended)', 'delta', 'suspended', 'en'),
   ('5c000000-0000-0000-0000-000000000005', 'Echo School (leaving)', 'echo', 'leaving', 'en'),

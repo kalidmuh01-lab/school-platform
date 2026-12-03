@@ -41,7 +41,7 @@ export default async function AttendancePage({ params, searchParams }: {
     late: "peer-checked:border-amber-900 peer-checked:bg-amber-50 peer-checked:text-amber-900",
     excused: "peer-checked:border-slate-700 peer-checked:bg-slate-100 peer-checked:text-slate-800",
   };
-  const dateLabel = new Intl.DateTimeFormat(tenantLocale(tenant) === "sw" ? "sw-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+  const dateLabel = new Intl.DateTimeFormat(tenantLocale(tenant) === "so" ? "so-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">

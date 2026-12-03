@@ -25,7 +25,7 @@ export async function resolveTenant(host: string): Promise<Tenant> {
     slug: s.slug,
     name: s.name,
     logoPath: s.logo_path,
-    locale: s.default_locale === "sw" ? "sw" : "en",
+    locale: s.default_locale === "so" ? "so" : "en",
     status: s.status,
   };
 }

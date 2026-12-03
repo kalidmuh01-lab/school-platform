@@ -58,7 +58,7 @@ export default async function ReportCardPage({ params, searchParams }: {
                 <tr key={x.id} className="border-b border-slate-200">
                   <td className="py-2">{x.assessments?.subjects?.name ?? "-"}</td>
                   <td>{x.assessments?.title ?? "-"}</td>
-                  <td>{x.grading_levels ? `${x.grading_levels.code} (${locale === "sw" ? x.grading_levels.label_sw : x.grading_levels.label_en})` : "-"}</td>
+                  <td>{x.grading_levels ? `${x.grading_levels.code} (${locale === "so" ? x.grading_levels.label_so : x.grading_levels.label_en})` : "-"}</td>
                 </tr>
               ))}
             </tbody>
