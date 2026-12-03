@@ -282,12 +282,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Invite link goes back to the school's own domain (redirectTo) with a token hash,
-      // so the server can verify it (src/app/auth/confirm). Use the same template in hosted projects.
+      // Invite and password links go back to the school's own domain (redirectTo) with a token hash,
+      // so the server can verify it (src/app/auth/confirm). Use the same templates in hosted projects
+      // (Dashboard > Authentication > Email Templates). English first, one Somali line under it.
+      // Recovery: the caller must pass redirectTo = https://<school host>/auth/confirm. A recovery
+      // sent from the dashboard uses the Site URL instead, which is not a school, so the link fails.
       "template": {
         "invite": {
-          "subject": "You have been invited / Umealikwa",
+          "subject": "You are invited to Darilmi / Waxaa lagugu casuumay Darilmi",
           "content_path": "./supabase/templates/invite.html"
+        },
+        "recovery": {
+          "subject": "Choose a new Darilmi password / Dooro eray sir ah oo cusub",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 
