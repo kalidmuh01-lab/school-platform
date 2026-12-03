@@ -75,7 +75,7 @@ test.describe("admin import", () => {
     await axe(page);
     await page.getByLabel("File (.csv or .xlsx)").setInputFiles(staffFile);
     await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.getByLabel("Email")).toHaveValue("0");
+    await expect(page.locator("select[name=map_email]")).toHaveValue("0");
     await page.getByRole("button", { name: "Check the file" }).click();
     await expect(page.getByTestId("preview-counts")).toHaveText("3 rows ready, 1 rows with errors");
     await expect(page.getByText("Row 5: role must be teacher or parent")).toBeVisible();
