@@ -31,7 +31,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t.students.title}</h1>
-        {isAdmin && <Link href="/students/new" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.students.add}</Link>}
+        {isAdmin && <Link href="/students/new" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.add}</Link>}
       </header>
       <form className="flex gap-2" role="search">
         <label className="sr-only" htmlFor="q">{t.students.search}</label>

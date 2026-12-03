@@ -1,46 +1,54 @@
 @import "tailwindcss";
 
 /*
- * Visual language: a calm school system. A navy menu rail, white panels on a light grey page,
- * navy text and one muted blue accent for links and focus. Pages keep their utility classes; the
- * palette below re-tones them, so every page follows the same system.
+ * Visual language (owner decision 2026-12-03): brand direction "Varm & vänlig", palette "Hav & sand".
+ * Cream page, white rounded cards, Nunito headings over Nunito Sans text, one petrol colour for
+ * actions, and status colours by meaning: green = done/present, sand = needs doing, clay = absent/error.
+ * Pages keep their utility classes; the palette below re-tones them, so every page follows the system.
  */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Nunito Variable", "Nunito Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Navy scale (replaces slate). Text on white stays above WCAG AA. */
-  --color-slate-50: #f3f5f9;
-  --color-slate-100: #e8ecf3;
-  --color-slate-200: #dbe1eb;
-  --color-slate-300: #c5cedc;
-  --color-slate-400: #8794ab;
-  --color-slate-500: #64718a;
-  --color-slate-600: #4a5670;
-  --color-slate-700: #34405a;
-  --color-slate-800: #22304d;
-  --color-slate-900: #1b2b4b;
-  --color-slate-950: #121d36;
+  /* Warm ink scale (replaces slate). 600 and darker pass WCAG AA on white and on the cream page. */
+  --color-slate-50: #f8f6f1;
+  --color-slate-100: #efebe3;
+  --color-slate-200: #e6e0d4;
+  --color-slate-300: #d4cdbf;
+  --color-slate-400: #8f9794;
+  --color-slate-500: #6a7371;
+  --color-slate-600: #5e6866;
+  --color-slate-700: #384645;
+  --color-slate-800: #2b3938;
+  --color-slate-900: #22302f;
+  --color-slate-950: #182322;
 
-  /* Red: errors only. */
-  --color-red-50: #fbf1ef;
-  --color-red-300: #e3b3ab;
-  --color-red-700: #9c3328;
-  --color-red-800: #862b22;
+  /* Clay: errors and absence. */
+  --color-red-50: #f6e7df;
+  --color-red-300: #ddb3a2;
+  --color-red-700: #8c4632;
+  --color-red-800: #763a29;
 
-  /* Calm states. */
-  --color-green-50: #eef5f0;
-  --color-green-300: #a9c9b2;
-  --color-green-800: #2c5a3a;
-  --color-green-900: #22452d;
-  --color-amber-50: #fbf5e8;
-  --color-amber-900: #6b4a12;
+  /* Green = done / present. Sand = needs doing. */
+  --color-green-50: #e5f0e3;
+  --color-green-300: #a9c7a8;
+  --color-green-800: #3d6b3f;
+  --color-green-900: #2f5531;
+  --color-amber-50: #f8eedc;
+  --color-amber-300: #e6c690;
+  --color-amber-900: #6e5020;
 
-  --color-paper: #f3f5f9;
-  --color-navy: #1b2b4b;
-  --color-rule: #dde3ec;
-    --color-accent: #2a55a4;
+  /* Petrol: buttons, links, the active menu item. White text on it is 7:1. */
+  --color-primary: #1f5e63;
+  --color-primary-dark: #1a4f53;
+  --color-primary-tint: #e1eeee;
 
-  --radius-sm: 0.375rem;
+  --color-paper: #f8f6f1;
+  --color-navy: #22302f;
+  --color-rule: #e6e0d4;
+  --color-accent: #1f5e63;
+
+  --radius-sm: 0.5rem;
 }
 
 @layer base {
@@ -51,14 +59,16 @@
   body {
     background: var(--color-paper);
     color: var(--color-slate-900);
-    font-feature-settings: "cv11", "ss03";
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
   h1 {
-    letter-spacing: -0.015em;
     line-height: 1.15;
-  }
-  h2 {
-    letter-spacing: -0.01em;
   }
   a {
     text-underline-offset: 3px;
@@ -76,11 +86,12 @@
   textarea {
     background-color: #fff;
     min-height: 2.75rem;
+    border-radius: 0.875rem;
   }
   input[type="checkbox"],
   input[type="radio"] {
     min-height: 0;
-    accent-color: var(--color-slate-900);
+    accent-color: var(--color-primary);
   }
   button,
   [type="submit"] {
@@ -140,11 +151,9 @@
  */
 main h1:not(.hero-title) {
   font-size: 1.75rem;
-  font-weight: 600;
 }
 main h2 {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.2rem;
 }
 @media (min-width: 640px) {
   main.mx-auto {
@@ -155,20 +164,32 @@ main h2 {
   }
 }
 
+/* Actions: every primary button and button-link is a petrol pill. */
+.bg-primary {
+  border-radius: 9999px;
+  padding-inline: 1.25rem;
+}
+.bg-primary:hover {
+  background-color: var(--color-primary-dark);
+}
+
 /*
- * App shell for signed-in members (the menu is nav.app-rail, first child of body).
- * From md the menu is a fixed rail on the left and each page sits in a white panel.
+ * App shell for signed-in members (the menu is nav.app-rail, a child of body).
+ * Phones: a white tab bar at the bottom. From lg: a white sidebar with labels on the left.
+ * Each page sits in a white rounded card on the cream page.
  */
-@media (min-width: 768px) {
+body:has(> nav.app-rail) {
+  padding-bottom: 5rem;
+}
+@media (min-width: 1024px) {
   body:has(> nav.app-rail) {
-    padding-left: 5.5rem;
+    padding-left: 16rem;
+    padding-bottom: 0;
   }
 }
 body:has(> nav.app-rail) > main:not(.board) {
   background: #fff;
-  border: 1px solid var(--color-rule);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 2px rgb(27 43 75 / 0.06);
+  border-radius: 1.5rem;
   margin: 0.75rem;
 }
 @media (min-width: 640px) {
@@ -185,5 +206,6 @@ body:has(> nav.app-rail) > main:not(.board) > header:first-child {
 @media print {
   body:has(> nav.app-rail) {
     padding-left: 0;
+    padding-bottom: 0;
   }
 }

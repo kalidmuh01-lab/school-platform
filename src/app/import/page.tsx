@@ -12,7 +12,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
   const staff = (await searchParams).tab === "staff";
   const locale = tenantLocale(tenant);
   const t = getDictionary(locale);
-  const tab = (on: boolean) => `rounded px-3 py-2 text-sm font-medium ${on ? "bg-slate-900 text-white" : "border border-slate-400"}`;
+  const tab = (on: boolean) => `rounded px-3 py-2 text-sm font-medium ${on ? "bg-primary text-white" : "border border-slate-400"}`;
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-4 p-4 sm:p-6">
       <nav aria-label={t.import.nav} className="flex gap-2">

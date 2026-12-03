@@ -94,8 +94,8 @@ export default async function ClassPage({ params, searchParams }: {
       </header>
       {error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{error === "duplicate" ? t.classes.duplicate : t.classes.error}</p>}
       <nav className="flex gap-3">
-        <Link href={`/classes/${id}/attendance`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.attendance}</Link>
-        <Link href={`/classes/${id}/grades`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.grades}</Link>
+        <Link href={`/classes/${id}/attendance`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.attendance}</Link>
+        <Link href={`/classes/${id}/grades`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.grades}</Link>
       </nav>
       <section id="teachers" className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t.classes.teachers}</h2>
@@ -136,7 +136,7 @@ export default async function ClassPage({ params, searchParams }: {
                 <option value="view">{t.classes.accessView}</option>
               </select>
             </label>
-            <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.assign}</button>
+            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.assign}</button>
           </form>
         ) : <p className="text-sm text-slate-600">{t.classes.noTeacherMembers}</p>)}
       </section>
@@ -175,7 +175,7 @@ export default async function ClassPage({ params, searchParams }: {
                   {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
                 </select>
               </label>
-              <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.enroll}</button>
+              <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.enroll}</button>
             </form>
           ) : <p className="text-sm text-slate-600">{t.classes.noMatches}</p>}
         </section>

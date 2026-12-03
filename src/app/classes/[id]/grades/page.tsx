@@ -79,7 +79,7 @@ export default async function GradesPage({ params, searchParams }: {
         <label className="flex flex-col text-sm">{t.classes.assessmentTitle}
           <input name="title" required maxLength={200} className="rounded border border-slate-400 p-2 text-base" />
         </label>
-        <button type="submit" className="self-start rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.add}</button>
+        <button type="submit" className="self-start rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.add}</button>
       </form>
       {roles.includes("school_admin") && (terms ?? []).length > 0 && (
         <form action={publishReportCards} className="flex flex-col gap-2 rounded border border-slate-300 p-3 sm:flex-row sm:items-end">
@@ -89,7 +89,7 @@ export default async function GradesPage({ params, searchParams }: {
               {(terms ?? []).map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
             </select>
           </label>
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.publish}</button>
+          <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.publish}</button>
         </form>
       )}
     </main>

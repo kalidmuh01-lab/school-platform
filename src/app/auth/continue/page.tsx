@@ -25,7 +25,7 @@ export default async function ContinuePage({ searchParams }: { searchParams: Pro
         <p className="text-slate-700">{type === "recovery" ? t.authContinue.introReset : t.authContinue.intro}</p>
         <input type="hidden" name="token_hash" value={token_hash} />
         <input type="hidden" name="type" value={type} />
-        <button type="submit" className="rounded bg-slate-900 p-2.5 font-medium text-white hover:bg-slate-800">{t.authContinue.button}</button>
+        <button type="submit" className="rounded bg-primary p-2.5 font-medium text-white hover:bg-primary-dark">{t.authContinue.button}</button>
       </form>
     </main>
   );

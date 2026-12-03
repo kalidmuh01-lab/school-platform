@@ -71,7 +71,7 @@ export default async function SchoolPage({ params, searchParams }: {
               {s.email}
               <input name="email" type="email" required maxLength={320} className="rounded border border-slate-400 p-2 text-base" />
             </label>
-            <button type="submit" className="rounded bg-slate-900 px-4 py-2.5 font-medium text-white hover:bg-slate-800">{s.invite}</button>
+            <button type="submit" className="rounded bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-dark">{s.invite}</button>
           </form>
         ) : <p className="text-sm text-slate-600">{s.adminLimit}</p>}
       </section>
@@ -91,7 +91,7 @@ export default async function SchoolPage({ params, searchParams }: {
             <input type="hidden" name="schoolId" value={school.id} />
             <input type="hidden" name="action" value="reactivate" />
             <p className="text-sm text-slate-600">{s.reactivateHelp}</p>
-            <button type="submit" className="self-start rounded bg-slate-900 px-4 py-2 font-medium text-white">{s.reactivate}</button>
+            <button type="submit" className="self-start rounded bg-primary px-4 py-2 font-medium text-white">{s.reactivate}</button>
           </form>
         )}
         {(school.status === "active" || school.status === "suspended") && (

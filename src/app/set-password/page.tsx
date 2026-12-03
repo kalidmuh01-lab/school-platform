@@ -32,7 +32,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
           <input name="confirm" type="password" autoComplete="new-password" minLength={10} maxLength={200} required
             className="rounded border border-slate-400 p-2 text-base" />
         </label>
-        <button type="submit" className="rounded bg-slate-900 p-2 font-medium text-white">{t.setPassword.submit}</button>
+        <button type="submit" className="rounded bg-primary p-2 font-medium text-white">{t.setPassword.submit}</button>
       </form>
     </main>
   );

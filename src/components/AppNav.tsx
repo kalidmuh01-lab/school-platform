@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
+import { BrandMark, Icon } from "@/components/Icon";
 import { NavLinks, type NavItem } from "@/components/NavLinks";
 import type { Role } from "@/lib/access";
 import { getDictionary } from "@/i18n";
@@ -24,7 +24,7 @@ export async function AppNav() {
     if (profile?.is_super_admin !== true) return null;
     const t = getDictionary("en");
     return (
-      <Rail label={t.nav.menu} initial="P" homeName={t.login.platformAdmin} signOut={t.nav.signOut} items={[
+      <Rail label={t.nav.menu} homeName={t.login.platformAdmin} signOut={t.nav.signOut} items={[
         { href: "/dashboard", label: t.nav.home, icon: "home" },
         { href: "/platform/schools", label: t.platform.nav.schools, icon: "school" },
         { href: "/platform/errors", label: t.platform.nav.errors, icon: "alert" },
@@ -38,7 +38,6 @@ export async function AppNav() {
   const t = getDictionary(tenantLocale(tenant));
   const isAdmin = roles.includes("school_admin");
   const onlyParent = roles.length === 1 && roles[0] === "parent";
-  const initial = tenant.name.trim().charAt(0).toUpperCase() || "S";
   const items: NavItem[] = [
     { href: "/dashboard", label: t.nav.home, icon: "home" },
     { href: "/students", label: t.nav.students, icon: "students" },
@@ -51,27 +50,37 @@ export async function AppNav() {
     ] as NavItem[]) : []),
   ];
 
-  return <Rail label={t.nav.menu} initial={initial} homeName={tenant.name} signOut={t.nav.signOut} items={items} />;
+  return <Rail label={t.nav.menu} homeName={tenant.name} signOut={t.nav.signOut} items={items} />;
 }
 
-/** Phones: a navy bar on top that scrolls sideways. From md: a fixed navy rail on the left. */
-function Rail({ label, initial, homeName, signOut, items }: {
-  label: string; initial: string; homeName: string; signOut: string; items: NavItem[];
+/**
+ * Phones: the school name on top and a white tab bar at the bottom (scrolls sideways when the
+ * admin has many items). From lg: a white sidebar on the left with the brand mark, the school name
+ * and a labelled link per page; Sign out at the bottom. One nav element for every size.
+ */
+function Rail({ label, homeName, signOut, items }: {
+  label: string; homeName: string; signOut: string; items: NavItem[];
 }) {
   return (
-    <nav aria-label={label}
-      className="app-rail sticky top-0 z-20 flex items-center gap-1 overflow-x-auto bg-[color:var(--color-navy)] px-2 py-1.5 text-white print:hidden md:fixed md:inset-y-0 md:left-0 md:w-[5.5rem] md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-2 md:py-3">
-      <Link href="/dashboard" className="mr-1 flex shrink-0 items-center rounded-lg p-1 md:mr-0 md:mb-3">
-        <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-white text-lg font-semibold text-[color:var(--color-navy)]">{initial}</span>
-        <span className="sr-only">{homeName}</span>
-      </Link>
-      <NavLinks items={items} />
-      <form action="/logout" method="post" className="ml-auto shrink-0 md:ml-0 md:mt-auto">
-        <button type="submit" className="flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-white/80 hover:bg-white/10 hover:text-white md:w-[4.5rem]">
-          <Icon name="signOut" className="size-6" />
-          <span>{signOut}</span>
-        </button>
-      </form>
-    </nav>
+    <>
+      <div className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
+        <BrandMark className="size-7 shrink-0" />
+        <span className="truncate font-display text-lg font-extrabold">{homeName}</span>
+      </div>
+      <nav aria-label={label}
+        className="app-rail fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 overflow-x-auto border-t border-slate-200 bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden lg:inset-y-0 lg:right-auto lg:w-64 lg:flex-col lg:gap-1 lg:overflow-x-visible lg:overflow-y-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-6">
+        <Link href="/dashboard" className="mb-5 hidden items-center gap-3 rounded-2xl px-2.5 py-1 lg:flex">
+          <BrandMark className="size-9 shrink-0" />
+          <span className="min-w-0 truncate font-display text-lg leading-tight font-extrabold text-slate-900">{homeName}</span>
+        </Link>
+        <NavLinks items={items} />
+        <form action="/logout" method="post" className="shrink-0 lg:mt-auto lg:border-t lg:border-slate-200 lg:pt-3">
+          <button type="submit" className="flex h-full min-h-12 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]">
+            <Icon name="signOut" className="size-[22px] shrink-0" />
+            <span>{signOut}</span>
+          </button>
+        </form>
+      </nav>
+    </>
   );
 }

@@ -37,7 +37,7 @@ export function StaffForm({ t }: { t: T }) {
           onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
       </label>
       {state.step === "upload" && (
-        <button type="submit" disabled={pending} className="rounded bg-slate-900 p-2 font-medium text-white">{t.next}</button>
+        <button type="submit" disabled={pending} className="rounded bg-primary p-2 font-medium text-white">{t.next}</button>
       )}
 
       {(state.step === "map" || state.step === "preview") && state.headers && (
@@ -68,7 +68,7 @@ export function StaffForm({ t }: { t: T }) {
           )}
           {state.preview.valid > 0 && (
             <button type="button" disabled={pending} onClick={() => send("confirm", true)}
-              className="rounded bg-slate-900 p-2 font-medium text-white">{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
+              className="rounded bg-primary p-2 font-medium text-white">{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
           )}
         </section>
       )}

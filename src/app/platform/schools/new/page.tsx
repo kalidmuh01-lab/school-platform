@@ -48,7 +48,7 @@ export default async function NewSchoolPage({ searchParams }: { searchParams: Pr
           </select>
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="rounded bg-slate-900 px-5 py-2.5 font-medium text-white hover:bg-slate-800">{c.submit}</button>
+          <button type="submit" className="rounded bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark">{c.submit}</button>
           <Link href="/platform/schools" className="rounded border border-slate-300 px-5 py-2.5">{c.cancel}</Link>
         </div>
       </form>

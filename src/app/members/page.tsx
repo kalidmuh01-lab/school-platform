@@ -53,7 +53,7 @@ export default async function MembersPage({
             <option value="parent">{t.roles.parent}</option>
           </select>
         </label>
-        <button type="submit" className="rounded bg-slate-900 px-4 py-2 font-medium text-white">{t.members.invite}</button>
+        <button type="submit" className="rounded bg-primary px-4 py-2 font-medium text-white">{t.members.invite}</button>
       </form>
 
       <table className="w-full text-left text-sm">

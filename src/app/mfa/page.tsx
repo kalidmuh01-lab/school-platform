@@ -59,7 +59,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
           <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required
             className="rounded border border-slate-400 p-2 text-base tracking-widest" />
         </label>
-        <button type="submit" className="rounded bg-slate-900 p-2 font-medium text-white">{t.mfa.submit}</button>
+        <button type="submit" className="rounded bg-primary p-2 font-medium text-white">{t.mfa.submit}</button>
       </form>
     </main>
   );

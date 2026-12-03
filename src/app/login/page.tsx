@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <input name="password" type="password" autoComplete="current-password" required maxLength={200}
             className="rounded border border-slate-400 p-2 text-base" />
         </label>
-        <button type="submit" className="mt-1 rounded bg-slate-900 p-2.5 font-medium text-white hover:bg-slate-800">
+        <button type="submit" className="mt-1 rounded bg-primary p-2.5 font-medium text-white hover:bg-primary-dark">
           {t.login.submit}
         </button>
       </form>

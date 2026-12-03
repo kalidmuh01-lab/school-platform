@@ -89,7 +89,7 @@ export default async function StudentPage({ params, searchParams }: {
               <select name="relationship" className="rounded border border-slate-400 p-2 text-base">
                 {(["mother", "father", "guardian", "other"] as const).map((r) => <option key={r} value={r}>{t.students.relationships[r]}</option>)}
               </select></label>
-            <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.students.link}</button>
+            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.link}</button>
           </form>
         </section>
       )}

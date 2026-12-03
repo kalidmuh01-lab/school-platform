@@ -64,7 +64,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           <label className="flex flex-1 flex-col text-sm">{t.classes.name}
             <input name="name" required maxLength={50} className="rounded border border-slate-400 p-2 text-base" />
           </label>
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.add}</button>
+          <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.add}</button>
         </form>
       )}
     </main>

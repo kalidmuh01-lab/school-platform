@@ -27,7 +27,7 @@ export default async function SchoolsPage({ searchParams }: { searchParams: Prom
           <h1>{p.schools.title}</h1>
           <p className="text-sm text-slate-600">{p.schools.count.replace("{n}", String(total))}</p>
         </div>
-        <Link href="/platform/schools/new" className="rounded bg-slate-900 px-4 py-2.5 font-medium text-white hover:bg-slate-800">{p.schools.new}</Link>
+        <Link href="/platform/schools/new" className="rounded bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-dark">{p.schools.new}</Link>
       </header>
       {error && <Notice kind="error" text={p.fail[error]} />}
 

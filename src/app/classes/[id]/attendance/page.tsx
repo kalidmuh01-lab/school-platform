@@ -66,7 +66,7 @@ export default async function AttendancePage({ params, searchParams }: {
               </span>
             </fieldset>
           ))}
-          <button type="submit" className="self-start rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{t.classes.save}</button>
+          <button type="submit" className="self-start rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.classes.save}</button>
         </form>
       )}
     </main>

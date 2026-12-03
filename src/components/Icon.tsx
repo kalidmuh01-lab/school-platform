@@ -1,27 +1,44 @@
-/** Small line icons (24px grid, stroke). Decorative: the visible label always names the action. */
+/** Line icons (24px grid, stroke), the same set as the brand mockups. Decorative: the visible label names the action. */
 export type IconName =
-  | "home" | "students" | "classes" | "people" | "settings" | "import" | "export" | "yearEnd" | "signOut" | "school" | "plus" | "alert";
+  | "home" | "students" | "classes" | "people" | "settings" | "import" | "export" | "yearEnd" | "signOut"
+  | "school" | "plus" | "alert" | "attendance" | "grades" | "reportCards" | "check";
 
 const PATHS: Record<IconName, string> = {
-  home: "M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5",
-  students: "M12 4 2 8.5 12 13l10-4.5L12 4Zm-6 6.3V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.7M22 8.5V14",
-  classes: "M4 5h16v12H4zM8 21h8M12 17v4M8 9h8M8 12.5h5",
-  people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3 2.6 3 5.2",
+  home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  students: "M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6",
+  classes: "M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 21h8M12 18v3",
+  people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M19 8v6M22 11h-6",
   settings: "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8-3.5-.1-1.3 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2.2-1.3L15 3h-4l-.4 2.4a8 8 0 0 0-2.2 1.3L6 5.8 4 9.2l2 1.6L5.9 12l.1 1.3-2 1.6 2 3.4 2.4-.9c.7.6 1.4 1 2.2 1.3L11 21h4l.4-2.4c.8-.3 1.5-.7 2.2-1.3l2.4.9 2-3.4-2-1.6.1-1.2Z",
-  import: "M12 3v12m0 0-4-4m4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
-  export: "M12 15V3m0 0L8 7m4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
-  yearEnd: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
+  import: "M12 3v12M7 10l5 5 5-5M4 21h16",
+  export: "M12 15V3M7 8l5-5 5 5M4 21h16",
+  yearEnd: "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5 12 13l2.5 2.5",
+  attendance: "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-4.5",
+  grades: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  reportCards: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6",
   school: "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 8.5v.01",
   plus: "M12 5v14M5 12h14",
   alert: "M12 3 2 20h20L12 3Zm0 6v5m0 3v.01",
+  check: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M7.5 12.5l3 3 6-6",
   signOut: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
 };
 
 export function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+/** The brand mark: a sun rising over the horizon. Decorative (the school or platform name is beside it). */
+export function BrandMark({ className = "size-8" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 44 44" className={className}>
+      <circle cx="22" cy="22" r="20" fill="var(--color-primary)" />
+      <path d="M10 28a12 12 0 0 1 24 0" fill="var(--color-amber-300)" />
+      <path d="M8 29h28" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M22 10v3M13 14l2 2M31 14l-2 2" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

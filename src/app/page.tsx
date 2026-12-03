@@ -16,7 +16,7 @@ export default async function HomePage() {
       {tenant.kind === "root" ? (
         <p className="text-lg text-slate-600">{t.app.tagline}</p>
       ) : (
-        <Link href="/login" className="self-start rounded bg-slate-900 px-5 py-2.5 font-medium text-white hover:bg-slate-800">{t.login.submit}</Link>
+        <Link href="/login" className="self-start rounded bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark">{t.login.submit}</Link>
       )}
     </main>
   );

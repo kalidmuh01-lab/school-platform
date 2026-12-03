@@ -33,7 +33,7 @@ export default async function NewStudentPage({ searchParams }: { searchParams: P
             <option value="female">{t.students.genders.female}</option>
             <option value="male">{t.students.genders.male}</option>
           </select></label>
-        <button type="submit" className="rounded bg-slate-900 p-2 font-medium text-white">{t.students.save}</button>
+        <button type="submit" className="rounded bg-primary p-2 font-medium text-white">{t.students.save}</button>
       </form>
     </main>
   );

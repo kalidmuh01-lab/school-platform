@@ -4,7 +4,8 @@ import { AppNav } from "@/components/AppNav";
 import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/nunito-sans";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {

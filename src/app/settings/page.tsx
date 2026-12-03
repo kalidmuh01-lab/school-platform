@@ -7,7 +7,7 @@ import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTe
 
 const box = "flex flex-col gap-3 rounded border border-slate-300 p-3";
 const input = "rounded border border-slate-400 p-2 text-base";
-const btn = "rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white";
+const btn = "rounded bg-primary px-3 py-2 text-sm font-medium text-white";
 const row = "flex items-center justify-between gap-3 py-2";
 
 function Remove({ table, id, section, label }: { table: string; id: string; section: string; label: string }) {

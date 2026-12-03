@@ -79,11 +79,11 @@ export default async function ReportCardPage({ params, searchParams }: {
       </section>
       <div className="flex flex-wrap gap-2">
         {card.status === "published" && card.pdf_path && (
-          <a href={`/report-cards/${card.id}/pdf`} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{r.download}</a>
+          <a href={`/report-cards/${card.id}/pdf`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{r.download}</a>
         )}
         {isAdmin && card.status === "draft" && (
           <form action={publishCard}><input type="hidden" name="cardId" value={card.id} />
-            <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white">{r.publish}</button></form>
+            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{r.publish}</button></form>
         )}
         {isAdmin && card.status === "published" && (
           <form action={unpublishCard}><input type="hidden" name="cardId" value={card.id} />

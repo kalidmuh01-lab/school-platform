@@ -189,7 +189,7 @@ async function PlatformHome({ supabase, t, header, today }: {
         </div>
         <aside aria-label={d.atAGlance} className="order-first flex flex-col gap-3 lg:order-none">
           <p className="text-sm font-medium text-slate-600">{d.today}: {today}</p>
-          <Link href="/platform/schools/new" className="rounded-lg bg-slate-900 px-4 py-3 text-center font-medium text-white hover:bg-slate-800">{p.schools.new}</Link>
+          <Link href="/platform/schools/new" className="rounded-lg bg-primary px-4 py-3 text-center font-medium text-white hover:bg-primary-dark">{p.schools.new}</Link>
           <div className="grid grid-cols-2 gap-3">
             <Stat label={d.statSchools} value={total} href="/platform/schools" />
             <Stat label={p.status.active} value={active} />
