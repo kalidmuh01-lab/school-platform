@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useRef, useTransition } from "react";
 import type { Dictionary } from "@/i18n";
 import { STUDENT_FIELDS, type StudentField } from "@/lib/import/columns";
@@ -77,8 +78,8 @@ export function ImportForm({ t, fieldNames }: { t: T; fieldNames: Record<Student
           <p data-testid="result-counts">{t.resultCounts.replace("{created}", String(state.result.created))
             .replace("{updated}", String(state.result.updated)).replace("{failed}", String(state.result.failed))}</p>
           {state.result.failedFrom !== null && <p role="alert" className="text-sm text-red-800">{t.stoppedAt.replace("{n}", String(state.result.savedRows))}</p>}
-          <a href="/students" className="underline">{t.toStudents}</a>
-          <a href="/import" className="underline">{t.again}</a>
+          <Link href="/students" className="underline">{t.toStudents}</Link>
+          <Link href="/import" className="underline">{t.again}</Link>
         </section>
       )}
     </form>
