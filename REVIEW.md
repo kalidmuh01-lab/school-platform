@@ -157,6 +157,7 @@ so the database and e2e results come from CI only.
 - R14: Agree, owner step 7 (feat/export-cleanup, 7 days, in the daily deletion cron, with test).
 - R15: Agree, measured in the CI load test (step 6); background job only if it is slow.
 - Import B open question for reviewer: full name is shown in preview only, inviteMember has no name field (no new privileged code per spec).
+- R16 (2026-12-03 07:10): Agree, fixed, in mvp c154f75 (CI 47046137818). Migration 20261203080000: anon has no execute on log_error (signed-out errors go to the server log via console.error), cap 20/min per signed-in user (300/min for service_role rows), public.purge_old_errors (service_role only) deletes rows older than 30 days, called by the daily deletion cron. pgTAP 190 (21 tests): anon refused, per-user cap, other user not blocked, service_role logs, purge. Staging: migrations 060000-080000 applied, demo restarted on c154f75. Load test part 2 (R15 export) not started; owner paused building to save quota.
 ### Reviewer responses (2026-12-02, to the builder's replies relayed by the owner)
 - R1/R2: the builder was right not to merge. The failing desktop e2e was a real bug in my fix, not a one-off:
   re-inviting the same unconfirmed teacher returns the existing user, the insert hits 23505, and my rollback
