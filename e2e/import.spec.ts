@@ -59,5 +59,38 @@ test.describe("admin import", () => {
     await page.getByRole("button", { name: "Check the file" }).click();
     await page.getByRole("button", { name: "Import 2 students" }).click();
     await expect(page.getByTestId("result-counts")).toHaveText("0 new, 2 updated, 1 not imported");
+
+    // Import PR B: teachers and parents as invitations. B001 is a Bravo student: never linked from Charlie.
+    const low = stamp.toLowerCase();
+    const staffCsv = [
+      "Email,Role,Full name,Children",
+      `t${low}@example.com,teacher,Tina Import,`,
+      `p${low}@example.com,parent,Paul Import,I${stamp}1`,
+      `q${low}@example.com,parent,Other School,B001`,
+      `x${low}@example.com,admin,Not Allowed,`,
+    ].join("\n");
+    const staffFile = { name: "staff.csv", mimeType: "text/csv", buffer: Buffer.from(staffCsv) };
+    await page.goto(at("charlie.localhost", "/import?tab=staff"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Import teachers and parents");
+    await axe(page);
+    await page.getByLabel("File (.csv or .xlsx)").setInputFiles(staffFile);
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByLabel("Email")).toHaveValue("0");
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await expect(page.getByTestId("preview-counts")).toHaveText("3 rows ready, 1 rows with errors");
+    await expect(page.getByText("Row 5: role must be teacher or parent")).toBeVisible();
+    await axe(page);
+    await page.getByRole("button", { name: "Send 3 invitations" }).click();
+    await expect(page.getByTestId("result-counts")).toHaveText("2 invited, 0 already invited, 1 children linked, 2 not invited");
+    await expect(page.getByText("Row 4: admission number not found in this school")).toBeVisible();
+    await axe(page);
+
+    // The same file again: already invited is not a failure.
+    await page.goto(at("charlie.localhost", "/import?tab=staff"));
+    await page.getByLabel("File (.csv or .xlsx)").setInputFiles(staffFile);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await page.getByRole("button", { name: "Send 3 invitations" }).click();
+    await expect(page.getByTestId("result-counts")).toHaveText("0 invited, 2 already invited, 0 children linked, 2 not invited");
   });
 });
