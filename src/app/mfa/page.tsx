@@ -13,7 +13,9 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
   if (!user) redirect("/login");
   if (user.aal === "aal2") redirect("/dashboard");
   const { supabase } = user;
-  const hasError = (await searchParams).error === "code";
+  const errorKey = (await searchParams).error;
+  const hasError = errorKey === "code";
+  const tooMany = errorKey === "too_many";
 
   const factors = await supabase.auth.mfa.listFactors();
   const verified = (factors.data?.totp ?? []).find((f) => f.status === "verified");
@@ -43,6 +45,9 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
             {t.mfa.secretLabel} <code data-testid="totp-secret" className="break-all font-mono">{enroll.secret}</code>
           </p>
         </div>
+      )}
+      {tooMany && (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.mfa.tooMany}</p>
       )}
       {hasError && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.mfa.wrongCode}</p>
