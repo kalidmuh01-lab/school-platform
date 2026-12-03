@@ -282,7 +282,7 @@
   },
   "dataExport": {
     "title": "Export school data",
-    "intro": "A zip file with one CSV file per table and all report card PDFs. Only school admins can download it.",
+    "intro": "A zip file with one CSV file per table and all report card PDFs. Only school admins can download it. Each export is deleted after 7 days.",
     "create": "Create export",
     "done": "Export ready.",
     "failed": "The export failed. Please try again.",
@@ -290,7 +290,8 @@
     "statuses": {
       "pending": "Working",
       "ready": "Ready",
-      "failed": "Failed"
+      "failed": "Failed",
+      "expired": "Expired (removed after 7 days)"
     },
     "olderHidden": "Only the latest 20 exports are shown."
   },

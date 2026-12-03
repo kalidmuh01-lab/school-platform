@@ -28,7 +28,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
       <ul className="flex flex-col gap-2 text-sm" data-testid="exports">
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3">
-            <span>{new Date(r.created_at).toISOString().slice(0, 16).replace("T", " ")} · {t.statuses[r.status as "pending" | "ready" | "failed"]}</span>
+            <span>{new Date(r.created_at).toISOString().slice(0, 16).replace("T", " ")} · {t.statuses[r.status as "pending" | "ready" | "failed" | "expired"]}</span>
             {r.status === "ready" && <a href={`/export/${r.id}`} className="underline">{t.download}</a>}
           </li>
         ))}
