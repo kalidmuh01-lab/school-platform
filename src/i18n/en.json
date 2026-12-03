@@ -162,6 +162,224 @@
     "yearEnd": "Close year",
     "dataExport": "Export data"
   },
+  "legal": {
+    "common": {
+      "langName": "English",
+      "langCode": "en",
+      "language": "Language",
+      "draft": "Draft",
+      "draftNote": "This document is a draft. It is not yet in force and may change.",
+      "lastUpdated": "Last updated",
+      "contents": "Contents",
+      "documents": "Legal documents"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "summary": "This policy explains what information Darilmi holds, why we hold it, who can see it and what choices you have. Darilmi is a platform that schools use for student records, attendance, grades and report cards.",
+      "sections": {
+        "who-we-are": {
+          "title": "Who we are",
+          "body": "Darilmi is run by {company}, {address}, registration number {registration} (\"Darilmi\", \"we\", \"us\").\n\nThis policy covers the Darilmi website at {website} and every school address on the platform.\n\nYou can contact us about privacy at {privacyEmail}."
+        },
+        "our-role": {
+          "title": "Our role and the school's role",
+          "body": "A school that uses Darilmi decides what information about its students, staff and parents goes into the platform and how it is used. The school is the **data controller** for that information.\n\nDarilmi is the **data processor**. We store and process that information only to run the platform for the school, and only on the school's instructions.\n\nDarilmi is the data controller only for its own business information: the contact details of the people we deal with at each school, information about our affiliates, and the records we keep to protect accounts and the platform.\n\nIf you are a parent or a member of staff and have a question about your information or a child's information, please contact the school first. We will help the school answer you."
+        },
+        "what-we-hold": {
+          "title": "What information we hold",
+          "body": "**About schools:** the school's name, web address, logo, settings, classes, subjects, terms and timetable.\n\n**About staff and parents who have an account:**\n\n- name, email address and phone number\n- role (school admin, teacher or parent) and the school or schools they belong to\n- for school admins, what is needed for two-step sign-in\n\n**About students** (students do not have accounts):\n\n- first and last name, date of birth and gender\n- admission number, class, programme and status (for example active, graduated or left)\n- attendance records\n- assessment results: competency levels (EE, ME, AE, BE), optional scores and teacher comments\n- report cards, including PDF files\n- the parents or guardians linked to the student\n\n**About affiliates:** name, contact details, payout details and the schools linked to them.\n\n**Records of activity:** an audit log of changes, sign-ins and views of student records, grades and report cards. It shows who did what and when.\n\n**Technical information:** our hosting providers keep short-term security logs, such as IP address, browser type and the time of each request. Our own error log keeps only a cleaned error message, with email addresses, numbers and keys removed."
+        },
+        "sources": {
+          "title": "Where the information comes from",
+          "body": "- The school enters most of the information, or imports it from a spreadsheet.\n- You give us some information yourself, for example when you accept an invitation and set your password.\n- Some information is recorded automatically, for example the audit log and security logs."
+        },
+        "how-we-use": {
+          "title": "How we use information",
+          "body": "We use information only to:\n\n- run the platform for each school: records, attendance, grades, timetables and report cards\n- let people sign in safely and keep accounts secure\n- show parents their own children's information\n- keep the audit log, find errors and protect the platform from misuse\n- make backups and restore them if something goes wrong\n- give support when a school asks for help\n- meet our legal obligations\n\nWe do **not**:\n\n- sell personal information\n- show advertising or use information for advertising\n- use student information for marketing\n- share one school's information with another school"
+        },
+        "legal-basis": {
+          "title": "Legal basis",
+          "body": "For information the school controls, the school decides the legal basis under the law that applies to it. This can be, for example, a legal duty, the school's agreement with parents, or consent.\n\nStudents are children. Where the law requires the consent of a parent or guardian, the school is responsible for getting it.\n\nFor information we control ourselves, we rely on our contract with the school or the affiliate, our legitimate interest in running a safe and reliable service, and our legal obligations."
+        },
+        "who-can-see": {
+          "title": "Who can see the information",
+          "body": "**Inside a school**, access depends on each person's role:\n\n- School admins can see and manage their own school's information.\n- Teachers can see only the classes the school admin gives them access to.\n- Parents can see only their own children's timetable, attendance, grades and published report cards. They cannot change anything.\n\nEach school's information is kept separate. People in one school cannot see another school's information. The database itself enforces this on every request.\n\n**Darilmi staff** can reach a school's information only when it is needed to run the platform, give support or keep it secure. They use two-step sign-in, and their actions are recorded in the audit log.\n\n**Our service providers** (sub-processors) host the platform for us:\n\n- Supabase: database, sign-in, file storage and backups\n- Vercel: website hosting\n\nThey may use the information only to provide their service to us. We do not use any other outside service.\n\n**Authorities:** we share information with authorities only when the law requires it. Where we are allowed to, we tell the school first."
+        },
+        "where-stored": {
+          "title": "Where information is stored",
+          "body": "The platform runs on Supabase and Vercel servers in {dataRegion}. This may be outside the country where the school is. When information is moved outside Kenya, we do so only with the safeguards that the Data Protection Act, 2019 requires."
+        },
+        "security": {
+          "title": "How we protect information",
+          "body": "- Each school's information is separated inside the database, and every request is checked against the person's role in that school.\n- Information is encrypted when it travels over the internet and when it is stored.\n- School admins and Darilmi staff must use two-step sign-in.\n- Nobody using the platform can change or delete the audit log.\n- Backups are made every day.\n- Only a small number of Darilmi staff can reach the systems, and only when needed.\n\nIf a security breach affects a school's information, we tell the school without undue delay. We help the school meet its own duties, including telling the authorities and the people affected where the law requires."
+        },
+        "retention": {
+          "title": "How long we keep information",
+          "body": "- We keep a school's information while the school uses Darilmi. The school can correct or delete records at any time.\n- Data export files are deleted {exportDays} days after they are made.\n- When a school leaves, it can first download all its information (spreadsheets and PDF report cards). All its information and files are then permanently deleted {deleteDays} days later.\n- Backups are kept for {backupRetention}, under Supabase's backup policy. Deleted information disappears from the backups when they expire.\n- We keep our own business records for as long as the law requires."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "We use only the cookies the platform needs to work:\n\n- sign-in cookies, which keep you signed in and protect your session\n- one cookie that remembers the last school address you used on the sign-in page\n\nWe do not use cookies for tracking, analytics or advertising."
+        },
+        "your-rights": {
+          "title": "Your rights",
+          "body": "Under Kenya's Data Protection Act, 2019, you have the right to:\n\n- be told how your information is used\n- see the information held about you\n- have wrong or misleading information corrected\n- have information deleted when there is no good reason to keep it\n- object to some uses of your information\n- receive your information in a format you can use elsewhere, where the law allows\n\nParents and guardians can use these rights for their children.\n\nTo use your rights, contact the school first, because the school controls the information. For information that Darilmi controls, write to {privacyEmail}. We will answer within the time the law sets.\n\nIf you are not happy with the answer, you can complain to the Office of the Data Protection Commissioner (ODPC) in Kenya."
+        },
+        "somalia": {
+          "title": "Schools in Somalia and Somaliland",
+          "body": "Darilmi also serves schools in Somalia and Somaliland. We protect information there to the same standard described in this policy, and we follow the data protection rules that apply there. {somaliaLaw}"
+        },
+        "children": {
+          "title": "Children",
+          "body": "Most student information is about children. Students do not have accounts and cannot sign in. Only school staff with the right role, and each child's own parents or guardians, can see a student's information. We never use children's information for marketing or advertising."
+        },
+        "changes": {
+          "title": "Changes to this policy",
+          "body": "We may update this policy. If a change is important, we tell schools at least {noticeDays} days before it takes effect. The date at the top shows when the policy last changed."
+        },
+        "contact": {
+          "title": "Contact us",
+          "body": "{company}\n{address}\nPrivacy questions: {privacyEmail}\n\nData protection registration with the ODPC: {odpcRegistration}"
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of service",
+      "summary": "These terms are the agreement for using Darilmi. Please read them carefully. By using Darilmi, you agree to them.",
+      "sections": {
+        "about": {
+          "title": "About these terms",
+          "body": "Darilmi is a school management platform run by {company}, {address} (\"Darilmi\", \"we\", \"us\").\n\nThese terms apply between Darilmi and each school that uses the platform (\"the school\"). The parts about accounts and acceptable use also apply to everyone who signs in: school admins, teachers and parents.\n\nIf the school has signed a separate written agreement with Darilmi, that agreement wins where it differs from these terms.\n\nThese terms take effect on {effectiveDate}."
+        },
+        "service": {
+          "title": "The service",
+          "body": "Darilmi lets a school keep student and staff records, classes, subjects, timetables, attendance, competency-based grades and report cards in one place. Parents can see their own children's information.\n\nEach school gets its own web address on the platform. A school can also connect its own domain after proving that it owns it.\n\nWe improve the platform over time. We may change or remove features, but we will not remove a main feature that a school relies on without telling the school first."
+        },
+        "accounts": {
+          "title": "Accounts",
+          "body": "- Accounts are by invitation only. Darilmi creates each school and invites its first admins. School admins invite teachers and parents.\n- You set your own password from the invitation link. Keep it secret and do not share your account.\n- School admins and Darilmi staff must use two-step sign-in.\n- One person can have different roles in different schools, for example a teacher in one school and a parent in another.\n- If you think someone else has used your account, tell the school, or write to us at {legalEmail}, at once."
+        },
+        "school-duties": {
+          "title": "The school's responsibilities",
+          "body": "The school controls its own information. The school must:\n\n- have a lawful reason for every piece of personal information it puts into Darilmi\n- tell parents and staff how their information is used, and get consent where the law requires it, including for children's information\n- keep information accurate and up to date\n- invite only people who should have access, give them the right role, and remove access when someone leaves\n- make sure its admins keep their sign-in details safe"
+        },
+        "acceptable-use": {
+          "title": "Acceptable use",
+          "body": "When you use Darilmi, you must not:\n\n- try to see information you are not allowed to see, including another school's information\n- try to break, test or get around the platform's security without our written permission\n- upload viruses or harmful code\n- use the platform for anything illegal, harmful or abusive\n- copy the platform in bulk with automated tools, or put an unreasonable load on it\n- share your account or let someone else use it\n- put information into Darilmi that you have no right to share\n\nIf you find a security problem, please tell us at {legalEmail}. Do not use it and do not share it."
+        },
+        "data": {
+          "title": "The school's data",
+          "body": "The school owns its data. We use it only to provide the platform to the school, as explained in our privacy policy.\n\nThe school allows us to store, copy and process its data only for that purpose. We do not sell it, use it for advertising or share it with other schools."
+        },
+        "fees": {
+          "title": "Fees",
+          "body": "The price for using Darilmi, and how and when the school pays, is agreed in writing between the school and Darilmi.\n\nIf the school does not pay on time, we remind the school. If it still does not pay, we may suspend access after giving at least {noticeDays} days' notice."
+        },
+        "availability": {
+          "title": "Availability and support",
+          "body": "We work to keep Darilmi available and fast, but we cannot promise that it will never be interrupted. We may need short breaks for maintenance and updates, and we try to do these at quiet times.\n\nWe make backups every day. If something goes wrong, we restore the latest backup available.\n\nSchool admins can ask for help at {supportEmail}."
+        },
+        "suspension": {
+          "title": "Suspension",
+          "body": "We may suspend a school or an account if:\n\n- these terms are seriously broken\n- there is a security risk to the platform or to other schools\n- fees are not paid after notice\n- the law requires it\n\nWhere we can, we warn the school first and explain why. While a school is suspended, its data stays safe and is not deleted."
+        },
+        "leaving": {
+          "title": "Leaving Darilmi",
+          "body": "A school can stop using Darilmi at any time.\n\n- First, a school admin can download all the school's data: spreadsheets and PDF report cards.\n- The school is then marked as leaving.\n- {deleteDays} days later, all its data and files are permanently deleted. Copies in backups disappear when those backups expire.\n\nAfter deletion, we cannot get the data back. Please download everything you need first."
+        },
+        "changes": {
+          "title": "Changes to these terms",
+          "body": "We may change these terms. For important changes, we tell schools at least {noticeDays} days before they take effect. If the school does not agree, it can leave before the change takes effect, as described above."
+        },
+        "ownership": {
+          "title": "Ownership of the platform",
+          "body": "Darilmi owns the platform, its software, its design, and the Darilmi name and logo. These terms give you no rights to them beyond using the platform as described here.\n\nIf you send us ideas or feedback, we may use them freely."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "We provide Darilmi with care, but to the extent the law allows, we provide it \"as is\".\n\nTo the extent the law allows:\n\n- we are not responsible for indirect losses, such as lost profits or lost opportunities\n- our total liability to a school in any 12 months is limited to the fees the school paid us in those 12 months\n\nNothing in these terms limits liability that the law does not allow us to limit, or any rights you have under consumer or data protection law."
+        },
+        "ending": {
+          "title": "Ending the agreement",
+          "body": "The school can end the agreement at any time by leaving Darilmi as described above.\n\nWe can end the agreement by giving at least {noticeDays} days' notice. If the school seriously breaks these terms, we can end it sooner. In every case, the school can still download its data before it is deleted."
+        },
+        "law": {
+          "title": "Law and disputes",
+          "body": "If there is a problem, please contact us first at {legalEmail}. We will try to solve it fairly and quickly.\n\nThese terms are governed by {governingLaw}. Disputes that cannot be solved by talking go to {courts}."
+        },
+        "contact": {
+          "title": "Contact us",
+          "body": "{company}\n{address}\nRegistration number: {registration}\nEmail: {legalEmail}"
+        }
+      }
+    },
+    "affiliate": {
+      "title": "Affiliate program terms",
+      "summary": "Bring a school to Darilmi and receive {commission}% of every payment that school makes, for as long as it keeps paying. These terms explain how the program works.",
+      "sections": {
+        "about": {
+          "title": "About the program",
+          "body": "The Darilmi affiliate program is run by {company} (\"Darilmi\", \"we\", \"us\"). An affiliate (\"you\") is a person or organisation that introduces new schools to Darilmi.\n\nBy joining the program, you agree to these terms. They take effect on {effectiveDate}."
+        },
+        "who-can-join": {
+          "title": "Who can join",
+          "body": "You can apply if you:\n\n- are at least 18 years old, or are a registered organisation\n- can legally enter into an agreement\n- give us true and complete details about yourself\n\nDarilmi staff cannot join. We may refuse an application, and we explain why when we can."
+        },
+        "joining": {
+          "title": "How to join",
+          "body": "Write to us at {affiliateEmail}. When we accept you, we confirm it in writing and agree with you on how you will be paid."
+        },
+        "referrals": {
+          "title": "How a referral is recorded",
+          "body": "- Tell us about the school before it joins Darilmi.\n- When the Darilmi team creates the school on the platform, we link the school to you. This link is the record of your referral.\n- The school must be new to Darilmi. A school that already uses Darilmi, used it before, or was already talking with us does not count.\n- Each school can be linked to only one affiliate. If two affiliates introduce the same school, the first one we recorded counts.\n- **No self-referral.** You cannot refer a school that you own or run, or where you decide whether to buy Darilmi, unless we agree in writing.\n- If you think a school should be linked to you but is not, tell us within {claimDays} days after the school was created. We check our records and give you a clear answer."
+        },
+        "commission": {
+          "title": "Your commission",
+          "body": "- You receive {commission}% of every payment that a linked school makes to Darilmi.\n- Commission is counted only on money we have actually received. Refunded amounts do not count. If we refund a payment after paying you commission on it, we deduct that commission from your next statement.\n- You keep receiving commission for as long as the school keeps paying. There is no end date.\n- If the school stops paying, the commission stops. If it starts paying again, the commission starts again."
+        },
+        "payment": {
+          "title": "Statements and payment",
+          "body": "- Every month we send you a statement. It lists your linked schools, the payments we received from them and your commission.\n- We send the statement by {statementDay} of the following month, and we pay you within {payoutDays} days after that.\n- We pay in {payoutCurrency} by the payout method we have agreed with you.\n- If your commission is less than {minimumPayout}, we carry it over to the next month.\n- If you think a statement is wrong, tell us within {disputeDays} days. We check it and correct any mistake."
+        },
+        "taxes": {
+          "title": "Taxes",
+          "body": "You are responsible for your own taxes on the commission you receive. If the law requires us to deduct tax before paying you, we do so and give you a record of it."
+        },
+        "promotion": {
+          "title": "How you may promote Darilmi",
+          "body": "Be honest. You must not:\n\n- send spam or unwanted bulk messages\n- make false or misleading claims about Darilmi, its prices, its features or its security\n- say or suggest that you work for Darilmi or can make promises on our behalf\n- offer money, gifts or other benefits to school staff to make them choose Darilmi\n- collect or share personal information about schools, students or parents without permission\n\nAs an affiliate, you get no access to any school's data on the platform."
+        },
+        "brand": {
+          "title": "Use of the Darilmi name",
+          "body": "You may use the Darilmi name, and any materials we give you, only to tell people about Darilmi. You must not:\n\n- change the Darilmi logo or make your own version of it\n- register domain names or social media accounts that contain the Darilmi name or could be mistaken for ours\n- use the Darilmi name in a way that harms its reputation\n\nWe can withdraw this permission at any time. When your affiliation ends, you must stop using the Darilmi name."
+        },
+        "relationship": {
+          "title": "Our relationship",
+          "body": "You are independent. You are not an employee, agent or partner of Darilmi. You cannot sign agreements or make promises for Darilmi.\n\nKeep private any information we share with you that is not public, such as the price a school pays or your statements."
+        },
+        "ending": {
+          "title": "Ending the program or an affiliation",
+          "body": "- You can leave the program at any time by telling us.\n- We can end the program, or your affiliation, by giving you at least {noticeDays} days' notice in writing.\n- If you seriously break these terms, for example through fraud, spam, bribery or misleading claims, we can end your affiliation at once. In that case, we do not pay commission connected to the breach.\n- If the program or your affiliation ends for any other reason, we keep paying commission on the schools already linked to you, for as long as they keep paying, unless we agree otherwise in writing."
+        },
+        "changes": {
+          "title": "Changes to these terms",
+          "body": "We may change these terms. We tell you at least {noticeDays} days before an important change takes effect. If you do not agree, you can leave the program before the change takes effect."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "To the extent the law allows, we are not responsible for indirect losses, and our total liability to you is limited to the commission we owe you. Nothing here limits liability that the law does not allow us to limit."
+        },
+        "law": {
+          "title": "Law and disputes",
+          "body": "If there is a problem, please contact us first at {affiliateEmail}. We will try to solve it fairly.\n\nThese terms are governed by {governingLaw}. Disputes that cannot be solved by talking go to {courts}."
+        },
+        "contact": {
+          "title": "Contact us",
+          "body": "{company}\n{address}\nAffiliate program: {affiliateEmail}"
+        }
+      }
+    }
+  },
   "students": {
     "title": "Students",
     "add": "Add student",
