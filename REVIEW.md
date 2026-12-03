@@ -12,6 +12,16 @@ owner before the first real customer. Those items are collected below so nothing
 The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
 If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
 
+- 2026-12-03 06:35: Import PR B (c83843f), PR C (97afa51) and the error log (ed4d540) are in mvp, CI green.
+  PR B: good (admin only, children looked up only in the domain's school, guardian links with the admin's
+  session, existing `inviteMember` reused). One finding on the error log:
+  - R16 (Medium): `public.log_error` is executable by `anon`, so anyone on the internet can call it through
+    the API. The cap is global (300 rows per minute for everyone), so one script can (a) fill the table,
+    about 400,000 rows a day, and (b) push out real errors, which hides problems exactly when they happen.
+    Fix: revoke execute from `anon` (signed-out errors go to the server log only), cap per caller
+    (`actor_user_id`, for example 20 per minute) instead of globally, and delete rows older than 30 days in
+    the daily cron. pgTAP: anon refused; one user over the cap does not block another user's error.
+  Next for the builder: R16, then PLAN.md task 3 (staging + demo link to the owner) if not done, then R13.
 - 2026-12-03 06:05: Import PR A was merged into mvp (e1298fe) at 05:38, before the R12 note, so mvp has
   the R12 bug now. Your fix on `fix/r12-import-dob` is right (only mapped fields are sent). Before merging:
   - Remove the `node_modules` entry from the branch (`git rm --cached node_modules`, check `.gitignore`).

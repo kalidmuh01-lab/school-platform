@@ -30,9 +30,9 @@ Goal: the MVP is ready for one free pilot school.
 | 1 | R12: only mapped fields on re-import; remove committed `node_modules` | builder | done | merged into mvp, CI green |
 | 2 | Import PR B: teachers and parents as invitations | builder | done | merged into mvp, CI green |
 | 3 | Staging: migration 20261203060000 + demo restart; send the owner the link and test logins | builder | todo | owner can open /import in the demo |
-| 4 | Import PR C: "Get started" for every school | builder | todo | merged, CI green |
+| 4 | Import PR C: "Get started" for every school | builder | done | merged, CI green |
 | 5 | R13: xlsx zip bomb guard (streaming reader, row cap) | builder | todo | merged, test with a compressed file |
-| 6 | Error log: `error_log` table (RLS, super admin read), server helper | builder | todo | merged, pgTAP + unit |
+| 6 | Error log: `error_log` table (RLS, super admin read), server helper | builder | review (R16) | merged, pgTAP + unit |
 | 7 | R14: delete export files after 7 days (in the daily cron) | builder | todo | merged, test |
 | 8 | CI load test: 50 schools, 50,000 students, EXPLAIN ANALYZE, export timing (R15) | builder | todo | numbers written in HANDOFF.md |
 | 9 | Owner tests every role in the demo (admin, teacher, parent) | owner | todo | findings sent to the reviewer |
