@@ -55,7 +55,8 @@ export async function parseUpload(file: File): Promise<Parsed> {
 
   table = table.filter((r) => !blank(r));
   if (table.length === 0) return { ok: false, error: "import.errEmpty" };
-  const [headers, ...rows] = table;
+  const headers = table[0]!;
+  const rows = table.slice(1);
   if (rows.length > MAX_ROWS) return { ok: false, error: "import.errRows" };
   return { ok: true, headers: headers.map((h) => h.trim()), rows };
 }

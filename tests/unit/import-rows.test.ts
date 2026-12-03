@@ -59,6 +59,6 @@ describe("checkStudentRows", () => {
   });
   it("never returns a school_id or id, even when the file has them", () => {
     const r = checkStudentRows([["A1", "a", "b", "", "", "other-school-uuid"]], { ...map, school_id: 5 } as never);
-    expect(Object.keys(r.ok[0]).sort()).toEqual(["admission_number", "date_of_birth", "first_name", "gender", "last_name"]);
+    expect(Object.keys(r.ok[0]!).sort()).toEqual(["admission_number", "date_of_birth", "first_name", "gender", "last_name"]);
   });
 });

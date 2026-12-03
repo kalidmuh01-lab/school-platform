@@ -29,8 +29,8 @@ describe("parseUpload", () => {
     if (!r.ok) return;
     expect(r.headers).toEqual(["Adm", "Name", "Born"]);
     expect(r.rows[0]).toEqual(["A1", "Amina", "2015-03-04"]);
-    expect(r.rows[1][1]).not.toBe("2");
-    expect(r.rows[1][2]).toBe("7");
+    expect(r.rows[1]?.[1]).not.toBe("2");
+    expect(r.rows[1]?.[2]).toBe("7");
     expect(r.rows.length).toBe(2);
   });
   it("rejects other file types", async () => {
