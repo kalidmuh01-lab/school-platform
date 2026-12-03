@@ -466,5 +466,11 @@
       "confirm": "Anwani uliyoandika hailingani.",
       "failed": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "authContinue": {
+    "title": "Karibu",
+    "intro": "Bonyeza Endelea ili kukubali mwaliko na kuchagua nenosiri lako.",
+    "introReset": "Bonyeza Endelea ili kuchagua nenosiri jipya.",
+    "button": "Endelea"
   }
 }

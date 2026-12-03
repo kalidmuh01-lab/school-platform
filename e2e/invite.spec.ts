@@ -46,9 +46,17 @@ test.describe("invitations", () => {
     const link = await waitForLink(email);
     expect(link.startsWith(at("alpha.localhost", "/auth/confirm"))).toBe(true);
 
+    // R21: an email security scanner opens the link first (plain GET). That must not use up the token.
+    const scanner = await browser.newContext();
+    const scanned = await scanner.request.get(link);
+    expect(scanned.ok()).toBe(true);
+    await scanner.close();
+
     const invitee = await browser.newContext();
     const p2 = await invitee.newPage();
     await p2.goto(link);
+    await expect(p2).toHaveURL(/\/auth\/continue/);
+    await p2.getByRole("button", { name: "Continue" }).click();
     await expect(p2).toHaveURL(/\/set-password$/);
     await p2.getByLabel(/^New password/).fill("short");
     await p2.getByLabel("Repeat the password").fill("short");
@@ -62,6 +70,7 @@ test.describe("invitations", () => {
     // The same invite link cannot be used twice.
     const p3 = await (await browser.newContext()).newPage();
     await p3.goto(link);
+    await p3.getByRole("button", { name: "Continue" }).click();
     await expect(p3).toHaveURL(/error=invalid/);
 
     // The admin disables the new teacher; the teacher loses access.
