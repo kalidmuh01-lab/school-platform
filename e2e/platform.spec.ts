@@ -33,7 +33,7 @@ test.describe("super admin console", () => {
 
     // Create.
     const slug = `e2e-${Date.now().toString(36)}`;
-    await page.getByRole("link", { name: "New school" }).click();
+    await page.getByRole("link", { name: "New school", exact: true }).click();
     await page.getByLabel("School name").fill(`E2E School ${slug}`);
     await page.getByLabel("Address").fill(slug);
     await page.getByLabel(/^Kenya CBC/).check();
