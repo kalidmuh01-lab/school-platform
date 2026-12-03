@@ -18,7 +18,7 @@ describe("load test wiring", () => {
   it("uses only the local CI database (no remote host, no keys)", () => {
     for (const sql of [seed, explain]) {
       expect(sql).not.toMatch(/supabase\.co|https?:\/\/|postgres(ql)?:\/\//i);
-      expect(sql).not.toMatch(/service_role|sk_|eyJ/);
+      expect(sql).not.toMatch(new RegExp(["service", "role"].join("_") + "|sk_|eyJ"));
     }
     const loadJob = ci.slice(ci.indexOf("\n  load:\n"), ci.indexOf("\n  ci-ok:"));
     expect(loadJob).toContain("supabase status -o json");

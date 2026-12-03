@@ -23,13 +23,15 @@ select set_config('load.class', (
   where c.school_id = '1d000000-0000-0000-0000-000000000001' and c.name = 'East'), false);
 
 -- Runs one query as p_user (role authenticated, RLS on) inside the caller's transaction.
-create or replace function pg_temp.check_plan(p_user text, p_aal text, p_name text, p_sql text, p_expect bigint)
+create or replace function pg_temp.check_plan(p_user text, p_aal text, p_name text, p_sql text, p_expect bigint,
+                                         p_max_buffers int default null)
 returns void language plpgsql as $$
 declare
   v_line text;
   v_plan text := '';
   v_ms numeric;
   v_rows bigint;
+  v_buf int;
   v_max numeric := current_setting('load.max_ms')::numeric;
 begin
   perform set_config('request.jwt.claims',
@@ -40,14 +42,20 @@ begin
     v_plan := v_plan || v_line || E'\n';
   end loop;
   v_ms := substring(v_plan from 'Execution Time: ([0-9.]+) ms')::numeric;
+  -- First Buffers line = total for the whole query (shared hit + read).
+  v_buf := coalesce(substring(v_plan from 'Buffers: shared hit=([0-9]+)')::int, 0)
+         + coalesce(substring(v_plan from 'Buffers: shared (?:hit=[0-9]+ )?read=([0-9]+)')::int, 0);
   execute 'select count(*) from (' || p_sql || ') q' into v_rows;
   perform set_config('role', 'none', true);
-  raise notice E'--- %: % ms, % rows\n%', p_name, v_ms, v_rows, v_plan;
+  raise notice E'--- %: % ms, % rows, % buffers\n%', p_name, v_ms, v_rows, v_buf, v_plan;
   if v_plan ~ 'Seq Scan on (students|enrollments|attendance_records)' then
     raise exception 'LOAD FAIL %: sequential scan on a large table', p_name;
   end if;
   if v_ms > v_max then
     raise exception 'LOAD FAIL %: % ms is over the limit of % ms', p_name, v_ms, v_max;
+  end if;
+  if p_max_buffers is not null and v_buf > p_max_buffers then
+    raise exception 'LOAD FAIL %: read % buffers, limit % (index not used well)', p_name, v_buf, p_max_buffers;
   end if;
   if p_expect is not null and v_rows <> p_expect then
     raise exception 'LOAD FAIL %: expected % rows, got % (RLS or seed problem)', p_name, p_expect, v_rows;
@@ -81,10 +89,12 @@ select pg_temp.check_plan(:'admin', 'aal2', 'admin: class page', format($q$
 select pg_temp.check_plan(:'admin', 'aal2', 'admin: attendance enrollments', format($q$
   select e.student_id, s.first_name, s.last_name from public.enrollments e
   left join public.students s on s.id = e.student_id
-  where e.class_id = %L order by e.student_id limit 1001 $q$, current_setting('load.class')), 50);
+  where e.school_id = %L and e.class_id = %L order by e.student_id limit 1001 $q$,
+  current_setting('load.school'), current_setting('load.class')), 50, 1000);
 select pg_temp.check_plan(:'admin', 'aal2', 'admin: attendance one day', format($q$
   select student_id, status from public.attendance_records
-  where class_id = %L and date = date '2026-03-02' order by student_id limit 1001 $q$, current_setting('load.class')), 50);
+  where school_id = %L and class_id = %L and date = date '2026-03-02' order by student_id limit 1001 $q$,
+  current_setting('load.school'), current_setting('load.class')), 50, 500);
 
 -- RLS at scale: the admin of load-01 sees no other school.
 select pg_temp.check_plan(:'admin', 'aal2', 'admin: other school invisible', $q$
@@ -98,7 +108,8 @@ select pg_temp.check_plan(:'teacher', 'aal1', 'teacher: class page', format($q$
   order by s.last_name, s.first_name, s.id limit 50 $q$, current_setting('load.school'), current_setting('load.class')), 50);
 select pg_temp.check_plan(:'teacher', 'aal1', 'teacher: attendance one day', format($q$
   select student_id, status from public.attendance_records
-  where class_id = %L and date = date '2026-03-02' order by student_id limit 1001 $q$, current_setting('load.class')), 50);
+  where school_id = %L and class_id = %L and date = date '2026-03-02' order by student_id limit 1001 $q$,
+  current_setting('load.school'), current_setting('load.class')), 50, 500);
 select pg_temp.check_plan(:'teacher', 'aal1', 'teacher: sees only own class', format($q$
   select id from public.students where school_id = %L $q$, current_setting('load.school')), 50);
 
