@@ -48,6 +48,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 
 - 2026-12-02: Owner: always the safest and simplest option. Import from file only (xlsx/csv), no Google API, no PDF reading. Spec: docs/spec-import.md. Build after R4 and R8.
 
+- 2026-12-03 06:20: Owner decision: PLAN.md (goals and task order, owned by owner + reviewer) and STATUS.md (builder writes after every relay pass: task, branch, CI, quota 5h/week with reset times, state). The reviewer runs every hour, steers through REVIEW.md "Steering", and may take over the current task on the same branch when STATUS.md says paused-quota. The builder reads PLAN.md, STATUS.md ("Reviewer took over") and REVIEW.md "Steering" at the start of every pass.
+
 ## Safety checks
 - #1 (2026-12-02): OK. CI gates all jobs (ci-ok), permissions read-only, secrets masked, guards tested good+bad, .env.example empty, no secrets in history (all branches), mergeable. Known limit: static guards can be bypassed by split strings; reviewer step 13.3 still needed. Note: actions pinned by tag, not SHA.
 
