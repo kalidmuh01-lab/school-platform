@@ -349,5 +349,15 @@
     "rowInviteFailed": "mwaliko haukuweza kutumwa",
     "rowLinkFailed": "watoto hawakuweza kuunganishwa",
     "toMembers": "Nenda kwa watu"
+  },
+  "getStarted": {
+    "title": "Anza hapa",
+    "intro": "Hatua {done} kati ya 4 zimekamilika. Kadi hii itaondoka hatua zote zikikamilika.",
+    "done": "Imekamilika",
+    "todo": "Bado",
+    "settings": "Mipangilio: programu, miaka na mihula",
+    "students": "Ingiza wanafunzi",
+    "staff": "Ingiza walimu na wazazi",
+    "classes": "Unda madarasa na uongeze wanafunzi"
   }
 }
