@@ -8,6 +8,15 @@ Owner focus (2026-12-02): the reviewer checks the internal part now: code, datab
 cross-school safety. The external part (hosting, servers, domains, production settings) is fixed by the
 owner before the first real customer. Those items are collected below so nothing is forgotten.
 
+## Steering (read at the start of every relay pass)
+The reviewer checks GitHub about every 30 minutes and writes the next instruction here. Newest first.
+If an instruction here conflicts with HANDOFF.md, follow this one and note it in HANDOFF.md.
+
+- 2026-12-03 05:30: Continue the list (staging deploy, import A-C, error log, CI load test).
+  feat/import-1-students is red: lint (`<a>` to `/students/` must be `<Link>`, import-form.tsx:80) and
+  e2e students.spec.ts:47 timed out waiting for `totp-secret`. Check whether the import change touched
+  login/MFA or the seed; if not, rerun once. Do not merge until green.
+
 ## Before the first real customer (external checklist)
 - [ ] App port not reachable directly; only the proxy or Vercel reaches the app (R9).
 - [ ] Production: `require_mfa = 'true'` in `private.platform_settings` and `REQUIRE_ADMIN_MFA` unset or `true`.
