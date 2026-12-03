@@ -32,13 +32,13 @@ select is(
 
 -- Saving under RLS: a teacher cannot upsert students; an admin cannot write into another school.
 select tests.as_user(tests.u('teacher.multi'), 'aal2');
-select throws_ok($ insert into public.students (school_id, admission_number, first_name, last_name)
-  values (tests.s('alpha'), 'IMP-T1', 'T', 'T') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $,
+select throws_ok($$ insert into public.students (school_id, admission_number, first_name, last_name)
+  values (tests.s('alpha'), 'IMP-T1', 'T', 'T') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $$,
   '42501', null, 'teacher: upsert of students refused by RLS');
 reset role;
 select tests.as_user(tests.u('admin1.alpha'), 'aal2');
-select throws_ok($ insert into public.students (school_id, admission_number, first_name, last_name)
-  values (tests.s('bravo'), 'IMP-X1', 'X', 'X') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $,
+select throws_ok($$ insert into public.students (school_id, admission_number, first_name, last_name)
+  values (tests.s('bravo'), 'IMP-X1', 'X', 'X') on conflict (school_id, admission_number) do update set first_name = excluded.first_name $$,
   '42501', null, 'admin: upsert into another school refused by RLS');
 reset role;
 
