@@ -52,6 +52,7 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
 
 - 2026-12-03 07:20: Full load test (R6, 1,000 schools / 500,000 students), daily backups, R5 and SMS-MFA are done in production before the first customers, not on staging now. The owner does them in production; the builder never touches production.
 - 2026-12-03 07:25: General rule: ALL heavy work is done in production before customers (load tests with big data, R15 export test for a large school, backup/restore drills). Staging and the build server only get light work: code, small tests, CI.
+- 2026-12-03 07:30: Builder does only R14 then R13, then stops (State: idle). All UI/UX work is done by the reviewer Claude at the owner, not the builder.
 ## Safety checks
 - #1 (2026-12-02): OK. CI gates all jobs (ci-ok), permissions read-only, secrets masked, guards tested good+bad, .env.example empty, no secrets in history (all branches), mergeable. Known limit: static guards can be bypassed by split strings; reviewer step 13.3 still needed. Note: actions pinned by tag, not SHA.
 
