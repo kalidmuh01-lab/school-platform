@@ -12,5 +12,16 @@ async function signOut(request: NextRequest) {
   return new NextResponse(null, { status: 303, headers: { location: target } });
 }
 
-export const GET = signOut;
+/**
+ * R22: GET is used by our own redirects (/logout?reason=...). A GET started by another site
+ * (an image or link elsewhere) must not sign anyone out. Browsers say where a request comes from
+ * in Sec-Fetch-Site; without that header (old browsers) the request is allowed as before.
+ */
+export async function GET(request: NextRequest) {
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "none") {
+    return new NextResponse(null, { status: 303, headers: { location: "/dashboard" } });
+  }
+  return signOut(request);
+}
 export const POST = signOut;
