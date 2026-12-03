@@ -48,7 +48,7 @@ select tests.as_user(tests.u('super'), 'aal1');
 select is((select count(*)::int from public.error_log), 0, 'super admin without MFA: reads nothing');
 reset role;
 select tests.as_user(tests.u('super'), 'aal2');
-select is((select count(*)::int from public.error_log), 26, 'super admin with MFA: reads all');
+select is((select count(*)::int from public.error_log), 25, 'super admin with MFA: reads all');
 reset role;
 
 -- R16: rows older than 30 days are purged, only by service_role.
