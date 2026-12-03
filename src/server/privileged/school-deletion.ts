@@ -13,7 +13,38 @@ export type SchoolDeletionReport = {
   filesRemoved: number;
   /** R16: error_log rows older than 30 days removed in this run (null = the purge failed). */
   errorLogPurged: number | null;
+  /** R14: exports older than 7 days whose file was removed and row marked expired. */
+  exportsExpired: number;
+  /** R14: exports that could not be expired this run (retried next run). */
+  exportsFailed: number;
 };
+
+export type ExportExpiryReport = { expired: number; failed: { exportId: string; message: string }[] };
+
+/**
+ * R14: removes the zip of every export older than 7 days, then marks the row expired.
+ * File first: if the file cannot be removed the row stays and the next run retries.
+ */
+export async function expireOldExports(client: SupabaseClient): Promise<ExportExpiryReport> {
+  const out: ExportExpiryReport = { expired: 0, failed: [] };
+  const { data, error } = await client.rpc("exports_due_expiry");
+  if (error) throw new Error(`exports_due_expiry: ${error.message}`);
+  for (const row of (data ?? []) as { id: string; school_id: string; file_path: string }[]) {
+    if (row.file_path !== `${row.school_id}/${row.id}.zip` || !/^[0-9a-f-]{36}$/i.test(row.school_id)) {
+      out.failed.push({ exportId: row.id, message: "unexpected file path" });
+      continue;
+    }
+    const { error: rmError } = await client.storage.from("exports").remove([row.file_path]);
+    if (rmError) {
+      out.failed.push({ exportId: row.id, message: `remove: ${rmError.message}` });
+      continue;
+    }
+    const { data: ok, error: expError } = await client.rpc("expire_export", { p_id: row.id });
+    if (expError || ok !== true) out.failed.push({ exportId: row.id, message: expError?.message ?? "not due" });
+    else out.expired += 1;
+  }
+  return out;
+}
 
 /** Constant-time check of `Authorization: Bearer <CRON_SECRET>`. No secret set = always refused. */
 export function cronAuthorized(header: string | null, secret: string | undefined): boolean {
@@ -60,7 +91,7 @@ export async function removeSchoolFiles(client: SupabaseClient, schoolId: string
  * not deleted, so no files are left without an owner; the next run tries again.
  */
 export async function runSchoolDeletion(client: SupabaseClient): Promise<SchoolDeletionReport> {
-  const report: SchoolDeletionReport = { purged: [], failed: [], filesRemoved: 0, errorLogPurged: null };
+  const report: SchoolDeletionReport = { purged: [], failed: [], filesRemoved: 0, errorLogPurged: null, exportsExpired: 0, exportsFailed: 0 };
   const { data: due, error } = await client.rpc("school_deletion_due");
   if (error) throw new Error(`school_deletion_due: ${error.message}`);
   for (const row of (due ?? []) as { school_id: string }[]) {
@@ -76,6 +107,14 @@ export async function runSchoolDeletion(client: SupabaseClient): Promise<SchoolD
     } else {
       report.purged.push(row.school_id);
     }
+  }
+  // R14: exports older than 7 days. A failure here does not undo the school deletions.
+  try {
+    const exp = await expireOldExports(client);
+    report.exportsExpired = exp.expired;
+    report.exportsFailed = exp.failed.length;
+  } catch {
+    report.exportsFailed = -1;
   }
   // R16: keep the error log short (30 days). A failure here does not undo the school deletions.
   const { data: n, error: purgeErr } = await client.rpc("purge_old_errors");

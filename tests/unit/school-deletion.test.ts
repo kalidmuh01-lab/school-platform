@@ -1,20 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { cronAuthorized, removeSchoolFiles, runSchoolDeletion } from "@/server/privileged/school-deletion";
+import { cronAuthorized, expireOldExports, removeSchoolFiles, runSchoolDeletion } from "@/server/privileged/school-deletion";
 
 const A = "5c000000-0000-0000-0000-000000000005";
 const B = "5c000000-0000-0000-0000-000000000004";
 
 type Files = Record<string, Record<string, string[]>>; // bucket -> folder -> entries ("x/" = folder)
-function fake(files: Files, opts: { due?: string[]; failRemove?: string; purgeError?: boolean } = {}) {
+function fake(files: Files, opts: { due?: string[]; failRemove?: string; purgeError?: boolean; exportsDue?: { id: string; school_id: string; file_path: string }[]; expireError?: string } = {}) {
   const removed: string[] = [];
   const purged: string[] = [];
+  const expired: string[] = [];
   const client = {
-    rpc: vi.fn(async (fn: string, args?: { p_school: string }) => {
+    rpc: vi.fn(async (fn: string, args?: { p_school?: string; p_id?: string }) => {
+      if (fn === "exports_due_expiry") return { data: opts.exportsDue ?? [], error: null };
+      if (fn === "expire_export") {
+        if (opts.expireError === args!.p_id) return { data: null, error: { message: "db down" } };
+        expired.push(args!.p_id!);
+        return { data: true, error: null };
+      }
       if (fn === "purge_old_errors") return { data: 3, error: null };
       if (fn === "school_deletion_due") return { data: (opts.due ?? []).map((id) => ({ school_id: id })), error: null };
       if (opts.purgeError) return { data: null, error: { message: "boom" } };
-      purged.push(args!.p_school);
+      purged.push(args!.p_school!);
       return { data: true, error: null };
     }),
     storage: {
@@ -32,7 +39,7 @@ function fake(files: Files, opts: { due?: string[]; failRemove?: string; purgeEr
       }),
     },
   };
-  return { client: client as unknown as SupabaseClient, removed, purged };
+  return { client: client as unknown as SupabaseClient, removed, purged, expired };
 }
 
 describe("cronAuthorized", () => {
@@ -71,7 +78,7 @@ describe("runSchoolDeletion", () => {
   it("removes files, then purges every due school", async () => {
     const { client, purged } = fake({ exports: { [A]: ["e.zip"] } }, { due: [A, B] });
     const r = await runSchoolDeletion(client);
-    expect(r).toEqual({ purged: [A, B], failed: [], filesRemoved: 1, errorLogPurged: 3 });
+    expect(r).toEqual({ purged: [A, B], failed: [], filesRemoved: 1, errorLogPurged: 3, exportsExpired: 0, exportsFailed: 0 });
     expect(purged).toEqual([A, B]);
   });
   it("keeps the school row when its files could not be removed", async () => {
@@ -85,5 +92,43 @@ describe("runSchoolDeletion", () => {
     const r = await runSchoolDeletion(client);
     expect(r.purged).toEqual([]);
     expect(r.failed).toEqual([{ schoolId: A, step: "database", message: "boom" }]);
+  });
+});
+
+describe("expireOldExports (R14)", () => {
+  const E1 = "e1400000-0000-0000-0000-000000000001";
+  const E2 = "e1400000-0000-0000-0000-000000000002";
+  it("removes the zip first, then marks the row expired", async () => {
+    const { client, removed, expired } = fake({}, { exportsDue: [{ id: E1, school_id: A, file_path: `${A}/${E1}.zip` }] });
+    expect(await expireOldExports(client)).toEqual({ expired: 1, failed: [] });
+    expect(removed).toEqual([`exports/${A}/${E1}.zip`]);
+    expect(expired).toEqual([E1]);
+  });
+  it("keeps the row when the file could not be removed (retried next run)", async () => {
+    const { client, expired } = fake({}, {
+      failRemove: A,
+      exportsDue: [{ id: E1, school_id: A, file_path: `${A}/${E1}.zip` }, { id: E2, school_id: B, file_path: `${B}/${E2}.zip` }],
+    });
+    const r = await expireOldExports(client);
+    expect(r.expired).toBe(1);
+    expect(r.failed).toEqual([{ exportId: E1, message: "remove: denied" }]);
+    expect(expired).toEqual([E2]);
+  });
+  it("never removes a path outside the export's own file", async () => {
+    const { client, removed } = fake({}, { exportsDue: [{ id: E1, school_id: A, file_path: `${B}/${E1}.zip` }] });
+    const r = await expireOldExports(client);
+    expect(r.failed[0]?.message).toBe("unexpected file path");
+    expect(removed).toEqual([]);
+  });
+  it("reports a database error, never hides it", async () => {
+    const { client } = fake({}, { expireError: E1, exportsDue: [{ id: E1, school_id: A, file_path: `${A}/${E1}.zip` }] });
+    expect((await expireOldExports(client)).failed).toEqual([{ exportId: E1, message: "db down" }]);
+  });
+  it("runs inside the daily deletion job", async () => {
+    const { client, expired } = fake({}, { exportsDue: [{ id: E1, school_id: A, file_path: `${A}/${E1}.zip` }] });
+    const r = await runSchoolDeletion(client);
+    expect(r.exportsExpired).toBe(1);
+    expect(r.exportsFailed).toBe(0);
+    expect(expired).toEqual([E1]);
   });
 });

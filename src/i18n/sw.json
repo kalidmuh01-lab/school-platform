@@ -282,7 +282,7 @@
   },
   "dataExport": {
     "title": "Hamisha data ya shule",
-    "intro": "Faili la zip lenye faili moja la CSV kwa kila jedwali na PDF zote za ripoti. Ni wasimamizi wa shule pekee wanaoweza kulipakua.",
+    "intro": "Faili la zip lenye faili moja la CSV kwa kila jedwali na PDF zote za ripoti. Ni wasimamizi wa shule pekee wanaoweza kulipakua. Kila nakala hufutwa baada ya siku 7.",
     "create": "Tengeneza nakala",
     "done": "Nakala iko tayari.",
     "failed": "Imeshindikana. Tafadhali jaribu tena.",
@@ -290,7 +290,8 @@
     "statuses": {
       "pending": "Inaendelea",
       "ready": "Tayari",
-      "failed": "Imeshindikana"
+      "failed": "Imeshindikana",
+      "expired": "Imefutwa (baada ya siku 7)"
     },
     "olderHidden": "Ni nakala 20 za hivi karibuni pekee zinazoonyeshwa."
   },
