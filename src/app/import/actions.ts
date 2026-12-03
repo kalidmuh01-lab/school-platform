@@ -61,7 +61,7 @@ export async function confirmImport(formData: FormData): Promise<ImportState> {
   const mapping = readMapping(formData, parsed.headers.length);
   if (!hasRequired(mapping)) return { step: "map", headers: parsed.headers, mapping, error: "import.errMapping" };
   const { ok, errors } = checkStudentRows(parsed.rows, mapping);
-  const saved = await saveStudents(supabase, tenant.schoolId, ok);
+  const saved = await saveStudents(supabase, tenant.schoolId, ok, mapping);
   const failed = errors.length + (ok.length - saved.savedRows);
   const { error: logErr } = await supabase.rpc("log_import", {
     p_school: tenant.schoolId, p_kind: "students", p_created: saved.created, p_updated: saved.updated, p_failed: failed,
