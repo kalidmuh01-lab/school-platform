@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test("home page renders the translated title", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("School Management Platform");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Darilmi");
 });
 
 test("home page has no accessibility violations", async ({ page }) => {

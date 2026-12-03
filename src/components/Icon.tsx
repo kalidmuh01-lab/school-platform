@@ -31,14 +31,14 @@ export function Icon({ name, className = "size-6" }: { name: IconName; className
   );
 }
 
-/** The brand mark: a sun rising over the horizon. Decorative (the school or platform name is beside it). */
+/** The Darilmi mark: the letters d and i, the i-dot in sand (the light of knowledge). Decorative (the name is beside it). */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 44 44" className={className}>
-      <circle cx="22" cy="22" r="20" fill="var(--color-primary)" />
-      <path d="M10 28a12 12 0 0 1 24 0" fill="var(--color-amber-300)" />
-      <path d="M8 29h28" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M22 10v3M13 14l2 2M31 14l-2 2" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 1932 1932" className={className}>
+      <rect width="1932" height="1932" rx="420" fill="var(--color-primary)" />
+      <path fill="#fff" d="M990 770H830A435 435 0 0 0 395 1205A435 435 0 0 0 830 1640A435 435 0 0 0 1265 1205V298A222 217 0 0 0 1043 515V1205A213 213 0 0 1 830 1418A213 213 0 0 1 617 1205A213 213 0 0 1 830 992H990Z" />
+      <path fill="#fff" d="M1340 1645V826A218 324 0 0 1 1558 1150V1645Z" />
+      <circle cx="1448" cy="680" r="128" fill="var(--color-amber-300)" />
     </svg>
   );
 }
