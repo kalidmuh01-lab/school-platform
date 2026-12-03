@@ -22,10 +22,11 @@ export default async function AttendancePage({ params, searchParams }: {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : new Date().toISOString().slice(0, 10);
   const { data: cls } = await supabase.from("classes").select("id, name").eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
+  // Load test (step 6): school_id first, so the (school_id, class_id, date) index is used directly.
   // R4: read every row in .range() pages; if the cap is hit the page says so.
   const [{ rows: enrolled, cut: cutA }, { rows: records, cut: cutB }] = await Promise.all([
-    fetchAll((from, to) => supabase.from("enrollments").select("student_id, students(id, first_name, last_name)").eq("class_id", id).order("student_id").range(from, to)),
-    fetchAll((from, to) => supabase.from("attendance_records").select("student_id, status").eq("class_id", id).eq("date", day).order("student_id").range(from, to)),
+    fetchAll((from, to) => supabase.from("enrollments").select("student_id, students(id, first_name, last_name)").eq("school_id", tenant.schoolId).eq("class_id", id).order("student_id").range(from, to)),
+    fetchAll((from, to) => supabase.from("attendance_records").select("student_id, status").eq("school_id", tenant.schoolId).eq("class_id", id).eq("date", day).order("student_id").range(from, to)),
   ]);
   const cut = cutA || cutB;
   const current = new Map(records.map((r) => [r.student_id, r.status]));

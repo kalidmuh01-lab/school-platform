@@ -112,11 +112,33 @@ jobs:
       - if: always()
         run: supabase stop --no-backup
 
+  load:
+    name: Small load test (50 schools, 50,000 students, EXPLAIN ANALYZE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 3.5.0
+      - name: Start local Supabase (migrations + fake seed)
+        run: supabase start
+      - name: Load seed (local CI database only, fake data)
+        run: |
+          db="$(supabase status -o json | jq -r '.DB_URL')"
+          time psql "$db" -v ON_ERROR_STOP=1 -q -f supabase/load/seed.sql
+      - name: EXPLAIN ANALYZE checks (no seq scans, time limit, RLS row counts)
+        run: |
+          db="$(supabase status -o json | jq -r '.DB_URL')"
+          psql "$db" -v ON_ERROR_STOP=1 -v max_ms=300 -q -f supabase/load/explain.sql
+      - if: always()
+        run: supabase stop --no-backup
+
   ci-ok:
     name: All checks passed
     if: always()
-    needs: [static, database, e2e]
+    needs: [static, database, e2e, load]
     runs-on: ubuntu-latest
     steps:
       - run: |
-          [ "${{ needs.static.result }}" = success ] && [ "${{ needs.database.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]
+          [ "${{ needs.static.result }}" = success ] && [ "${{ needs.database.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.load.result }}" = success ]
