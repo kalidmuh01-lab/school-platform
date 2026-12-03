@@ -10,9 +10,9 @@ export function normalizeHost(raw: string | null | undefined): string {
 export type HostKind = "root" | "admin" | "school";
 
 /** Routing only. Which school a host belongs to is looked up in the database, never trusted. */
-export function classifyHost(host: string, root: string): HostKind {
+export function classifyHost(host: string, root: string, adminHost = ""): HostKind {
   if (host === root || host === `www.${root}`) return "root";
-  if (host === `admin.${root}`) return "admin";
+  if (host === `admin.${root}` || (adminHost !== "" && host === adminHost)) return "admin";
   return "school";
 }
 

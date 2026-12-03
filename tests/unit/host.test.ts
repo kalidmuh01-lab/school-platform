@@ -25,6 +25,13 @@ describe("classifyHost", () => {
     expect(classifyHost("admin.schools.example.evil.com", root)).toBe("school");
     expect(classifyHost("portal.alpha-academy.example", root)).toBe("school");
   });
+  it("accepts PLATFORM_ADMIN_HOST as an extra admin host, only when set and exact", () => {
+    const tunnel = "cake-burke-excess-picnic.trycloudflare.com";
+    expect(classifyHost(tunnel, root)).toBe("school");
+    expect(classifyHost(tunnel, root, tunnel)).toBe("admin");
+    expect(classifyHost("admin.schools.example", root, tunnel)).toBe("admin");
+    expect(classifyHost(`x.${tunnel}`, root, tunnel)).toBe("school");
+  });
 });
 
 describe("requestHost", () => {

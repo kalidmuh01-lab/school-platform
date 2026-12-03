@@ -1,4 +1,4 @@
-import { rootDomain, supabasePublicEnv } from "@/lib/env";
+import { adminHost, rootDomain, supabasePublicEnv } from "@/lib/env";
 import { classifyHost } from "@/lib/host";
 import type { Tenant } from "@/lib/tenant";
 
@@ -7,7 +7,7 @@ type Row = { school_id: string; slug: string; name: string; logo_path: string | 
 /** Host -> school, for routing and branding only. Never proof of access. */
 export async function resolveTenant(host: string): Promise<Tenant> {
   if (!host) return { kind: "unknown" };
-  const kind = classifyHost(host, rootDomain());
+  const kind = classifyHost(host, rootDomain(), adminHost());
   if (kind !== "school") return { kind };
   const { url, anonKey } = supabasePublicEnv();
   const res = await fetch(`${url}/rest/v1/rpc/school_for_host`, {
