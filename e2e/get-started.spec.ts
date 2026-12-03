@@ -1,0 +1,41 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { at, login, loginAdminWithNewMfa } from "./helpers/auth";
+
+// Import PR C (docs/spec-import.md): every new school gets a "Get started" card, checked from real data.
+// Foxtrot is a seeded school with only an admin and no data.
+test("a teacher never sees the Get started card", async ({ page }) => {
+  await login(page, "alpha.localhost", "teacher.multi");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByTestId("get-started")).toHaveCount(0);
+});
+
+test.describe("new school admin", () => {
+  test.describe.configure({ retries: 0 });
+  test("all four steps open, then the students step is done after an import", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    await loginAdminWithNewMfa(page, "foxtrot.localhost", "admin.foxtrot");
+    const card = page.getByTestId("get-started");
+    await expect(card.getByRole("heading", { name: "Get started" })).toBeVisible();
+    await expect(card).toContainText("0 of 4 steps done");
+    for (const key of ["settings", "students", "staff", "classes"]) {
+      await expect(page.getByTestId(`step-${key}`)).toHaveAttribute("data-done", "false");
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await card.getByRole("link", { name: "2. Import students" }).click();
+    await expect(page).toHaveURL(/\/import$/);
+    const csv = "Admission number,First name,Last name\nF001,Tumaini,Newschool\n";
+    await page.getByLabel("File (.csv or .xlsx)").setInputFiles({ name: "s.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await page.getByRole("button", { name: "Import 1 students" }).click();
+    await expect(page.getByTestId("result-counts")).toHaveText("1 new, 0 updated, 0 not imported");
+
+    await page.goto(at("foxtrot.localhost", "/dashboard"));
+    await expect(page.getByTestId("step-students")).toHaveAttribute("data-done", "true");
+    await expect(page.getByTestId("step-settings")).toHaveAttribute("data-done", "false");
+    await expect(page.getByTestId("get-started")).toContainText("1 of 4 steps done");
+  });
+});
+

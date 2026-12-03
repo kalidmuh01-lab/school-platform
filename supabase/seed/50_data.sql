@@ -8,7 +8,9 @@ insert into public.schools (id, name, slug, status, default_locale) values
   ('5c000000-0000-0000-0000-000000000002', 'Bravo Primary', 'bravo', 'active', 'sw'),
   ('5c000000-0000-0000-0000-000000000003', 'Charlie Small School', 'charlie', 'active', 'en'),
   ('5c000000-0000-0000-0000-000000000004', 'Delta School (suspended)', 'delta', 'suspended', 'en'),
-  ('5c000000-0000-0000-0000-000000000005', 'Echo School (leaving)', 'echo', 'leaving', 'en');
+  ('5c000000-0000-0000-0000-000000000005', 'Echo School (leaving)', 'echo', 'leaving', 'en'),
+  -- Foxtrot: a brand-new school with only an admin and no data (Get started card, import PR C).
+  ('5c000000-0000-0000-0000-000000000006', 'Foxtrot New School', 'foxtrot', 'active', 'en');
 update public.schools set leaving_requested_at = now() - interval '3 days' where slug = 'echo';
 
 -- Users (profiles are created by trigger).
@@ -22,6 +24,7 @@ with u(id, email, name) as (values
   ('11111111-0000-0000-0000-000000000015', 'admin.echo@example.test', 'Fay Admin'),
   ('11111111-0000-0000-0000-000000000016', 'admin2.bravo@example.test', 'Zawadi Admin'),
   ('11111111-0000-0000-0000-000000000017', 'admin2.charlie@example.test', 'Rafa Admin'),
+  ('11111111-0000-0000-0000-000000000018', 'admin.foxtrot@example.test', 'Tess Admin'),
   ('11111111-0000-0000-0000-000000000020', 'teacher.multi@example.test', 'Grace Teacher'),
   ('11111111-0000-0000-0000-000000000021', 'teacher.viewonly@example.test', 'Hassan Teacher'),
   ('11111111-0000-0000-0000-000000000022', 'teacher.noclass@example.test', 'Ivy Teacher'),
@@ -73,7 +76,8 @@ insert into public.memberships (school_id, user_id, role, status) values
   ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000013', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000017', 'school_admin', 'active'),
   ('5c000000-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000014', 'school_admin', 'active'),
-  ('5c000000-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000015', 'school_admin', 'active');
+  ('5c000000-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000015', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000006', '11111111-0000-0000-0000-000000000018', 'school_admin', 'active');
 
 -- Domains (root domain placeholder: localhost; PLATFORM_ROOT_DOMAIN in the app).
 insert into public.school_domains (school_id, hostname, kind) values
@@ -82,6 +86,7 @@ insert into public.school_domains (school_id, hostname, kind) values
   ('5c000000-0000-0000-0000-000000000003', 'charlie.localhost', 'subdomain'),
   ('5c000000-0000-0000-0000-000000000004', 'delta.localhost', 'subdomain'),
   ('5c000000-0000-0000-0000-000000000005', 'echo.localhost', 'subdomain'),
+  ('5c000000-0000-0000-0000-000000000006', 'foxtrot.localhost', 'subdomain'),
   ('5c000000-0000-0000-0000-000000000001', 'portal.alpha-academy.example', 'custom'),
   ('5c000000-0000-0000-0000-000000000002', 'bravo-primary.example', 'custom');
 -- Alpha's custom domain is verified; Bravo's is still waiting for the DNS check.
