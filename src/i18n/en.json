@@ -192,7 +192,13 @@
     "asTeacher": "Signing in as a teacher",
     "asStaff": "Signing in as school staff",
     "taglineSchool": "Attendance, results and report cards for {school}, in one place.",
-    "poweredBy": "Powered by"
+    "poweredBy": "Powered by",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Type the email address you sign in with. We will send you a link to choose a new password.",
+    "forgotSubmit": "Send link",
+    "forgotSent": "If an account with this email address exists, we have sent it a link to choose a new password. Check your email, also the spam folder.",
+    "forgotBack": "Back to sign in"
   },
   "mfa": {
     "enrollTitle": "Set up two-step sign-in",

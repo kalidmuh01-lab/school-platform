@@ -96,6 +96,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               {l.submit}
             </button>
           </form>
+          <a href="/login/forgot" className="-mt-1 self-start text-[15px] font-bold text-primary">{l.forgotLink}</a>
           <section aria-labelledby="help-h" className="flex flex-col gap-2">
             <h2 id="help-h" className="font-sans text-[15px]! font-bold text-primary">{l.help}</h2>
             <details open={as === "parent"} className="rounded-2xl bg-paper px-4 py-3">

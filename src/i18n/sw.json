@@ -192,7 +192,13 @@
     "asTeacher": "Waxaad u gelaysaa sidii macallin",
     "asStaff": "Waxaad u gelaysaa sidii shaqaale dugsi",
     "taglineSchool": "Joogitaanka, natiijooyinka iyo warbixinnada {school}, hal meel.",
-    "poweredBy": "Waxaa ku shaqeeya"
+    "poweredBy": "Waxaa ku shaqeeya",
+    "forgotLink": "Ma ilowday furaha sirta ah?",
+    "forgotTitle": "Dib u deji furahaaga sirta ah",
+    "forgotIntro": "Qor iimaylka aad ku gasho. Waxaan kuu soo diri doonnaa xiriiriye aad ku dooranayso fure sir ah oo cusub.",
+    "forgotSubmit": "Dir xiriiriyaha",
+    "forgotSent": "Haddii akoon leh iimaylkan uu jiro, waxaan u dirnay xiriiriye lagu doorto fure sir ah oo cusub. Eeg iimaylkaaga, iyo sidoo kale galka spam-ka.",
+    "forgotBack": "Ku noqo galitaanka"
   },
   "mfa": {
     "enrollTitle": "Weka uthibitishaji wa hatua mbili",
