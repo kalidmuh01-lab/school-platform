@@ -9,6 +9,8 @@ const rootHost = `(?:www\\.)?${rootDomain().replaceAll(".", "\\.")}`;
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: process.env.STANDALONE ? "standalone" : undefined,
+  // Dev only: let school hosts (alpha.localhost etc.) use the dev server's live reload, so pages become interactive.
+  allowedDevOrigins: dev ? [`*.${rootDomain()}`] : undefined,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(dev) },
