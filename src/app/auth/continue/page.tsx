@@ -9,11 +9,12 @@ const TYPES = ["invite", "recovery", "email"];
 /** R21: the email link lands here; the token is only used when the person presses Continue. */
 export default async function ContinuePage({ searchParams }: { searchParams: Promise<{ token_hash?: string; type?: string }> }) {
   const tenant = await getTenant();
-  if (tenant.kind === "root" || tenant.kind === "unknown") notFound();
+  // Root: affiliate invitations (member page). Schools and the admin host as before.
+  if (tenant.kind === "unknown") notFound();
   const t = getDictionary(tenantLocale(tenant));
   const { token_hash = "", type = "" } = await searchParams;
-  if (!TOKEN.test(token_hash) || !TYPES.includes(type)) redirect("/login?error=invalid");
-  const title = tenant.kind === "school" ? tenant.name : t.login.platformAdmin;
+  if (!TOKEN.test(token_hash) || !TYPES.includes(type)) redirect(tenant.kind === "root" ? "/member?error=invalid" : "/login?error=invalid");
+  const title = tenant.kind === "school" ? tenant.name : tenant.kind === "root" ? t.app.title : t.login.platformAdmin;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 py-10 sm:px-10">

@@ -9,8 +9,8 @@ const ERRORS = ["short", "mismatch", "failed"] as const;
 
 export default async function SetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const tenant = await getTenant();
-  if (tenant.kind === "root" || tenant.kind === "unknown") notFound();
-  if (!(await currentUser())) redirect("/login");
+  if (tenant.kind === "unknown") notFound();
+  if (!(await currentUser())) redirect(tenant.kind === "root" ? "/member" : "/login");
   const t = getDictionary(tenantLocale(tenant));
   const raw = (await searchParams).error;
   const error = ERRORS.find((e) => e === raw);

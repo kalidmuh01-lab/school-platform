@@ -28,6 +28,8 @@ export async function AppNav() {
         { href: "/dashboard", label: t.nav.home, icon: "home" },
         { href: "/platform/schools", label: t.platform.nav.schools, icon: "school" },
         { href: "/platform/affiliates", label: t.affiliates.nav, icon: "people" },
+        { href: "/platform/affiliates/applications", label: t.affiliateApplications.nav, icon: "import" },
+        { href: "/platform/affiliates/leads", label: t.affiliateLeads.nav, icon: "school" },
         { href: "/platform/errors", label: t.platform.nav.errors, icon: "alert" },
       ]} />
     );

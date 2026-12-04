@@ -1139,5 +1139,157 @@
     "staffHint": "Maamul dugsiga: ardayda, fasallada iyo dadka",
     "poweredBy": "Waxaa ku shaqeeya",
     "adminIntro": "Kooxda madasha oo keliya. Ku gal akoonkaaga iyo koodhka barnaamijkaaga xaqiijinta."
+  },
+  "member": {
+    "nav": "Noqo xubin",
+    "login": "Gelitaanka xubnaha",
+    "apply": {
+      "title": "Noqo xubin Darilmi",
+      "intro": "Ma taqaannaa dugsiyo? Keen Darilmi oo hel {rate} lacag kasta oo ay bixiyaan, mar kasta oo ay bixiyaan, inta ay nala joogaan.",
+      "point1": "Ku biirista waa bilaash. Ma jiraan bartilmaameedyo ama khidmado.",
+      "point2": "Adigu diiwaan geli dugsiyada aad la hadashid. Annagu waxaan qabanaynaa bandhigga, dejinta iyo taageerada.",
+      "point3": "Marka dugsi heshiis saxiixo, waxaad heleysaa {rate} lacag bixin kasta.",
+      "formTitle": "Codso hal daqiiqo gudaheed",
+      "fullName": "Magaca oo dhan",
+      "email": "Iimayl",
+      "phone": "Telefoon (WhatsApp)",
+      "region": "Halka aad ka shaqeyso",
+      "regionHint": "Magaalo, gobol ama waddan",
+      "pitch": "Sidee u taqaannaa dugsiyada?",
+      "pitchHint": "Tusaale: macallin hore, waxaan aqaan maamulayaasha dugsiyada magaaladayda",
+      "optional": "ikhtiyaari",
+      "terms": "Waan akhriyay oo waan aqbalay shuruudaha wakiilada",
+      "termsLink": "Akhri shuruudaha wakiilada",
+      "submit": "Dir codsiga",
+      "doneTitle": "Mahadsanid, codsigaaga waan helnay",
+      "doneBody": "Codsi kasta annaga ayaa akhrinna. Marka lagu aqbalo, waxaad heleysaa iimayl leh xiriir aad ku dejiso furahaaga sirta ah oo aad ku furto boggaaga xubinta.",
+      "haveAccount": "Horey ma xubin u tahay?",
+      "errors": {
+        "invalid_input": "Fadlan hubi meelaha: magaca, iimayl sax ah, oo aqbal shuruudaha.",
+        "too_many": "Codsiyo badan ayaa hadda yimid. Fadlan mar dambe isku day.",
+        "failed": "Wax baa khaldamay. Fadlan mar kale isku day."
+      }
+    },
+    "signIn": {
+      "title": "Gelitaanka xubnaha",
+      "intro": "Gal si aad u aragto koodhkaaga, dugsiyadaada iyo inta aad kasbatay.",
+      "email": "Iimayl",
+      "password": "Furaha sirta ah",
+      "submit": "Gal",
+      "notMember": "Weli xubin ma tihid?",
+      "errors": {
+        "invalid": "Iimaylka ama furaha sirta ah waa khalad.",
+        "too_many": "Isku dayo badan. Fadlan sug 15 daqiiqo."
+      }
+    },
+    "portal": {
+      "title": "Boggaaga xubinta",
+      "hello": "Soo dhawoow, {name}",
+      "code": "Koodhkaaga xubinta",
+      "codeHint": "Sii koodhkan dugsi kasta oo aad keento. Dugsiga ayaan kugu xiraynaa marka uu heshiis saxiixo.",
+      "rate": "Waxaad heleysaa {rate} wax kasta oo dugsiyadaadu bixiyaan, inta ay bixinayaan.",
+      "paused": "Xubinnimadaada waa la hakiyay ama waa dhammaatay, sidaa darteed dugsiyo cusub ma diiwaan gelin kartid. Nala soo xiriir haddii ay tani khalad tahay.",
+      "notMember": "Akoonkan ma aha xubin Darilmi.",
+      "signOut": "Ka bax",
+      "earnings": "Dakhligaaga",
+      "owed": "Waa in laguu bixiyaa",
+      "paid": "Waa laguu bixiyay",
+      "noEarnings": "Weli dakhli ma jiro. Halkan ayuu ka soo muuqanayaa marka dugsi aad keentay uu bixiyo.",
+      "currency": "Lacagta",
+      "schools": "Dugsiyadaada (macaamiisha)",
+      "schoolsEmpty": "Weli dugsi ma jiro.",
+      "since": "Laga bilaabo",
+      "endedOn": "Dhammaaday",
+      "leads": "Dugsiyada aad la hadlayso",
+      "leadsIntro": "Diiwaan geli dugsi isla marka aad la hadasho. Xubinta ugu horreysa ee diiwaan gelisa dugsi ayaa leh. Halkan ayaan kuugu sheegaynaa sida ay u socoto.",
+      "leadsEmpty": "Weli dugsi lama diiwaan gelin.",
+      "addTitle": "Diiwaan geli dugsi",
+      "schoolName": "Magaca dugsiga",
+      "town": "Magaalada",
+      "contactName": "Qofka xiriirka",
+      "contactRole": "Doorkiisa",
+      "contactRoleHint": "Tusaale: maamulaha dugsiga, milkiilaha",
+      "contactPhone": "Telefoonka xiriirka",
+      "contactEmail": "Iimaylka xiriirka",
+      "studentCount": "Tirada ardayda",
+      "note": "Qoraal noo socda",
+      "add": "Diiwaan geli dugsiga",
+      "registered": "La diiwaan geliyay",
+      "status": "Xaaladda",
+      "leadStatus": {
+        "new": "Cusub",
+        "contacted": "Waan la xiriirnay",
+        "demo": "Bandhig",
+        "won": "Macmiil",
+        "lost": "Heshiis ma jiro"
+      },
+      "done": {
+        "added": "Dugsiga waa la diiwaan geliyay. Waan la xiriiri doonnaa."
+      },
+      "errors": {
+        "invalid_input": "Fadlan hubi meelaha: magaca dugsiga iyo magaalada waa loo baahan yahay, telefoonka tirooyin keliya.",
+        "taken": "Dugsigan xubin kale ayaa horey u diiwaan gelisay.",
+        "too_many": "Maanta dugsiyo badan ayaad diiwaan gelisay. Fadlan berri sii wad.",
+        "not_active": "Xubinnimadaadu ma shaqeyso.",
+        "failed": "Wax baa khaldamay. Fadlan mar kale isku day."
+      }
+    }
+  },
+  "affiliateApplications": {
+    "nav": "Codsiyada",
+    "title": "Codsiyada xubnaha",
+    "intro": "Dadka ka codsaday bogga. Aqbal: wakiilka ayaa la abuuraa oo iimayl gelitaan ah ayaa loo diraa. Diid: waxba lama diro.",
+    "waiting": "{n} sugaya",
+    "empty": "Codsi ma jiro.",
+    "showAll": "Tus dhammaan",
+    "showNew": "Tus kuwa sugaya oo keliya",
+    "name": "Magaca",
+    "contact": "Xiriirka",
+    "region": "Halka",
+    "pitch": "Sida ay u yaqaanaan dugsiyada",
+    "date": "La codsaday",
+    "status": "Xaaladda",
+    "approve": "Aqbal oo dir gelitaanka",
+    "reject": "Diid",
+    "statusLabels": {
+      "new": "Sugaya",
+      "approved": "La aqbalay",
+      "rejected": "La diiday"
+    },
+    "done": {
+      "approved": "Waa la aqbalay. Wakiilka waa la abuuray oo wuxuu helay iimayl uu ku dejiyo furaha sirta ah.",
+      "rejected": "Waa la diiday."
+    },
+    "fail": {
+      "invalid_input": "Codsi aan sax ahayn.",
+      "forbidden": "Lama oggola (maamulaha guud oo leh gelitaan laba-tallaabo ah oo keliya).",
+      "not_new": "Codsigan horey ayaa loo eegay.",
+      "already_affiliate": "Iimaylkan horey ayuu u leeyahay gelitaan wakiil.",
+      "failed": "Wax baa khaldamay. Waxba lama beddelin."
+    }
+  },
+  "affiliateLeads": {
+    "nav": "Dugsiyada la keenay",
+    "title": "Dugsiyada wakiiladu keeneen",
+    "intro": "Dugsiyada wakiiladu la hadlayaan. La soco oo dhig xaaladda; wakiilka ayaa arka. Marka dugsi saxiixo, ku dhig wakiilka bogga dugsiga.",
+    "empty": "Dugsi ma jiro.",
+    "filter": "Xaaladda",
+    "all": "Dhammaan",
+    "school": "Dugsiga",
+    "contact": "Xiriirka",
+    "students": "Ardayda",
+    "affiliate": "Wakiilka",
+    "date": "La diiwaan geliyay",
+    "status": "Xaaladda",
+    "note": "Qoraal (wakiilka ayaa arka)",
+    "save": "Kaydi",
+    "done": {
+      "saved": "Waa la kaydiyay."
+    },
+    "fail": {
+      "invalid_input": "Codsi aan sax ahayn.",
+      "forbidden": "Lama oggola (maamulaha guud oo leh gelitaan laba-tallaabo ah oo keliya).",
+      "failed": "Wax baa khaldamay. Waxba lama beddelin."
+    }
   }
 }

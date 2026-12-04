@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getTenant } from "@/lib/tenant-server";
 
 const REASONS = new Set(["no_membership", "school_suspended", "signed_out"]);
 
@@ -8,7 +9,10 @@ async function signOut(request: NextRequest) {
   await supabase.auth.signOut({ scope: "local" });
   const reason = request.nextUrl.searchParams.get("reason") ?? "signed_out";
   // Relative redirect: stay on the school's own domain (request.url can carry the server's origin).
-  const target = `/login?error=${REASONS.has(reason) ? reason : "signed_out"}`;
+  // The platform domain has no school login: affiliates go back to the member page.
+  const target = (await getTenant()).kind === "root"
+    ? "/member"
+    : `/login?error=${REASONS.has(reason) ? reason : "signed_out"}`;
   return new NextResponse(null, { status: 303, headers: { location: target } });
 }
 

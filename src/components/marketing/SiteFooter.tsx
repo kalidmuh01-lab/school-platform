@@ -23,6 +23,12 @@ export function SiteFooter({ t }: { t: Dictionary }) {
             <li>
               <Link href="/login" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.marketing.nav.logIn}</Link>
             </li>
+            <li>
+              <Link href="/become-member" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.member.nav}</Link>
+            </li>
+            <li>
+              <Link href="/member" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.member.login}</Link>
+            </li>
           </ul>
         </nav>
       </div>

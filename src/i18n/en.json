@@ -1139,5 +1139,157 @@
     "staffHint": "Run the school: students, classes and people",
     "poweredBy": "Powered by",
     "adminIntro": "For the platform team only. Sign in with your account and the code from your authenticator app."
+  },
+  "member": {
+    "nav": "Become a member",
+    "login": "Member login",
+    "apply": {
+      "title": "Become a Darilmi member",
+      "intro": "Know schools? Bring them to Darilmi and earn {rate} of everything they pay, every time they pay, for as long as they stay.",
+      "point1": "Free to join. No targets, no fees.",
+      "point2": "You register the schools you talk to. We do the demo, the setup and the support.",
+      "point3": "When a school signs, you earn {rate} of every payment.",
+      "formTitle": "Apply in one minute",
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone (WhatsApp)",
+      "region": "Where you work",
+      "regionHint": "Town, county or country",
+      "pitch": "How do you know schools?",
+      "pitchHint": "For example: former teacher, I know head teachers in my town",
+      "optional": "optional",
+      "terms": "I have read and accept the affiliate terms",
+      "termsLink": "Read the affiliate terms",
+      "submit": "Send application",
+      "doneTitle": "Thank you, we got your application",
+      "doneBody": "We read every application ourselves. When you are accepted, you get an email with a link to set your password and open your member page.",
+      "haveAccount": "Already a member?",
+      "errors": {
+        "invalid_input": "Please check the fields: name, a valid email, and accept the terms.",
+        "too_many": "Too many applications right now. Please try again later.",
+        "failed": "Something went wrong. Please try again."
+      }
+    },
+    "signIn": {
+      "title": "Member login",
+      "intro": "Sign in to see your code, your schools and what you have earned.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "notMember": "Not a member yet?",
+      "errors": {
+        "invalid": "Wrong email or password.",
+        "too_many": "Too many attempts. Please wait 15 minutes."
+      }
+    },
+    "portal": {
+      "title": "Your member page",
+      "hello": "Welcome, {name}",
+      "code": "Your member code",
+      "codeHint": "Give this code to every school you bring. We link the school to you when it signs.",
+      "rate": "You earn {rate} of everything your schools pay, for as long as they pay.",
+      "paused": "Your membership is paused or ended, so you cannot register new schools. Contact us if this is wrong.",
+      "notMember": "This account is not a Darilmi member.",
+      "signOut": "Sign out",
+      "earnings": "Your earnings",
+      "owed": "To be paid to you",
+      "paid": "Paid to you",
+      "noEarnings": "No earnings yet. They appear here when a school you brought pays.",
+      "currency": "Currency",
+      "schools": "Your schools (customers)",
+      "schoolsEmpty": "No schools yet.",
+      "since": "Since",
+      "endedOn": "Ended",
+      "leads": "Schools you are talking to",
+      "leadsIntro": "Register a school as soon as you talk to it. The first member to register a school has it. We tell you here how it goes.",
+      "leadsEmpty": "No schools registered yet.",
+      "addTitle": "Register a school",
+      "schoolName": "School name",
+      "town": "Town",
+      "contactName": "Contact person",
+      "contactRole": "Their role",
+      "contactRoleHint": "For example: head teacher, owner",
+      "contactPhone": "Contact phone",
+      "contactEmail": "Contact email",
+      "studentCount": "Number of students",
+      "note": "Note for us",
+      "add": "Register school",
+      "registered": "Registered",
+      "status": "Status",
+      "leadStatus": {
+        "new": "New",
+        "contacted": "We contacted them",
+        "demo": "Demo",
+        "won": "Customer",
+        "lost": "No deal"
+      },
+      "done": {
+        "added": "School registered. We will contact them."
+      },
+      "errors": {
+        "invalid_input": "Please check the fields: school name and town are needed, phone only digits.",
+        "taken": "This school is already registered by a member.",
+        "too_many": "You have registered many schools today. Please continue tomorrow.",
+        "not_active": "Your membership is not active.",
+        "failed": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "affiliateApplications": {
+    "nav": "Applications",
+    "title": "Member applications",
+    "intro": "People who applied on the website. Approve: creates the affiliate and emails a login. Reject: nothing is sent.",
+    "waiting": "{n} waiting",
+    "empty": "No applications.",
+    "showAll": "Show all",
+    "showNew": "Show waiting only",
+    "name": "Name",
+    "contact": "Contact",
+    "region": "Where",
+    "pitch": "How they know schools",
+    "date": "Applied",
+    "status": "Status",
+    "approve": "Approve and send login",
+    "reject": "Reject",
+    "statusLabels": {
+      "new": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "done": {
+      "approved": "Approved. The affiliate was created and got an email to set a password.",
+      "rejected": "Rejected."
+    },
+    "fail": {
+      "invalid_input": "Invalid request.",
+      "forbidden": "Not allowed (super admin with two-factor login only).",
+      "not_new": "This application was already reviewed.",
+      "already_affiliate": "This email already has an affiliate login.",
+      "failed": "Something went wrong. Nothing was changed."
+    }
+  },
+  "affiliateLeads": {
+    "nav": "School leads",
+    "title": "School leads from affiliates",
+    "intro": "Schools that affiliates are talking to. Follow up and set the status; the affiliate sees it. When a school signs, set the referral on the school page.",
+    "empty": "No leads.",
+    "filter": "Status",
+    "all": "All",
+    "school": "School",
+    "contact": "Contact",
+    "students": "Students",
+    "affiliate": "Affiliate",
+    "date": "Registered",
+    "status": "Status",
+    "note": "Note (the affiliate sees it)",
+    "save": "Save",
+    "done": {
+      "saved": "Saved."
+    },
+    "fail": {
+      "invalid_input": "Invalid request.",
+      "forbidden": "Not allowed (super admin with two-factor login only).",
+      "failed": "Something went wrong. Nothing was changed."
+    }
   }
 }

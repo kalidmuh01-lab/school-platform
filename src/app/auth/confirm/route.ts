@@ -2,6 +2,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { requestHost } from "@/lib/host";
 import { createClient } from "@/lib/supabase/server";
+import { getTenant } from "@/lib/tenant-server";
 
 const TYPES: EmailOtpType[] = ["invite", "recovery", "email"];
 const TOKEN = /^[A-Za-z0-9_-]{10,200}$/;
@@ -22,17 +23,20 @@ export async function GET(request: NextRequest) {
 
 /** The person pressed "Continue": verify the token now. Same-host forms only (login CSRF). */
 export async function POST(request: NextRequest) {
+  // On the platform domain the only invitations are for affiliates: their page is /member.
+  const root = (await getTenant()).kind === "root";
+  const fail = root ? "/member?error=invalid" : "/login?error=invalid";
   const origin = request.headers.get("origin");
   let originHost = "";
   try { originHost = origin ? new URL(origin).hostname : ""; } catch { originHost = ""; }
-  if (!originHost || originHost !== requestHost(request.headers)) return go("/login?error=invalid");
+  if (!originHost || originHost !== requestHost(request.headers)) return go(fail);
 
   const form = await request.formData().catch(() => null);
   const tokenHash = String(form?.get("token_hash") ?? "");
   const type = String(form?.get("type") ?? "") as EmailOtpType;
-  if (!TOKEN.test(tokenHash) || !TYPES.includes(type)) return go("/login?error=invalid");
+  if (!TOKEN.test(tokenHash) || !TYPES.includes(type)) return go(fail);
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-  if (error) return go("/login?error=invalid");
-  return go(type === "email" ? "/dashboard" : "/set-password");
+  if (error) return go(fail);
+  return go(type === "email" ? (root ? "/member" : "/dashboard") : "/set-password");
 }

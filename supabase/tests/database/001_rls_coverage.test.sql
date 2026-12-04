@@ -7,7 +7,9 @@ select plan(10);
 create temp table no_school_id(name text);
 -- affiliates: platform level (an affiliate is a person outside every school, who can bring many
 -- schools). Super admin with MFA only, plus the affiliate's own row (20261203130000).
-insert into no_school_id values ('schools'), ('profiles'), ('affiliates');
+-- affiliate_applications and affiliate_school_leads: platform level too (a person applying, a school
+-- that is not a customer yet; 20261204100000).
+insert into no_school_id values ('schools'), ('profiles'), ('affiliates'), ('affiliate_applications'), ('affiliate_school_leads');
 -- Tables where school_id may be null (platform-level rows).
 create temp table nullable_school_id(name text);
 insert into nullable_school_id values ('audit_log'), ('error_log');
