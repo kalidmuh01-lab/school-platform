@@ -35,3 +35,17 @@ test("the public website has the switch, in the phone menu and on desktop", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "so");
   await expect(page.getByRole("link", { name: "Qiimaha" }).first()).toBeAttached();
 });
+
+// A grid without columns sizes to its widest unbreakable line (the long school address on a
+// tunnel or custom domain) and pushed the login card past the phone screen. Keep it inside.
+test("the school login and start page fit the screen width", async ({ page }) => {
+  for (const path of ["/login", "/"]) {
+    await page.goto(at("bravo.localhost", path));
+    await page.evaluate(() => {
+      const p = document.querySelector("main p.truncate") ?? document.querySelector("main p");
+      if (p) p.textContent = "a-very-long-school-address-that-is-much-wider-than-a-phone.example.com";
+    });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});

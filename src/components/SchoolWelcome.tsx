@@ -72,7 +72,7 @@ export function SchoolWelcome({ t, title, admin = false }: { t: Dictionary; titl
   const w = t.welcome;
   const badge = admin ? <BrandMark className="size-12" /> : <SchoolBadge name={title} className="size-12 text-2xl" />;
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Brand side (from lg): the school's badge and a warm welcome. Decorative: the same words are in the main column. */}
       <section aria-hidden className="relative hidden overflow-hidden bg-primary-tint lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="flex items-center gap-3">

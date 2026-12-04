@@ -55,7 +55,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
     );
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
+    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
       {/* Brand side (from lg): the school's own welcome. */}
       <section aria-hidden="true" className="hidden bg-primary-tint p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
