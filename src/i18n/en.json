@@ -353,7 +353,8 @@
     "signOut": "Sign out",
     "menu": "Main menu",
     "yearEnd": "Close year",
-    "dataExport": "Export data"
+    "dataExport": "Export data",
+    "language": "Language"
   },
   "legal": {
     "common": {
@@ -734,6 +735,10 @@
     "pages": "Pages",
     "allPresent": "All present",
     "saveAttendance": "Save attendance",
+    "offlineSaved": "No signal. The attendance is saved on this phone and will be sent when the signal comes back.",
+    "offlineWaiting": "({n} saves are waiting.)",
+    "offlineSent": "Attendance saved on this phone has been sent.",
+    "sending": "Sending...",
     "myClasses": "My classes",
     "otherClasses": "Other classes in the school",
     "studentCount": "{n} students",

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { BrandMark, Icon } from "@/components/Icon";
+import { LangSwitch } from "@/components/LangSwitch";
 import { NavLinks, type NavItem } from "@/components/NavLinks";
 import type { Role } from "@/lib/access";
-import { getDictionary } from "@/i18n";
+import { getDictionary, type Locale } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
@@ -53,7 +54,7 @@ export async function AppNav() {
     ] as NavItem[]) : []),
   ];
 
-  return <Rail label={t.nav.menu} homeName={tenant.name} signOut={t.nav.signOut} items={items} />;
+  return <Rail label={t.nav.menu} homeName={tenant.name} signOut={t.nav.signOut} items={items} lang={{ current: tenantLocale(tenant), label: t.nav.language }} />;
 }
 
 /**
@@ -61,14 +62,17 @@ export async function AppNav() {
  * admin has many items). From lg: a white sidebar on the left with the brand mark, the school name
  * and a labelled link per page; Sign out at the bottom. One nav element for every size.
  */
-function Rail({ label, homeName, signOut, items }: {
+function Rail({ label, homeName, signOut, items, lang }: {
   label: string; homeName: string; signOut: string; items: NavItem[];
+  /** EN/SO switch, on school domains only (the platform console is English). */
+  lang?: { current: Locale; label: string };
 }) {
   return (
     <>
       <header className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
         <BrandMark className="size-7 shrink-0" />
         <span className="truncate font-display text-lg font-extrabold">{homeName}</span>
+        {lang && <LangSwitch current={lang.current} label={lang.label} className="ml-auto inline-flex" />}
       </header>
       <nav aria-label={label}
         className="app-rail fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 overflow-x-auto border-t border-slate-200 bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden lg:inset-y-0 lg:right-auto lg:w-64 lg:flex-col lg:gap-1 lg:overflow-x-visible lg:overflow-y-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-6">
@@ -77,7 +81,8 @@ function Rail({ label, homeName, signOut, items }: {
           <span className="min-w-0 truncate font-display text-lg leading-tight font-extrabold text-slate-900">{homeName}</span>
         </Link>
         <NavLinks items={items} />
-        <form action="/logout" method="post" className="shrink-0 lg:mt-auto lg:border-t lg:border-slate-200 lg:pt-3">
+        {lang && <LangSwitch current={lang.current} label={lang.label} className="mt-auto mb-2 hidden self-start lg:inline-flex" />}
+        <form action="/logout" method="post" className={`shrink-0 ${lang ? "" : "lg:mt-auto "}lg:border-t lg:border-slate-200 lg:pt-3`}>
           <button type="submit" className="flex h-full min-h-12 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]">
             <Icon name="signOut" className="size-[22px] shrink-0" />
             <span>{signOut}</span>

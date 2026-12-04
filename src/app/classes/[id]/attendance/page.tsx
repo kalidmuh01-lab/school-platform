@@ -6,15 +6,15 @@ import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { fetchAll } from "@/lib/paging";
-import { saveAttendance } from "../../actions";
 import { AllPresentButton } from "./all-present";
+import { AttendanceForm } from "./attendance-form";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
 export default async function AttendancePage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ date?: string; error?: string; saved?: string }>;
 }) {
-  const { supabase, tenant } = await requireAccess();
+  const { supabase, tenant, userId } = await requireAccess();
   if (tenant.kind !== "school") redirect("/dashboard");
   const t = getDictionary(tenantLocale(tenant));
   const { id } = await params;
@@ -65,9 +65,10 @@ export default async function AttendancePage({ params, searchParams }: {
         <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</button>
       </form>
       {students.length === 0 ? <p className="text-slate-600">{t.classes.noStudents}</p> : (
-        <form id="attendance-form" action={saveAttendance} className="flex flex-col gap-2">
-          <input type="hidden" name="classId" value={id} />
-          <input type="hidden" name="date" value={day} />
+        <AttendanceForm id="attendance-form" classId={id} day={day} userId={userId} texts={{
+          offlineSaved: t.classes.offlineSaved, offlineWaiting: t.classes.offlineWaiting,
+          offlineSent: t.classes.offlineSent, sending: t.classes.sending, error: t.classes.error,
+        }}>
           {students.map((s) => (
             <fieldset key={s.id} className="flex flex-col gap-2 rounded-3xl bg-slate-50 p-3 pl-4 sm:flex-row sm:items-center sm:justify-between">
               <legend className="sr-only">{s.last_name}, {s.first_name}</legend>
@@ -87,7 +88,7 @@ export default async function AttendancePage({ params, searchParams }: {
           <div className="sticky bottom-24 z-10 mt-2 flex justify-end lg:bottom-4">
             <button type="submit" className="bg-primary min-h-12 w-full font-bold text-white shadow-sm sm:w-auto">{t.classes.saveAttendance}</button>
           </div>
-        </form>
+        </AttendanceForm>
       )}
     </main>
   );

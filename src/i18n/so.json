@@ -353,7 +353,8 @@
     "signOut": "Ka bax",
     "menu": "Liiska guud",
     "yearEnd": "Xiritaanka sannadka",
-    "dataExport": "Soo dejiso xogta"
+    "dataExport": "Soo dejiso xogta",
+    "language": "Luqadda"
   },
   "legal": {
     "common": {
@@ -734,6 +735,10 @@
     "pages": "Bogagga",
     "allPresent": "Dhammaan way joogaan",
     "saveAttendance": "Kaydi xaadiriska",
+    "offlineSaved": "Ma jiro shabakad. Xaadiriska waxaa lagu kaydiyay taleefankan, waxaana la diri doonaa marka shabakaddu soo noqoto.",
+    "offlineWaiting": "({n} kayd ayaa sugaya.)",
+    "offlineSent": "Xaadiriskii taleefanka lagu kaydiyay waa la diray.",
+    "sending": "Waa la dirayaa...",
     "myClasses": "Fasalladayda",
     "otherClasses": "Fasallada kale ee dugsiga",
     "studentCount": "{n} arday",

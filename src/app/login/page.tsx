@@ -9,6 +9,7 @@ import { rootDomain } from "@/lib/env";
 import { LAST_SCHOOL_COOKIE, parseSchoolSlug, requestOrigin, schoolAddress, schoolLoginUrl } from "@/lib/find-school";
 import { requestHost } from "@/lib/host";
 import { tenantLocale } from "@/lib/tenant";
+import { LangSwitch } from "@/components/LangSwitch";
 import { getTenant } from "@/lib/tenant-server";
 
 const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out", "too_many"] as const;
@@ -76,6 +77,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               <p className="font-display text-lg font-black text-slate-900">{title}</p>
               {address && <p className="truncate text-[13px] text-slate-600">{address}</p>}
             </div>
+            {isSchool && <LangSwitch current={tenantLocale(tenant)} label={t.nav.language} className="ml-auto inline-flex" />}
           </div>
           <h1 className="hero-title font-display text-[32px] font-black text-slate-900">{l.title}</h1>
           {asLine && <p className="-mt-3 text-sm font-bold text-primary">{asLine}</p>}

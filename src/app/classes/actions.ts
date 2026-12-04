@@ -62,13 +62,14 @@ function enrolledIds(supabase: Awaited<ReturnType<typeof schoolCtx>>["supabase"]
 
 const ATTENDANCE = ["present", "absent", "late", "excused"] as const;
 
-export async function saveAttendance(formData: FormData): Promise<void> {
+/** Writes the attendance form for the domain's school; RLS decides who may write. */
+async function writeAttendance(formData: FormData): Promise<{ classId: string | null; day: string | null; error: "invalid_input" | "list_cut" | "forbidden" | null }> {
   const { supabase, tenant, userId } = await schoolCtx();
   const classId = id(formData, "classId");
   const day = date(formData, "date");
-  if (!classId || !day) redirect("/classes?error=invalid_input");
+  if (!classId || !day) return { classId, day, error: "invalid_input" };
   const { rows: enrolled, cut, error: readError } = await enrolledIds(supabase, classId);
-  if (readError || cut) redirect(`/classes/${classId}/attendance?date=${day}&error=${cut ? "list_cut" : "forbidden"}`);
+  if (readError || cut) return { classId, day, error: cut ? "list_cut" : "forbidden" };
   const rows = enrolled.flatMap(({ student_id }) => {
     const status = String(formData.get(`s_${student_id}`) ?? "");
     return (ATTENDANCE as readonly string[]).includes(status)
@@ -78,7 +79,16 @@ export async function saveAttendance(formData: FormData): Promise<void> {
   const { error } = rows.length
     ? await supabase.from("attendance_records").upsert(rows, { onConflict: "student_id,class_id,date" })
     : { error: null };
-  redirect(`/classes/${classId}/attendance?date=${day}&${error ? "error=forbidden" : "saved=1"}`);
+  return { classId, day, error: error ? "forbidden" : null };
+}
+
+/**
+ * Offline-aware save (attendance-form.tsx): returns instead of redirecting, so the page can tell
+ * "saved" from "no signal" (the call itself throws) and keep the marks on the phone in that case.
+ */
+export async function saveAttendanceNow(formData: FormData): Promise<{ ok: boolean; error?: string }> {
+  const { error } = await writeAttendance(formData);
+  return error ? { ok: false, error } : { ok: true };
 }
 
 export async function createAssessment(formData: FormData): Promise<void> {
