@@ -27,6 +27,7 @@ export async function AppNav() {
       <Rail label={t.nav.menu} homeName={t.login.platformAdmin} signOut={t.nav.signOut} items={[
         { href: "/dashboard", label: t.nav.home, icon: "home" },
         { href: "/platform/schools", label: t.platform.nav.schools, icon: "school" },
+        { href: "/platform/affiliates", label: t.affiliates.nav, icon: "people" },
         { href: "/platform/errors", label: t.platform.nav.errors, icon: "alert" },
       ]} />
     );
