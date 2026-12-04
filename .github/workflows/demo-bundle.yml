@@ -1,10 +1,10 @@
 name: Demo bundle
 
-# Builds a standalone server bundle of the mvp branch for the staging demo. Uses only the
+# Builds a standalone server bundle of the main branch for the staging demo. Uses only the
 # public Supabase URL and anon key (repo variables). No secrets are baked in.
 on:
   push:
-    branches: [mvp]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
