@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/Icon";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PoweredBy } from "@/components/marketing/Brand";
 import { FindSchool } from "@/components/marketing/FindSchool";
 import { getDictionary } from "@/i18n";
@@ -108,6 +109,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               <p className="mt-2 text-sm text-slate-700">{l.helpStaffText}</p>
             </details>
           </section>
+          <LegalLinks t={t} docs={["privacy", "terms"]} />
         </div>
         <div className="mt-7 lg:hidden">
           <PoweredBy label={l.poweredBy} name={t.app.title} />
