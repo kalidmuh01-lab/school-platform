@@ -19,3 +19,9 @@ Keep it short. Overwrite the "Now" block; add history lines at the top of "Log".
 (Written by the reviewer when it continues a task during a quota pause. Builder: read this first.)
 
 ## Log
+
+## 2026-12-04: branches renamed (Kayo's decision)
+- `mvp` renamed to `main` = production branch (Vercel Production). Default branch = `main`. No more `mvp`.
+- Old docs `main` renamed to `handoff` (STATUS/PLAN/REVIEW/HANDOFF live here now).
+- Flow from now: feature branch -> CI green + tested in staging (Supabase dytqlygpswunvrathbiq) -> merge to `main` -> Vercel Production.
+- Production gets a NEW, clean Supabase project (no demo data). Staging stays for tests.
