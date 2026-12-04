@@ -1,79 +1,116 @@
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/Icon";
+import { PoweredBy } from "@/components/marketing/Brand";
+import { FindSchool } from "@/components/marketing/FindSchool";
 import { getDictionary } from "@/i18n";
+import { rootDomain } from "@/lib/env";
+import { LAST_SCHOOL_COOKIE, parseSchoolSlug, requestOrigin, schoolAddress, schoolLoginUrl } from "@/lib/find-school";
+import { requestHost } from "@/lib/host";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 
 const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out", "too_many"] as const;
 type ErrorKey = (typeof ERRORS)[number];
+/** ?as=... from the school's welcome page: opens the matching help item. Other values are ignored. */
+const AS = ["parent", "teacher", "staff"] as const;
+type As = (typeof AS)[number];
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+type Search = Promise<{ error?: string; as?: string }>;
+
+export default async function LoginPage({ searchParams }: { searchParams: Search }) {
   const tenant = await getTenant();
-  if (tenant.kind === "root" || tenant.kind === "unknown") notFound();
+  if (tenant.kind === "unknown") notFound();
   const t = getDictionary(tenantLocale(tenant));
-  const raw = (await searchParams).error;
-  const error = ERRORS.find((e): e is ErrorKey => e === raw);
-  const title = tenant.kind === "school" ? tenant.name : t.login.platformAdmin;
+  const sp = await searchParams;
+
+  if (tenant.kind === "root") {
+    // Step 1 on the platform domain: find your school. The remembered school is re-validated.
+    const root = rootDomain();
+    const slug = parseSchoolSlug((await cookies()).get(LAST_SCHOOL_COOKIE)?.value);
+    const recent = slug
+      ? { address: schoolAddress(slug, root), href: schoolLoginUrl(slug, root, requestOrigin(await headers())) }
+      : null;
+    return <FindSchool t={t} rootDomain={root} error={sp.error === "address"} recent={recent} />;
+  }
+
+  const error = ERRORS.find((e): e is ErrorKey => e === sp.error);
+  const as = AS.find((a): a is As => a === sp.as);
+  const isSchool = tenant.kind === "school";
+  const title = isSchool ? tenant.name : t.login.platformAdmin;
+  // The address shown under the name is the host this page was opened on (display only).
+  const address = requestHost(await headers());
+  const initial = Array.from(title.trim())[0]?.toUpperCase() ?? "";
 
   const l = t.login;
-  const field = "rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-base font-normal focus:border-primary focus:bg-white";
+  const asLine = as === "parent" ? l.asParent : as === "teacher" ? l.asTeacher : as === "staff" ? l.asStaff : null;
+  const field = "h-14 rounded-2xl border-2 border-primary bg-paper px-[18px] text-[17px] font-semibold text-slate-900 focus:bg-white";
+  const badge = (size: string, text: string) =>
+    isSchool ? (
+      <span aria-hidden="true" className={`flex shrink-0 items-center justify-center bg-(--color-primary) font-display font-black text-white ${size} ${text}`}>{initial}</span>
+    ) : (
+      <BrandMark className={`shrink-0 ${size.replace(/rounded-\S+/, "")}`} />
+    );
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      {/* Brand side (from lg): warm welcome with the brand mark. Decorative shapes only. */}
-      <section aria-hidden className="relative hidden overflow-hidden bg-primary-tint lg:flex lg:flex-col lg:justify-between lg:p-12">
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      {/* Brand side (from lg): the school's own welcome. */}
+      <section aria-hidden="true" className="hidden bg-primary-tint p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
-          <BrandMark className="size-12" />
-          <span className="font-display text-2xl font-black text-slate-900">{title}</span>
+          {badge("size-12 rounded-[14px]", "text-[22px]")}
+          <span className="font-display text-[22px] font-black text-slate-900">{title}</span>
         </div>
-        <div className="relative z-10 flex max-w-md flex-col gap-4">
-          <p className="font-display text-5xl font-black leading-tight text-primary-dark">{l.welcome}</p>
-          <p className="text-lg text-slate-700">{l.tagline}</p>
+        <div className="flex flex-col gap-4">
+          <p className="font-display text-[52px] leading-tight font-black text-primary-dark">{l.welcome}</p>
+          <p className="max-w-[460px] text-lg text-slate-700">{isSchool ? l.taglineSchool.replace("{school}", title) : l.tagline}</p>
         </div>
-        <span className="absolute -right-24 -bottom-24 size-96 rounded-full bg-amber-300/60" />
-        <span className="absolute -right-6 bottom-32 size-40 rounded-full bg-primary/15" />
-        <span className="absolute right-40 -bottom-10 size-28 rounded-full bg-green-300/60" />
+        <PoweredBy label={l.poweredBy} name={t.app.title} />
       </section>
 
-      <div className="flex flex-col justify-center gap-6 px-5 py-10 sm:px-10">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-          <div className="flex items-center gap-3 lg:hidden">
-            <BrandMark className="size-10" />
-            <span className="font-display text-xl font-black">{title}</span>
+      <div className="flex flex-col items-center px-4 pt-14 pb-10 lg:justify-center lg:px-10">
+        <div className="flex w-full max-w-[460px] flex-col gap-5 rounded-[28px] bg-white p-6 shadow-[0_1px_3px_rgb(0_0_0/0.06)] sm:p-9">
+          <div className="flex items-center gap-3">
+            {badge("size-11 rounded-xl", "text-xl")}
+            <div className="min-w-0">
+              <p className="font-display text-lg font-black text-slate-900">{title}</p>
+              {address && <p className="truncate text-[13px] text-slate-600">{address}</p>}
+            </div>
           </div>
-          <div className="flex flex-col gap-1">
-            <p className="font-semibold text-slate-600"><span className="lg:hidden">{l.welcome} · </span>{title}</p>
-            <h1 className="hero-title font-display text-4xl font-black">{l.title}</h1>
-          </div>
+          <h1 className="hero-title font-display text-[32px] font-black text-slate-900">{l.title}</h1>
+          {asLine && <p className="-mt-3 text-sm font-bold text-primary">{asLine}</p>}
           {error && (
             <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800">
               {l.errors[error]}
             </p>
           )}
-          <form action="/login/submit" method="post" className="flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgb(34_48_47/0.06)] sm:p-8">
-            <label className="flex flex-col gap-1.5 text-sm font-bold">
+          <form action="/login/submit" method="post" className="flex flex-col gap-5">
+            <label className="flex flex-col gap-2 text-[15px] font-bold text-slate-900">
               {l.email}
               <input name="email" type="email" autoComplete="email" required maxLength={320} className={field} />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-bold">
+            <label className="flex flex-col gap-2 text-[15px] font-bold text-slate-900">
               {l.password}
               <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={field} />
             </label>
-            <button type="submit" className="bg-primary mt-2 min-h-12 text-base font-bold text-white">
+            <button type="submit" className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
               {l.submit}
             </button>
           </form>
-          <section aria-labelledby="help-h" className="flex flex-col gap-2 px-1">
-            <h2 id="help-h" className="font-sans text-sm font-semibold text-slate-600">{l.help}</h2>
-            <details className="group rounded-2xl bg-white px-4 py-3">
+          <a href="/login/forgot" className="-mt-1 self-start text-[15px] font-bold text-primary">{l.forgotLink}</a>
+          <section aria-labelledby="help-h" className="flex flex-col gap-2">
+            <h2 id="help-h" className="font-sans text-[15px]! font-bold text-primary">{l.help}</h2>
+            <details open={as === "parent"} className="rounded-2xl bg-paper px-4 py-3">
               <summary className="cursor-pointer font-bold text-primary-dark">{l.helpParent}</summary>
               <p className="mt-2 text-sm text-slate-700">{l.helpParentText}</p>
             </details>
-            <details className="group rounded-2xl bg-white px-4 py-3">
+            <details open={as === "teacher" || as === "staff"} className="rounded-2xl bg-paper px-4 py-3">
               <summary className="cursor-pointer font-bold text-primary-dark">{l.helpStaff}</summary>
               <p className="mt-2 text-sm text-slate-700">{l.helpStaffText}</p>
             </details>
           </section>
+        </div>
+        <div className="mt-7 lg:hidden">
+          <PoweredBy label={l.poweredBy} name={t.app.title} />
         </div>
       </div>
     </main>

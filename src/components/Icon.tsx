@@ -31,14 +31,31 @@ export function Icon({ name, className = "size-6" }: { name: IconName; className
   );
 }
 
+const MARK_D = "M990 770H830A435 435 0 0 0 395 1205A435 435 0 0 0 830 1640A435 435 0 0 0 1265 1205V298A222 217 0 0 0 1043 515V1205A213 213 0 0 1 830 1418A213 213 0 0 1 617 1205A213 213 0 0 1 830 992H990Z";
+const MARK_I = "M1340 1645V826A218 324 0 0 1 1558 1150V1645Z";
+
 /** The Darilmi mark: the letters d and i, the i-dot in sand (the light of knowledge). Decorative (the name is beside it). */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 1932 1932" className={className}>
       <rect width="1932" height="1932" rx="420" fill="var(--color-primary)" />
-      <path fill="#fff" d="M990 770H830A435 435 0 0 0 395 1205A435 435 0 0 0 830 1640A435 435 0 0 0 1265 1205V298A222 217 0 0 0 1043 515V1205A213 213 0 0 1 830 1418A213 213 0 0 1 617 1205A213 213 0 0 1 830 992H990Z" />
-      <path fill="#fff" d="M1340 1645V826A218 324 0 0 1 1558 1150V1645Z" />
+      <path fill="#fff" d={MARK_D} />
+      <path fill="#fff" d={MARK_I} />
       <circle cx="1448" cy="680" r="128" fill="var(--color-amber-300)" />
+    </svg>
+  );
+}
+
+/**
+ * The same d and i without the tile, for dark backgrounds and small "powered by" lines.
+ * The letters take the text colour (currentColor), the dot is gold. Decorative.
+ */
+export function BrandGlyph({ className = "size-8" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="330 240 1290 1460" className={className}>
+      <path fill="currentColor" d={MARK_D} />
+      <path fill="currentColor" d={MARK_I} />
+      <circle cx="1448" cy="680" r="128" fill="var(--color-gold)" />
     </svg>
   );
 }
