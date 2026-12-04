@@ -75,10 +75,11 @@ export function AttendanceForm({ id, classId, day, userId, texts, children }: {
         if (r) r.checked = true;
       }
     }
-    void flush();
+    // Sent after this render, not inside the effect (flush updates state).
+    const first = setTimeout(() => void flush(), 0);
     const onOnline = () => void flush();
     window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
+    return () => { clearTimeout(first); window.removeEventListener("online", onOnline); };
   }, [userId, classId, day, flush]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -95,7 +96,6 @@ export function AttendanceForm({ id, classId, day, userId, texts, children }: {
     if (r === "ok") {
       setState("idle");
       router.replace(`/classes/${classId}/attendance?date=${day}&saved=1`);
-      router.refresh();
       return;
     }
     setWaiting(pendingKeys().length);

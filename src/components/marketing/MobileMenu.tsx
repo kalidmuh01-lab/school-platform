@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export type MenuLink = { href: string; label: string };
 
 /** Phone menu for the platform website: a real button with aria-expanded; Escape closes it. */
-export function MobileMenu({ links, demo, openLabel, closeLabel, navLabel }: {
+export function MobileMenu({ links, demo, openLabel, closeLabel, navLabel, extra }: {
   links: MenuLink[];
   demo: MenuLink;
   openLabel: string;
   closeLabel: string;
   navLabel: string;
+  /** Shown under the links (the EN/SO switch). */
+  extra?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -53,6 +55,7 @@ export function MobileMenu({ links, demo, openLabel, closeLabel, navLabel }: {
             </li>
           ))}
         </ul>
+        {extra && <div className="mt-4">{extra}</div>}
         <a href={demo.href} className="mt-4 block rounded-full bg-gold py-3.5 text-center text-base font-extrabold text-hero no-underline">
           {demo.label}
         </a>

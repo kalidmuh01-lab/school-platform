@@ -70,3 +70,10 @@ describe("withLocaleChoice", () => {
     expect(withLocaleChoice({ kind: "admin" }, "so")).toEqual({ kind: "admin" });
   });
 });
+
+describe("withLocaleChoice on the platform website", () => {
+  it("lets a visitor pick Somali; English stays the default", () => {
+    expect(withLocaleChoice({ kind: "root" }, "so")).toEqual({ kind: "root", locale: "so" });
+    expect(withLocaleChoice({ kind: "root" }, undefined)).toEqual({ kind: "root" });
+  });
+});

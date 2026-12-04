@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Dictionary } from "@/i18n";
+import { getDictionary, type Dictionary } from "@/i18n";
+import { LangSwitch } from "@/components/LangSwitch";
 import { HeaderLogo } from "./Brand";
 import { demoHref } from "./config";
 import { MobileMenu, type MenuLink } from "./MobileMenu";
@@ -24,6 +25,9 @@ export function SiteHeader({ t, rootDomain }: { t: Dictionary; rootDomain: strin
   const n = t.marketing.nav;
   const links = siteLinks(t);
   const demo = { href: demoHref(rootDomain, t.marketing.whatsapp.demoMessage), label: n.bookDemo };
+  // The page already picked its language (cookie or ?lang=); the dictionaries are shared objects.
+  const current = t === getDictionary("so") ? "so" : "en";
+  const lang = (cls: string) => <LangSwitch dark current={current} label={t.nav.language} className={cls} />;
   return (
     <header className="absolute inset-x-0 top-0 z-20 border-b border-white/8">
       <div className="mx-auto flex h-[72px] w-full max-w-[75rem] items-center justify-between gap-6 px-5 sm:px-8 lg:h-[84px] xl:px-0">
@@ -38,6 +42,7 @@ export function SiteHeader({ t, rootDomain }: { t: Dictionary; rootDomain: strin
           </ul>
         </nav>
         <div className="flex items-center gap-2.5 lg:gap-3.5">
+          {lang("hidden lg:inline-flex")}
           <Link href="/login" className="rounded-full border-[1.5px] border-white/35 bg-transparent px-3.5 py-2 text-sm font-bold text-white no-underline hover:border-white lg:px-[22px] lg:py-[11px] lg:text-base">
             {n.logIn}
           </Link>
@@ -45,7 +50,7 @@ export function SiteHeader({ t, rootDomain }: { t: Dictionary; rootDomain: strin
             {demo.label}
           </a>
           <div className="lg:hidden">
-            <MobileMenu links={links} demo={demo} openLabel={n.openMenu} closeLabel={n.closeMenu} navLabel={n.main} />
+            <MobileMenu links={links} demo={demo} openLabel={n.openMenu} closeLabel={n.closeMenu} navLabel={n.main} extra={lang("inline-flex")} />
           </div>
         </div>
       </div>

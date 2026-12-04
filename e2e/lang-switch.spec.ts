@@ -27,3 +27,11 @@ test("the login page of a school has the switch too", async ({ page }) => {
   await page.getByRole("button", { name: "EN" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 });
+
+test("the public website has the switch, in the phone menu and on desktop", async ({ page }, info) => {
+  await page.goto(at("localhost", "/"));
+  if (info.project.name === "phone") await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "SO" }).filter({ visible: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "so");
+  await expect(page.getByRole("link", { name: "Qiimaha" }).first()).toBeAttached();
+});

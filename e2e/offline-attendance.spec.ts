@@ -4,8 +4,9 @@ import { at, login } from "./helpers/auth";
 // Bravo is a Somali school, so the UI text below is Somali.
 // Offline attendance: a save without signal stays on the phone and is sent when the signal returns.
 test("attendance saved without signal is kept on the phone and sent when the signal returns", async ({ page, context }, info) => {
-  // A day outside every term, one per project, so the runs do not touch each other or other tests.
-  const day = info.project.name === "phone" ? "2024-01-06" : "2024-01-13";
+  // A past Sunday inside Bravo's 2026 school year but between terms (the database refuses days
+  // outside the year), one per project, so the runs do not touch each other or other tests.
+  const day = info.project.name === "phone" ? "2026-04-12" : "2026-04-19";
   await login(page, "bravo.localhost", "teacher.bravo");
   await page.goto(at("bravo.localhost", "/classes"));
   await page.getByRole("link", { name: /Blue/ }).click();
@@ -27,7 +28,7 @@ test("attendance saved without signal is kept on the phone and sent when the sig
 });
 
 test("an online save still works and shows Saved", async ({ page }, info) => {
-  const day = info.project.name === "phone" ? "2024-01-20" : "2024-01-27";
+  const day = info.project.name === "phone" ? "2026-04-26" : "2026-04-05";
   await login(page, "bravo.localhost", "teacher.bravo");
   await page.goto(at("bravo.localhost", "/classes"));
   await page.getByRole("link", { name: /Blue/ }).click();
