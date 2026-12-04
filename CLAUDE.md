@@ -181,7 +181,8 @@ Run with Playwright against the running app, using several school subdomains (fo
 ### 9.5 Scale
 
 - Lists are always paged on the server. Never load a whole school at once.
-- A load-test seed creates at least 1,000 schools and 500,000 students. Key queries run under RLS are checked with `EXPLAIN ANALYZE` and must use indexes.
+- Size (owner decision 2026-12-04): goal 30 schools, hard ceiling 100 schools and about 100,000 students. The platform is not built for more.
+- A load-test seed creates 100 schools and 100,000 students. Key queries run under RLS are checked with `EXPLAIN ANALYZE` and must use indexes.
 
 ## 10. Build order
 

@@ -22,6 +22,7 @@ Status values: todo, doing, review, done, blocked.
 
 ## Week 49, from 2026-12-04 (current plan, read this first)
 Goal: the owner can show Darilmi on darilmi.com (test version, fake data), then pilot with one free school.
+Owner decision 2026-12-04: size goal 30 schools, ceiling 100 schools / 100,000 students. No new features until a school has signed (tasks 7 and 8 wait). Test rules: HANDOFF.md "Owner decisions".
 Base branch for all tasks: `feat/ui-brand-hav`. One task per session, in order. Context: HANDOFF.md "START HERE".
 
 | # | Task | Owner | Status | Done when |
@@ -32,8 +33,8 @@ Base branch for all tasks: `feat/ui-brand-hav`. One task per session, in order. 
 | 4 | Merge `feat/ui-brand-hav` into `mvp` (owner or reviewer only, after task 3 is green) | builder (owner delegated) | done | mvp = brand UI |
 | 5 | Test version on darilmi.com: Vercel project (Hobby, test only) linked to the repo; env from the Supabase **staging** project; PLATFORM_ROOT_DOMAIN=darilmi.com; CRON_SECRET; nameservers of darilmi.com moved to Vercel (owner, guided) for `*.darilmi.com`; staging gets migrations 20261203100000, 110000, 120000 (Somali), 130000 (affiliates); school_domains rows like alpha.darilmi.com | owner + claude | todo | owner opens alpha.darilmi.com on the phone |
 | 6 | Somali follow-ups: Somali wording for grading_levels.label_so (migration); import column aliases are still Swahili (src/lib/import/columns.ts) -> Somali; native Somali reader checks docs/translations/glossary.md | claude + owner | todo | merged, parity test green |
-| 7 | Product gaps for the pilot: edit a student and move them between classes; re-enable a disabled person; comment per student on grade entry (needs a change in saveResults); in-app MFA reset for a school admin | claude | todo | one branch each, tests first |
-| 8 | Later gaps: timetable pages, logo upload and logo on report cards, affiliate portal pages, school templates (Kenya CBC / Madrasa / Custom) checked with schools | claude | todo | one branch each |
+| 7 | Product gaps for the pilot: edit a student and move them between classes; re-enable a disabled person; comment per student on grade entry (needs a change in saveResults); in-app MFA reset for a school admin | claude | blocked (waits for contract) | one branch each, tests first |
+| 8 | Later gaps: timetable pages, logo upload and logo on report cards, affiliate portal pages, school templates (Kenya CBC / Madrasa / Custom) checked with schools | claude | blocked (waits for contract) | one branch each |
 | 9 | Before the first real school: owner answers HANDOFF.md "Open questions"; CLAUDE.md scope update (billing/affiliates); lawyer reads the legal pages; ODPC; production Supabase (region, paid plan, backups, restore drill); email sender; Vercel Pro; CI spending limit; REQUIRE_ADMIN_MFA on; human security test (CLAUDE.md section 14) | owner | todo | checklist in docs/pilot-readiness.md all done |
 
 ## Week 49 (2026-12-03 to 2026-12-06), earlier plan (history)

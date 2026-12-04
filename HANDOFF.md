@@ -28,6 +28,9 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-04 05:50 
 - Testing is on the owner's PC with `localhost` for now (the owner's router blocks nip.io). Mobile testing comes later on darilmi.com.
 - 2026-12-04: repo made **public** (owner decision) so GitHub Actions minutes are free. Checked before: no secrets in the whole git history, workflows use no secrets. Never commit secrets or real data (repo is public).
 - 2026-12-04: test only what matters: run the suites for the parts a change touches (plus security/RLS tests when auth, RLS or migrations change). No full heavy runs for small UI changes. Heavy suites (pgTAP, Playwright) run on GitHub Actions, not on the build server.
+- 2026-12-04: **size**: goal 30 schools, ceiling 100 schools and about 100,000 students, never more (CLAUDE.md 9.5 updated by owner decision). The full load test (R6) is 100 schools / 100,000 students, not 1,000 / 500,000. The CI load test (50 / 50,000) already covers half of it.
+- 2026-12-04: **scope freeze until a contract**: build no new features (PLAN.md tasks 7 and 8) until a school has signed and the owner knows how it works. Only work that helps show the product: darilmi.com test version, Somali fixes, the owner's change list.
+- 2026-12-04: **when to run which tests**: pgTAP (RLS) on every change to migrations, RLS, auth or access. Playwright only before a merge into `mvp`, not on every small UI push. Never repeat a full run that is already green on the same commit.
 
 ### Open questions for the owner (do not decide them yourself)
 1. Data region: Supabase has no Africa region; Kenya rules may require some data in Kenya. Ask a lawyer **before** creating the production project (region cannot change).
