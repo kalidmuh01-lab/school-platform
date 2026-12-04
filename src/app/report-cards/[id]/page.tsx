@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
-import { loadCard } from "@/lib/report-cards";
+import { Icon } from "@/components/Icon";
+import { FIELD, Initials, LevelPill, Notice, Pill, PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
+import { loadCard, type CardResult } from "@/lib/report-cards";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
+import { canEdit, myAssignments } from "@/lib/class-access";
 import { publishCard, saveComment, unpublishCard } from "../actions";
 
 const DONE = ["saved", "published", "unpublished"] as const;
@@ -14,7 +17,7 @@ export default async function ReportCardPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string; error?: string }>;
 }) {
-  const { supabase, tenant, roles } = await requireAccess();
+  const { supabase, tenant, roles, userId } = await requireAccess();
   if (tenant.kind !== "school") redirect("/dashboard");
   const locale = tenantLocale(tenant);
   const t = getDictionary(locale);
@@ -31,66 +34,111 @@ export default async function ReportCardPage({ params, searchParams }: {
   const done = DONE.find((d) => d === sp.done);
   const error = ERRORS.find((e) => e === sp.error);
   const isAdmin = roles.includes("school_admin");
-  // Staff see the forms; the database decides if this teacher may change this card.
-  const isStaff = isAdmin || roles.includes("teacher");
+  const isTeacher = roles.includes("teacher");
   const r = t.reportCards;
 
+  // Display only: show the comment form to admins and to teachers with edit access to the
+  // student's class in this term's year, never in an archived year. The database decides the write.
+  const { data: term } = await supabase.from("terms").select("academic_year_id, academic_years(status)")
+    .eq("school_id", tenant.schoolId).eq("id", card.term_id).maybeSingle();
+  const yearStatus = (Array.isArray(term?.academic_years) ? term.academic_years[0] : term?.academic_years)?.status;
+  const archived = Boolean(term) && yearStatus !== "active";
+  let teacherCanEdit = false;
+  if (isTeacher && !isAdmin && term) {
+    const { data: enr } = await supabase.from("enrollments").select("class_id")
+      .eq("school_id", tenant.schoolId).eq("student_id", card.student_id).eq("academic_year_id", term.academic_year_id).limit(20);
+    const classIds = (enr ?? []).map((e) => e.class_id);
+    const mine = await myAssignments(supabase, tenant.schoolId, userId, classIds);
+    teacherCanEdit = classIds.some((c) => canEdit(mine, c));
+  }
+  const canComment = !archived && card.status === "draft" && (isAdmin || teacherCanEdit);
+
+  // Levels per subject, subjects in alphabetical order (the printed card groups them the same way).
+  const bySubject = new Map<string, CardResult[]>();
+  for (const x of results) {
+    const key = x.assessments?.subjects?.name ?? "-";
+    bySubject.set(key, [...(bySubject.get(key) ?? []), x]);
+  }
+  const subjects = [...bySubject.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const label = (l: { label_en: string; label_sw: string }) => (locale === "sw" ? l.label_sw : l.label_en);
+  const published = card.status === "published";
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 p-4 sm:p-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-slate-600">{tenant.name}</p>
-        <h1 className="text-2xl font-semibold">{r.title}: {card.students?.first_name} {card.students?.last_name}</h1>
-        <p className="text-sm text-slate-700">
-          {card.students?.admission_number} · {card.terms?.academic_years?.name} · {r.term} {card.terms?.number}
-          {" · "}<span data-testid="card-status">{r.statuses[card.status]}</span>
-        </p>
-      </header>
-      {cut && <p role="status" className="rounded bg-amber-50 p-2 text-amber-900">{t.classes.listCut}</p>}
-      {done && <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900">{r.done[done]}</p>}
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{r.errors[error]}</p>}
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{r.results}</h2>
-        {results.length ? (
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-slate-300"><th className="py-2">{r.subject}</th><th>{r.assessment}</th><th>{r.level}</th></tr></thead>
-            <tbody>
-              {results.map((x) => (
-                <tr key={x.id} className="border-b border-slate-200">
-                  <td className="py-2">{x.assessments?.subjects?.name ?? "-"}</td>
-                  <td>{x.assessments?.title ?? "-"}</td>
-                  <td>{x.grading_levels ? `${x.grading_levels.code} (${locale === "sw" ? x.grading_levels.label_sw : x.grading_levels.label_en})` : "-"}</td>
-                </tr>
+    <main className="mx-auto flex max-w-3xl flex-col gap-5 p-4 sm:p-6">
+      <Link href={`/students/${card.student_id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {r.back}</Link>
+      {cut && <Notice tone="warn" role="status">{t.classes.listCut}</Notice>}
+      {done && <Notice tone="good" role="status">{r.done[done]}</Notice>}
+      {error && <Notice tone="bad" role="alert">{r.errors[error]}</Notice>}
+
+      <article aria-labelledby="card-h" className="flex flex-col gap-5 rounded-3xl border-2 border-slate-200 p-5 sm:p-8">
+        <header className="flex flex-col gap-4 border-b border-slate-200 pb-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-wide text-slate-600">{tenant.name}</p>
+            <Pill tone={published ? "good" : "warn"} testId="card-status">{r.statuses[card.status]}</Pill>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:block"><Initials first={card.students?.first_name ?? ""} last={card.students?.last_name ?? ""} /></span>
+            <div className="flex flex-col gap-1">
+              <h1 id="card-h" className="font-display text-3xl font-black">
+                <span className="sr-only">{r.title}: </span>{card.students?.first_name} {card.students?.last_name}
+              </h1>
+              <p className="text-slate-600">
+                {r.title} · {card.students?.admission_number} · {card.terms?.academic_years?.name} · {r.term} {card.terms?.number}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <section aria-labelledby="results-h" className="flex flex-col gap-3">
+          <h2 id="results-h" className="font-display text-xl font-extrabold">{r.results}</h2>
+          {subjects.length ? (
+            <ul className="flex flex-col divide-y divide-slate-200">
+              {subjects.map(([subject, rows]) => (
+                <li key={subject} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-4">
+                  <span className="font-bold sm:w-40 sm:shrink-0">{subject}</span>
+                  <ul className="flex flex-1 flex-col gap-2">
+                    {rows.map((x) => (
+                      <li key={x.id} className="flex items-center justify-between gap-3">
+                        <span className="text-slate-700">{x.assessments?.title ?? "-"}</span>
+                        {x.grading_levels
+                          ? <LevelPill code={x.grading_levels.code} label={label(x.grading_levels)} index={x.grading_levels.sort_order - 1} />
+                          : <Pill>–</Pill>}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
               ))}
-            </tbody>
-          </table>
-        ) : <p className="text-slate-600">{r.noResults}</p>}
-      </section>
-      <section className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{r.comment}</h2>
-        {isStaff && card.status === "draft" ? (
-          <form action={saveComment} className="flex flex-col gap-2">
-            <input type="hidden" name="cardId" value={card.id} />
-            <label className="flex flex-col gap-1 text-sm font-medium">{r.edit}
-              <textarea name="comment" defaultValue={card.teacher_comment ?? ""} maxLength={1000} rows={4}
-                className="rounded border border-slate-400 p-2 text-base" /></label>
-            <button type="submit" className="self-start rounded border border-slate-400 px-3 py-2 text-sm">{r.save}</button>
-          </form>
-        ) : <p>{card.teacher_comment || "-"}</p>}
-      </section>
-      <div className="flex flex-wrap gap-2">
-        {card.status === "published" && card.pdf_path && (
-          <a href={`/report-cards/${card.id}/pdf`} className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{r.download}</a>
+            </ul>
+          ) : <p className="text-slate-600">{r.noResults}</p>}
+        </section>
+
+        <section aria-labelledby="comment-h" className="flex flex-col gap-2">
+          <h2 id="comment-h" className="font-display text-xl font-extrabold">{r.comment}</h2>
+          {canComment ? (
+            <form action={saveComment} className="flex flex-col gap-3">
+              <input type="hidden" name="cardId" value={card.id} />
+              <label className="flex flex-col gap-1.5 text-sm font-bold">{r.edit}
+                <textarea name="comment" defaultValue={card.teacher_comment ?? ""} maxLength={1000} rows={4}
+                  className={`${FIELD} py-3`} /></label>
+              <button type="submit" className={`${PILL_OUTLINE} self-start`}>{r.save}</button>
+            </form>
+          ) : <p className="rounded-2xl bg-slate-50 p-4 italic text-slate-800">{card.teacher_comment || "-"}</p>}
+        </section>
+      </article>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {published && card.pdf_path && (
+          <a href={`/report-cards/${card.id}/pdf`} className={PILL_PRIMARY}><Icon name="import" className="size-5" />{r.download}</a>
         )}
-        {isAdmin && card.status === "draft" && (
+        {isAdmin && !archived && card.status === "draft" && (
           <form action={publishCard}><input type="hidden" name="cardId" value={card.id} />
-            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{r.publish}</button></form>
+            <button type="submit" className={`${PILL_PRIMARY} w-full sm:w-auto`}>{r.publish}</button></form>
         )}
-        {isAdmin && card.status === "published" && (
+        {isAdmin && !archived && published && (
           <form action={unpublishCard}><input type="hidden" name="cardId" value={card.id} />
-            <button type="submit" className="rounded border border-slate-400 px-3 py-2 text-sm">{r.unpublish}</button></form>
+            <button type="submit" className={`${PILL_OUTLINE} w-full sm:w-auto`}>{r.unpublish}</button></form>
         )}
       </div>
-      <Link href={`/students/${card.student_id}`} className="text-sm underline">{r.back}</Link>
     </main>
   );
 }
