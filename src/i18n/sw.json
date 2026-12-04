@@ -162,6 +162,224 @@
     "yearEnd": "Funga mwaka",
     "dataExport": "Hamisha data"
   },
+  "legal": {
+    "common": {
+      "langName": "Soomaali",
+      "langCode": "so",
+      "language": "Luqadda",
+      "draft": "Qabyo",
+      "draftNote": "Dukumentigan waa qabyo. Weli ma dhaqan gelin, waana la beddeli karaa.",
+      "lastUpdated": "La cusbooneysiiyay",
+      "contents": "Tusmada",
+      "documents": "Dukumentiyada sharciga"
+    },
+    "privacy": {
+      "title": "Siyaasadda asturnaanta",
+      "summary": "Siyaasaddan waxay sharraxaysaa xogta ay Darilmi hayso, sababta aan u haynno, cidda arki karta iyo doorashooyinka aad leedahay. Darilmi waa madal ay dugsiyadu u isticmaalaan diiwaannada ardayda, imaanshaha, darajooyinka iyo warbixinnada natiijada.",
+      "sections": {
+        "who-we-are": {
+          "title": "Cidda aan nahay",
+          "body": "Darilmi waxaa maamula {company}, {address}, lambarka diiwaangelinta {registration} (\"Darilmi\", \"annaga\").\n\nSiyaasaddani waxay khusaysaa bogga Darilmi ee {website} iyo ciwaan kasta oo dugsi oo madasha ku jira.\n\nArrimaha asturnaanta waxaad nagala soo xiriiri kartaa {privacyEmail}."
+        },
+        "our-role": {
+          "title": "Doorkayaga iyo doorka dugsiga",
+          "body": "Dugsiga isticmaala Darilmi ayaa go'aamiya xogta ardaydiisa, shaqaalihiisa iyo waalidiinta ee la gelinayo madasha iyo sida loo isticmaalayo. Dugsigu waa **maamulaha xogta** (data controller) ee xogtaas.\n\nDarilmi waa **ka-shaqeeyaha xogta** (data processor). Xogtaas waxaan u kaydinnaa oo u maamulnaa oo keliya si aan madasha ugu shaqeysiinno dugsiga, annagoo raacayna tilmaamaha dugsiga oo keliya.\n\nDarilmi waa maamulaha xogta oo keliya xogta ganacsigeeda: xiriirka dadka aan kala shaqayno dugsi kasta, xogta la-hawlgalayaashayada (affiliates), iyo diiwaannada aan u haynno ilaalinta akoonnada iyo madasha.\n\nHaddii aad tahay waalid ama shaqaale oo aad su'aal ka qabto xogtaada ama xogta ilmo, fadlan marka hore la xiriir dugsiga. Waxaan dugsiga ka caawin doonnaa inuu kuu jawaabo."
+        },
+        "what-we-hold": {
+          "title": "Xogta aan haynno",
+          "body": "**Dugsiyada:** magaca dugsiga, ciwaankiisa internetka, astaantiisa (logo), dejimihiisa, fasallada, maaddooyinka, xilliyada waxbarashada iyo jadwalka.\n\n**Shaqaalaha iyo waalidiinta leh akoon:**\n\n- magaca, ciwaanka iimaylka iyo lambarka taleefanka\n- doorka (maamulaha dugsiga, macallin ama waalid) iyo dugsiga ama dugsiyada uu ka tirsan yahay\n- maamulayaasha dugsiga: waxa loo baahan yahay galitaanka laba-tallaabo\n\n**Ardayda** (ardaydu ma laha akoon):\n\n- magaca koowaad iyo kan dambe, taariikhda dhalashada iyo jinsiga\n- lambarka diiwaangelinta, fasalka, barnaamijka iyo xaaladda (tusaale: wax-barta, qalin-jebiyay ama ka tagay)\n- diiwaanka imaanshaha\n- natiijooyinka qiimaynta: heerarka kartida (EE, ME, AE, BE), dhibco ikhtiyaari ah iyo faallooyinka macallinka\n- warbixinnada natiijada, oo ay ku jiraan faylasha PDF\n- waalidiinta ama mas'uuliyiinta ardayga lagu xiray\n\n**La-hawlgalayaasha:** magaca, xiriirka, faahfaahinta lacag-bixinta iyo dugsiyada lagu xiray.\n\n**Diiwaanka dhaqdhaqaaqa:** diiwaan hubin (audit log) oo ka kooban isbeddellada, galitaannada iyo daawashada diiwaannada ardayda, darajooyinka iyo warbixinnada natiijada. Wuxuu muujiyaa cidda wax samaysay iyo goorta.\n\n**Xog farsamo:** shirkadaha madasha martigeliya waxay hayaan diiwaanno ammaan oo muddo gaaban ah, sida ciwaanka IP-ga, nooca biraawsarka iyo waqtiga codsi kasta. Diiwaankayaga khaladaadka wuxuu hayaa oo keliya fariin khalad oo la nadiifiyay, iyadoo laga saaray iimaylada, lambarada iyo furayaasha."
+        },
+        "sources": {
+          "title": "Meesha xogtu ka timaado",
+          "body": "- Dugsiga ayaa geliya inta badan xogta, ama ka soo geliya xaashi xisaabeed (spreadsheet).\n- Xog qaar adiga ayaa na siiya, tusaale ahaan marka aad aqbasho martiqaad oo aad dejiso erayga sirta ah.\n- Xog qaar si toos ah ayaa loo diiwaangeliyaa, tusaale ahaan diiwaanka hubinta iyo diiwaannada ammaanka."
+        },
+        "how-we-use": {
+          "title": "Sida aan u isticmaalno xogta",
+          "body": "Xogta waxaan u isticmaalnaa oo keliya:\n\n- inaan dugsi kasta u shaqeysiinno madasha: diiwaannada, imaanshaha, darajooyinka, jadwalka iyo warbixinnada natiijada\n- inaan dadka u oggolaanno inay si ammaan ah u galaan, oo aan ilaalinno akoonnada\n- inaan waalidiinta tusno xogta carruurtooda oo keliya\n- inaan haynno diiwaanka hubinta, helno khaladaadka, oo aan madasha ka ilaalinno si xun u isticmaalid\n- inaan samayno kayd (backup) oo aan soo celinno haddii ay wax khaldamaan\n- inaan caawimaad bixinno marka dugsi codsado\n- inaan gutno waajibaadkayaga sharci\n\nWaxaan **samaynin**:\n\n- ma iibinno xog shakhsi ah\n- ma muujinno xayaysiis, xogtana uma isticmaalno xayaysiis\n- xogta ardayda uma isticmaalno suuq-geyn\n- xogta hal dugsi lama wadaagno dugsi kale"
+        },
+        "legal-basis": {
+          "title": "Saldhigga sharciga",
+          "body": "Xogta uu dugsigu maamulo, dugsiga ayaa go'aamiya saldhigga sharciga iyadoo la raacayo sharciga khuseeya. Tusaale ahaan wuxuu noqon karaa waajib sharci, heshiiska dugsiga iyo waalidiinta, ama oggolaansho.\n\nArdaydu waa carruur. Meesha uu sharcigu dalbado oggolaanshaha waalidka ama mas'uulka, dugsiga ayaa mas'uul ka ah inuu helo.\n\nXogta aan annagu maamulno, waxaan ku tiirsannahay heshiiskayaga dugsiga ama la-hawlgalaha, danta sharciga ah ee aan u leenahay inaan bixinno adeeg ammaan ah oo la isku hallayn karo, iyo waajibaadkayaga sharci."
+        },
+        "who-can-see": {
+          "title": "Cidda arki karta xogta",
+          "body": "**Gudaha dugsiga**, helitaanku wuxuu ku xiran yahay doorka qof kasta:\n\n- Maamulayaasha dugsigu way arki karaan oo maamuli karaan xogta dugsigooda.\n- Macallimiintu waxay arki karaan oo keliya fasallada uu maamulaha dugsigu u oggolaaday.\n- Waalidiintu waxay arki karaan oo keliya jadwalka, imaanshaha, darajooyinka iyo warbixinnada natiijada ee la daabacay ee carruurtooda. Waxba ma beddeli karaan.\n\nXogta dugsi kasta gaar ayay u kaydsan tahay. Dadka hal dugsi ma arki karaan xogta dugsi kale. Kaydka xogta (database) laftiisa ayaa tan ku dhaqan geliya codsi kasta.\n\n**Shaqaalaha Darilmi** waxay gaari karaan xogta dugsi oo keliya marka loo baahdo in madasha la shaqeysiiyo, caawimaad la bixiyo ama ammaanka la ilaaliyo. Waxay isticmaalaan galitaan laba-tallaabo ah, ficilladoodana waxaa lagu diiwaangeliyaa diiwaanka hubinta.\n\n**Bixiyeyaasha adeegga** (sub-processors) ayaa madasha noo martigeliya:\n\n- Supabase: kaydka xogta, galitaanka, kaydinta faylasha iyo kaydka (backups)\n- Vercel: martigelinta bogga internetka\n\nXogta waxay u isticmaali karaan oo keliya inay adeeggooda noo bixiyaan. Ma isticmaalno adeeg kale oo dibadda ah.\n\n**Hay'adaha dawladda:** xogta waxaan la wadaagnaa hay'adaha oo keliya marka uu sharcigu dalbado. Marka naloo oggol yahay, marka hore dugsiga ayaan u sheegnaa."
+        },
+        "where-stored": {
+          "title": "Meesha xogta lagu kaydiyo",
+          "body": "Madashu waxay ku shaqeysaa kombiyuutarrada Supabase iyo Vercel ee ku yaal {dataRegion}. Tani waxay noqon kartaa meel ka baxsan dalka uu dugsigu ku yaal. Marka xogta loo wareejiyo meel ka baxsan Kenya, waxaan sidaas samaynaa oo keliya iyadoo la raacayo ilaalinta uu dalbado Sharciga Ilaalinta Xogta, 2019 (Data Protection Act, 2019)."
+        },
+        "security": {
+          "title": "Sida aan u ilaalinno xogta",
+          "body": "- Xogta dugsi kasta waa laga sooca xogta dugsiyada kale gudaha kaydka xogta, codsi kastana waxaa lagu hubiyaa doorka uu qofku ku leeyahay dugsigaas.\n- Xogta waa la sir-qariyaa (encrypt) marka ay internetka ku socoto iyo marka la kaydiyo.\n- Maamulayaasha dugsiga iyo shaqaalaha Darilmi waa inay isticmaalaan galitaan laba-tallaabo ah.\n- Qofna oo madasha isticmaala ma beddeli karo, mana tirtiri karo diiwaanka hubinta.\n- Kayd (backup) ayaa la sameeyaa maalin kasta.\n- Tiro yar oo shaqaalaha Darilmi ah ayaa gaari kara nidaamyada, oo keliya marka loo baahdo.\n\nHaddii jebin ammaan ay saameyso xogta dugsi, dugsiga ayaan u sheegnaa dib-u-dhac la'aan. Waxaan dugsiga ka caawinnaa inuu guto waajibaadkiisa, oo ay ku jirto u sheegidda hay'adaha iyo dadka ay saamaysay marka uu sharcigu dalbado."
+        },
+        "retention": {
+          "title": "Inta aan xogta haynno",
+          "body": "- Xogta dugsiga waan haynnaa inta uu dugsigu isticmaalayo Darilmi. Dugsigu wuxuu sixi karaa ama tirtiri karaa diiwaannada wakhti kasta.\n- Faylasha xogta la soo dejiyo waa la tirtiraa {exportDays} maalmood kadib marka la sameeyo.\n- Marka dugsi ka tago, marka hore wuxuu soo dejisan karaa dhammaan xogtiisa (xaashiyo xisaabeed iyo warbixinnada natiijada ee PDF). Kadib dhammaan xogtiisa iyo faylashiisa si joogto ah ayaa loo tirtiraa {deleteDays} maalmood kadib.\n- Kaydka (backups) waxaa la hayaa {backupRetention}, iyadoo la raacayo siyaasadda kaydka ee Supabase. Xogta la tirtiray waxay ka baxdaa kaydka marka muddadiisu dhammaato.\n- Diiwaannada ganacsigayaga waxaan haynnaa inta uu sharcigu dalbado."
+        },
+        "cookies": {
+          "title": "Kukiyada (cookies)",
+          "body": "Waxaan isticmaalnaa oo keliya kukiyada ay madashu u baahan tahay si ay u shaqayso:\n\n- kukiyada galitaanka, kuwaas oo kaa dhiga mid gudaha ku jira oo ilaaliya fadhigaaga (session)\n- hal kuki oo xasuusta ciwaanka dugsiga ee ugu dambeeyay ee aad ku isticmaashay bogga galitaanka\n\nUma isticmaalno kukiyada raadraac, falanqayn ama xayaysiis."
+        },
+        "your-rights": {
+          "title": "Xuquuqdaada",
+          "body": "Sida uu dhigayo Sharciga Ilaalinta Xogta ee Kenya, 2019 (Data Protection Act, 2019), waxaad xaq u leedahay:\n\n- in laguu sheego sida xogtaada loo isticmaalo\n- inaad aragto xogta lagaa hayo\n- in la saxo xog khaldan ama marin-habaabin ah\n- in la tirtiro xogta marka aysan jirin sabab wanaagsan oo lagu hayo\n- inaad diido qaar ka mid ah isticmaalka xogtaada\n- inaad xogtaada ku hesho qaab aad meel kale ku isticmaali karto, marka uu sharcigu oggol yahay\n\nWaalidiinta iyo mas'uuliyiintu xuquuqdan waxay u isticmaali karaan carruurtooda.\n\nSi aad xuquuqdaada u isticmaasho, marka hore la xiriir dugsiga, maxaa yeelay dugsiga ayaa maamula xogta. Xogta ay Darilmi maamusho, noogu soo qor {privacyEmail}. Waxaan kuu jawaabi doonnaa muddada uu sharcigu dhigay gudaheeda.\n\nHaddii aadan ku qanacsanayn jawaabta, waxaad cabasho u gudbin kartaa Xafiiska Guddoomiyaha Ilaalinta Xogta ee Kenya (Office of the Data Protection Commissioner, ODPC)."
+        },
+        "somalia": {
+          "title": "Dugsiyada Soomaaliya iyo Soomaaliland",
+          "body": "Darilmi waxay sidoo kale u adeegtaa dugsiyada Soomaaliya iyo Soomaaliland. Xogta halkaas waxaan u ilaalinnaa heer la mid ah kan siyaasaddan lagu sharraxay, waxaana raacnaa xeerarka ilaalinta xogta ee halkaas ka jira. {somaliaLaw}"
+        },
+        "children": {
+          "title": "Carruurta",
+          "body": "Inta badan xogta ardaydu waxay ku saabsan tahay carruur. Ardaydu ma laha akoon, mana geli karaan madasha. Xogta ardayga waxaa arki kara oo keliya shaqaalaha dugsiga ee leh doorka saxda ah, iyo waalidiinta ama mas'uuliyiinta ilmaha. Weligeen uma isticmaalno xogta carruurta suuq-geyn ama xayaysiis."
+        },
+        "changes": {
+          "title": "Isbeddellada siyaasaddan",
+          "body": "Waxaa laga yaabaa inaan siyaasaddan cusbooneysiinno. Haddii isbeddelku muhiim yahay, dugsiyada waxaan u sheegnaa ugu yaraan {noticeDays} maalmood ka hor inta uusan dhaqan gelin. Taariikhda kor ku qoran ayaa muujinaysa goorta ugu dambeysay ee siyaasadda la beddelay."
+        },
+        "contact": {
+          "title": "Nala soo xiriir",
+          "body": "{company}\n{address}\nSu'aalaha asturnaanta: {privacyEmail}\n\nDiiwaangelinta ilaalinta xogta ee ODPC: {odpcRegistration}"
+        }
+      }
+    },
+    "terms": {
+      "title": "Shuruudaha adeegga",
+      "summary": "Shuruudahani waa heshiiska isticmaalka Darilmi. Fadlan si taxaddar leh u akhri. Markaad isticmaasho Darilmi, waxaad aqbashay shuruudahan.",
+      "sections": {
+        "about": {
+          "title": "Ku saabsan shuruudahan",
+          "body": "Darilmi waa madal lagu maamulo dugsiyada oo uu maamulo {company}, {address} (\"Darilmi\", \"annaga\").\n\nShuruudahani waxay khuseeyaan Darilmi iyo dugsi kasta oo isticmaala madasha (\"dugsiga\"). Qaybaha ku saabsan akoonnada iyo isticmaalka la oggol yahay waxay sidoo kale khuseeyaan qof kasta oo gala: maamulayaasha dugsiga, macallimiinta iyo waalidiinta.\n\nHaddii dugsigu la saxiixday Darilmi heshiis qoran oo gaar ah, heshiiskaas ayaa mudnaanta leh meesha uu kaga duwan yahay shuruudahan.\n\nShuruudahani waxay dhaqan galayaan {effectiveDate}."
+        },
+        "service": {
+          "title": "Adeegga",
+          "body": "Darilmi waxay dugsiga u oggolaataa inuu hal meel ku hayo diiwaannada ardayda iyo shaqaalaha, fasallada, maaddooyinka, jadwalka, imaanshaha, darajooyinka ku salaysan kartida iyo warbixinnada natiijada. Waalidiintu waxay arki karaan xogta carruurtooda.\n\nDugsi kasta wuxuu helaa ciwaan internet oo u gaar ah oo madasha ku jira. Dugsigu wuxuu sidoo kale ku xiri karaa domain-kiisa gaarka ah kadib marka uu caddeeyo inuu isagu leeyahay.\n\nMadasha waan horumarinnaa wakhti ka dib wakhti. Waxaa laga yaabaa inaan beddelno ama ka saarno astaamo qaar, laakiin ma ka saari doonno astaan muhiim ah oo uu dugsigu ku tiirsan yahay annagoon marka hore u sheegin."
+        },
+        "accounts": {
+          "title": "Akoonnada",
+          "body": "- Akoonnada waxaa lagu helaa martiqaad oo keliya. Darilmi ayaa abuurta dugsi kasta oo martiqaada maamulayaashiisa ugu horreeya. Maamulayaasha dugsiga ayaa martiqaada macallimiinta iyo waalidiinta.\n- Erayga sirta ah adiga ayaa ka dejiya xiriirka (link) martiqaadka. Sir ka dhig, hana la wadaagin akoonkaaga.\n- Maamulayaasha dugsiga iyo shaqaalaha Darilmi waa inay isticmaalaan galitaan laba-tallaabo ah.\n- Hal qof wuxuu yeelan karaa doorar kala duwan oo ku jira dugsiyo kala duwan, tusaale ahaan macallin hal dugsi iyo waalid dugsi kale.\n- Haddii aad u malaynayso in qof kale isticmaalay akoonkaaga, isla markiiba u sheeg dugsiga, ama noogu soo qor {legalEmail}."
+        },
+        "school-duties": {
+          "title": "Mas'uuliyadda dugsiga",
+          "body": "Dugsigu wuxuu maamulaa xogtiisa. Dugsigu waa inuu:\n\n- haystaa sabab sharci ah xog shakhsi ah kasta oo uu geliyo Darilmi\n- u sheegaa waalidiinta iyo shaqaalaha sida xogtooda loo isticmaalo, oo helaa oggolaansho marka uu sharcigu dalbado, oo ay ku jirto xogta carruurta\n- xogta ka dhigaa mid sax ah oo casri ah\n- martiqaadaa oo keliya dadka ay tahay inay helaan, siiyaa doorka saxda ah, kana saaraa helitaanka marka qof ka tago\n- hubiyaa in maamulayaashiisu ay ilaaliyaan faahfaahinta galitaankooda"
+        },
+        "acceptable-use": {
+          "title": "Isticmaalka la oggol yahay",
+          "body": "Markaad isticmaalayso Darilmi, waa inaadan:\n\n- isku dayin inaad aragto xog aan laguu oggolayn, oo ay ku jirto xogta dugsi kale\n- isku dayin inaad jebiso, tijaabiso ama ka gudubto ammaanka madasha adigoon haysan oggolaanshahayaga qoran\n- soo gelin fayras ama kood waxyeello leh\n- u isticmaalin madasha wax sharci-darro ah, waxyeello leh ama xadgudub ah\n- si ballaaran ugu koobiyeyn madasha qalab toos ah (automated), ama saarin culays aan macquul ahayn\n- la wadaagin akoonkaaga ama u oggolaan qof kale inuu isticmaalo\n- gelin Darilmi xog aadan xaq u lahayn inaad wadaagto\n\nHaddii aad hesho cillad ammaan, fadlan noogu sheeg {legalEmail}. Ha isticmaalin, hana la wadaagin."
+        },
+        "data": {
+          "title": "Xogta dugsiga",
+          "body": "Dugsiga ayaa iska leh xogtiisa. Waxaan u isticmaalnaa oo keliya inaan dugsiga u bixinno madasha, sida lagu sharraxay siyaasaddayada asturnaanta.\n\nDugsigu wuxuu noo oggolaanayaa inaan kaydinno, koobiyeyno oo maamulno xogtiisa oo keliya ujeeddadaas. Ma iibinno, uma isticmaalno xayaysiis, lamana wadaagno dugsiyo kale."
+        },
+        "fees": {
+          "title": "Lacagaha",
+          "body": "Qiimaha isticmaalka Darilmi, iyo sida iyo goorta uu dugsigu bixinayo, waxaa si qoran isugu raacaya dugsiga iyo Darilmi.\n\nHaddii dugsigu aanu wakhtigii bixin, waan xasuusinaynaa. Haddii uusan weli bixin, waxaan hakin karnaa helitaanka kadib markaan bixinno ugu yaraan {noticeDays} maalmood oo ogeysiis ah."
+        },
+        "availability": {
+          "title": "Helitaanka iyo caawimaadda",
+          "body": "Waxaan ka shaqaynaa inay Darilmi had iyo jeer diyaar ahaato oo ay si dhakhso ah u shaqayso, laakiin ma ballan qaadi karno inaysan weligeed hakan doonin. Waxaa laga yaabaa inaan u baahanno hakad gaaban oo dayactir iyo cusbooneysiin ah, waxaana isku daynaa inaan samayno wakhtiyada aan mashquulka badan lahayn.\n\nKayd (backup) ayaan samaynaa maalin kasta. Haddii ay wax khaldamaan, waxaan soo celinnaa kaydka ugu dambeeyay ee la heli karo.\n\nMaamulayaasha dugsigu caawimaad waxay ka codsan karaan {supportEmail}."
+        },
+        "suspension": {
+          "title": "Hakinta",
+          "body": "Waxaan hakin karnaa dugsi ama akoon haddii:\n\n- shuruudahan si culus loo jebiyo\n- ay jirto khatar ammaan oo ku wajahan madasha ama dugsiyada kale\n- lacagaha aan la bixin kadib ogeysiis\n- uu sharcigu dalbado\n\nMarka ay suurtagal tahay, marka hore dugsiga ayaan u digaynaa oo u sharraxaynaa sababta. Inta dugsigu hakan yahay, xogtiisu way badbaadsan tahay lamana tirtiro."
+        },
+        "leaving": {
+          "title": "Ka tagista Darilmi",
+          "body": "Dugsigu wuxuu joojin karaa isticmaalka Darilmi wakhti kasta.\n\n- Marka hore, maamulaha dugsigu wuxuu soo dejisan karaa dhammaan xogta dugsiga: xaashiyo xisaabeed iyo warbixinnada natiijada ee PDF.\n- Kadib dugsiga waxaa lagu calaamadeeyaa inuu ka tagayo.\n- {deleteDays} maalmood kadib, dhammaan xogtiisa iyo faylashiisa si joogto ah ayaa loo tirtiraa. Nuqullada ku jira kaydka (backups) waxay baaba'aan marka muddada kaydkaasi dhammaato.\n\nTirtirka kadib, xogta dib uma soo celin karno. Fadlan marka hore soo dejiso wax kasta oo aad u baahan tahay."
+        },
+        "changes": {
+          "title": "Isbeddellada shuruudahan",
+          "body": "Waxaa laga yaabaa inaan beddelno shuruudahan. Isbeddellada muhiimka ah, dugsiyada waxaan u sheegnaa ugu yaraan {noticeDays} maalmood ka hor inta aysan dhaqan gelin. Haddii dugsigu aanu oggolayn, wuu ka tagi karaa ka hor inta isbeddelku dhaqan gelin, sida kor lagu sharraxay."
+        },
+        "ownership": {
+          "title": "Lahaanshaha madasha",
+          "body": "Darilmi ayaa iska leh madasha, software-keeda, naqshaddeeda, iyo magaca iyo astaanta (logo) Darilmi. Shuruudahani kuma siinayaan wax xuquuq ah oo ku saabsan, marka laga reebo isticmaalka madasha sida halkan lagu sharraxay.\n\nHaddii aad noo soo dirto fikrado ama jawaab-celin, si xor ah ayaan u isticmaali karnaa."
+        },
+        "liability": {
+          "title": "Mas'uuliyadda",
+          "body": "Darilmi waxaan ku bixinnaa daryeel, laakiin ilaa inta uu sharcigu oggol yahay, waxaan u bixinnaa \"sida ay tahay\".\n\nIlaa inta uu sharcigu oggol yahay:\n\n- mas'uul kama nihin khasaaraha aan tooska ahayn, sida faa'iido lumay ama fursado lumay\n- wadarta mas'uuliyaddayada ee dugsi muddo kasta oo 12 bilood ah kama badna lacagaha uu dugsigu na siiyay 12-kaas bilood\n\nShuruudahan waxba kama xaddidayaan mas'uuliyadda uusan sharcigu noo oggolayn inaan xaddidno, ama xuquuq kasta oo aad ku leedahay sharciga ilaalinta macaamiisha ama ilaalinta xogta."
+        },
+        "ending": {
+          "title": "Dhammaynta heshiiska",
+          "body": "Dugsigu wuxuu dhammayn karaa heshiiska wakhti kasta isagoo ka tagaya Darilmi sida kor lagu sharraxay.\n\nAnnaguna waxaan dhammayn karnaa heshiiska annagoo bixinna ugu yaraan {noticeDays} maalmood oo ogeysiis ah. Haddii dugsigu si culus u jebiyo shuruudahan, goor hore ayaan dhammayn karnaa. Xaalad kasta, dugsigu wuxuu weli soo dejisan karaa xogtiisa ka hor inta aan la tirtirin."
+        },
+        "law": {
+          "title": "Sharciga iyo khilaafaadka",
+          "body": "Haddii ay dhibaato jirto, fadlan marka hore nagala soo xiriir {legalEmail}. Waxaan isku dayi doonnaa inaan si caddaalad ah oo dhakhso ah u xallinno.\n\nShuruudahan waxaa xukuma {governingLaw}. Khilaafaadka aan wadahadal lagu xallin karin waxaa loo gudbiyaa {courts}."
+        },
+        "contact": {
+          "title": "Nala soo xiriir",
+          "body": "{company}\n{address}\nLambarka diiwaangelinta: {registration}\nIimayl: {legalEmail}"
+        }
+      }
+    },
+    "affiliate": {
+      "title": "Shuruudaha barnaamijka la-hawlgalayaasha",
+      "summary": "Dugsi u keen Darilmi oo hel {commission}% lacag-bixin kasta oo dugsigaasi sameeyo, inta uu sii bixinayo. Shuruudahani waxay sharraxayaan sida barnaamijku u shaqeeyo.",
+      "sections": {
+        "about": {
+          "title": "Ku saabsan barnaamijka",
+          "body": "Barnaamijka la-hawlgalayaasha (affiliate program) ee Darilmi waxaa maamula {company} (\"Darilmi\", \"annaga\"). La-hawlgale (\"adiga\") waa qof ama hay'ad u soo bandhigta Darilmi dugsiyo cusub.\n\nMarkaad ku biirto barnaamijka, waxaad aqbashay shuruudahan. Waxay dhaqan galayaan {effectiveDate}."
+        },
+        "who-can-join": {
+          "title": "Cidda ku biiri karta",
+          "body": "Waad codsan kartaa haddii aad:\n\n- jirto ugu yaraan 18 sano, ama aad tahay hay'ad diiwaangashan\n- sharci ahaan geli karto heshiis\n- na siiso xog run ah oo dhammaystiran oo adiga kugu saabsan\n\nShaqaalaha Darilmi kuma biiri karaan. Waxaan diidi karnaa codsi, waxaana sharraxaynaa sababta marka ay suurtagal tahay."
+        },
+        "joining": {
+          "title": "Sida loogu biiro",
+          "body": "Noogu soo qor {affiliateEmail}. Marka aan ku aqbalno, si qoran ayaan kuugu xaqiijinaynaa, waxaana kula heshiinaynaa sida lacagta laguu siin doono."
+        },
+        "referrals": {
+          "title": "Sida soo-jeedinta loo diiwaangeliyo",
+          "body": "- Noo sheeg dugsiga ka hor inta uusan ku biirin Darilmi.\n- Marka kooxda Darilmi ay madasha ku abuurto dugsiga, dugsiga waxaan kugu xiraynaa adiga. Xiriirkani waa diiwaanka soo-jeedintaada.\n- Dugsigu waa inuu ku cusub yahay Darilmi. Dugsi hadda isticmaala Darilmi, hore u isticmaali jiray, ama horeba noola hadlayay lama xisaabiyo.\n- Dugsi kasta waxaa lagu xiri karaa hal la-hawlgale oo keliya. Haddii laba la-hawlgale ay soo bandhigaan isla dugsiga, kan ugu horreeya ee aan diiwaangelinnay ayaa la xisaabiyaa.\n- **Is-soo-jeedin lama oggola.** Ma soo jeedin kartid dugsi aad leedahay ama maamusho, ama mid aad adigu go'aamiso in Darilmi la iibsado iyo in kale, ilaa aan si qoran u oggolaanno mooyee.\n- Haddii aad u malaynayso in dugsi ay ahayd in lagugu xiro laakiin aan lagugu xirin, noo sheeg {claimDays} maalmood gudahood kadib marka dugsiga la abuuray. Waxaan hubinaynaa diiwaannadayada, waxaana ku siinaynaa jawaab cad."
+        },
+        "commission": {
+          "title": "Gunnadaada (commission)",
+          "body": "- Waxaad helaysaa {commission}% lacag-bixin kasta oo dugsi lagugu xiray uu siiyo Darilmi.\n- Gunnada waxaa lagu xisaabiyaa oo keliya lacagta aan dhab ahaan helnay. Lacagaha dib loo celiyay lama xisaabiyo. Haddii aan dib u celinno lacag kadib markii aan kugu siinnay gunnadeeda, gunnadaas waxaan ka jaraynaa warbixintaada xigta.\n- Gunnada waxaad sii helaysaa inta uu dugsigu sii bixinayo. Ma jirto taariikh dhammaad.\n- Haddii dugsigu joojiyo bixinta, gunnaduna way joogsanaysaa. Haddii uu mar kale bilaabo bixinta, gunnaduna mar kale ayay bilaabanaysaa."
+        },
+        "payment": {
+          "title": "Warbixinnada iyo lacag-bixinta",
+          "body": "- Bil kasta waxaan kuu soo dirnaa warbixin. Waxay taxaysaa dugsiyada lagugu xiray, lacagaha aan ka helnay iyo gunnadaada.\n- Warbixinta waxaan soo dirnaa ugu dambayn {statementDay} ee bisha xigta, lacagtana waxaan ku siinnaa {payoutDays} maalmood gudahood kadib.\n- Waxaan ku bixinnaa {payoutCurrency}, annagoo isticmaalayna habka lacag-bixinta ee aan kula heshiinnay.\n- Haddii gunnadaadu ka yar tahay {minimumPayout}, waxaan u wareejinaynaa bisha xigta.\n- Haddii aad u malaynayso in warbixin khaldan tahay, noo sheeg {disputeDays} maalmood gudahood. Waan hubinaynaa oo saxaynaa khalad kasta."
+        },
+        "taxes": {
+          "title": "Canshuuraha",
+          "body": "Adiga ayaa mas'uul ka ah canshuurahaaga ku saabsan gunnada aad hesho. Haddii uu sharcigu nooga baahdo inaan canshuur ka jarno ka hor inta aanan ku siin lacagta, waan sidaas samaynaa, waxaana ku siinaynaa diiwaankeeda."
+        },
+        "promotion": {
+          "title": "Sida aad u xayaysiin karto Darilmi",
+          "body": "Daacad ahow. Waa inaadan:\n\n- dirin fariimo aan la rabin (spam) ama fariimo badan oo aan la codsan\n- sheegin wax been ah ama marin-habaabin ah oo ku saabsan Darilmi, qiimaheeda, astaamaheeda ama ammaankeeda\n- sheegin ama u ekaysiin inaad u shaqayso Darilmi ama aad ballan ka qaadi karto magacayaga\n- siin shaqaalaha dugsiga lacag, hadiyado ama faa'iido kale si ay u doortaan Darilmi\n- ururin ama wadaagin xog shakhsi ah oo ku saabsan dugsiyada, ardayda ama waalidiinta oggolaansho la'aan\n\nLa-hawlgale ahaan, ma heli kartid xogta dugsi kasta oo madasha ku jirta."
+        },
+        "brand": {
+          "title": "Isticmaalka magaca Darilmi",
+          "body": "Magaca Darilmi iyo agab kasta oo aan ku siinno waxaad u isticmaali kartaa oo keliya inaad dadka uga warranto Darilmi. Waa inaadan:\n\n- beddelin astaanta (logo) Darilmi ama samaysan nooc kaa gaar ah\n- diiwaangelin magacyo domain ah ama akoonno baraha bulshada oo ay ku jiraan magaca Darilmi ama lagu qaldi karo kuwayaga\n- u isticmaalin magaca Darilmi si dhaawacaysa sumcaddeeda\n\nOggolaanshahan wakhti kasta waan kala noqon karnaa. Marka la-hawlgalnimadaadu dhammaato, waa inaad joojisaa isticmaalka magaca Darilmi."
+        },
+        "relationship": {
+          "title": "Xiriirkayaga",
+          "body": "Adigu waxaad tahay qof madax-bannaan. Ma tihid shaqaale, wakiil ama shariig Darilmi. Ma saxiixi kartid heshiisyo, mana samayn kartid ballanqaadyo Darilmi magaceeda ah.\n\nSir ka dhig xog kasta oo aan kula wadaagno oo aan dadweynaha u furnayn, sida qiimaha uu dugsi bixiyo ama warbixinnadaada."
+        },
+        "ending": {
+          "title": "Dhammaynta barnaamijka ama la-hawlgalnimada",
+          "body": "- Barnaamijka waad ka bixi kartaa wakhti kasta adigoo noo sheegaya.\n- Waxaan dhammayn karnaa barnaamijka, ama la-hawlgalnimadaada, annagoo ku siinayna ugu yaraan {noticeDays} maalmood oo ogeysiis qoran ah.\n- Haddii aad si culus u jebiso shuruudahan, tusaale ahaan khiyaano, spam, laaluush ama sheegashooyin marin-habaabin ah, isla markiiba waan dhammayn karnaa la-hawlgalnimadaada. Xaaladdaas, ma bixinno gunnada la xiriirta jebinta.\n- Haddii barnaamijka ama la-hawlgalnimadaadu sabab kale u dhammaato, waxaan sii bixinaynaa gunnada dugsiyada horay lagugu xiray, inta ay sii bixinayaan, ilaa aan si qoran ugu heshiinno si kale mooyee."
+        },
+        "changes": {
+          "title": "Isbeddellada shuruudahan",
+          "body": "Waxaa laga yaabaa inaan beddelno shuruudahan. Waxaan kuu sheegaynaa ugu yaraan {noticeDays} maalmood ka hor inta uusan isbeddel muhiim ahi dhaqan gelin. Haddii aadan oggolayn, waad ka bixi kartaa barnaamijka ka hor inta isbeddelku dhaqan gelin."
+        },
+        "liability": {
+          "title": "Mas'uuliyadda",
+          "body": "Ilaa inta uu sharcigu oggol yahay, mas'uul kama nihin khasaaraha aan tooska ahayn, wadarta mas'uuliyaddayada adiga kuu ahna waxay ku eg tahay gunnada aan kugu leenahay. Halkan waxba kama xaddidayaan mas'uuliyadda uusan sharcigu noo oggolayn inaan xaddidno."
+        },
+        "law": {
+          "title": "Sharciga iyo khilaafaadka",
+          "body": "Haddii ay dhibaato jirto, fadlan marka hore nagala soo xiriir {affiliateEmail}. Waxaan isku dayi doonnaa inaan si caddaalad ah u xallinno.\n\nShuruudahan waxaa xukuma {governingLaw}. Khilaafaadka aan wadahadal lagu xallin karin waxaa loo gudbiyaa {courts}."
+        },
+        "contact": {
+          "title": "Nala soo xiriir",
+          "body": "{company}\n{address}\nBarnaamijka la-hawlgalayaasha: {affiliateEmail}"
+        }
+      }
+    }
+  },
   "students": {
     "title": "Wanafunzi",
     "add": "Ongeza mwanafunzi",
