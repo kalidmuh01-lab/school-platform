@@ -64,7 +64,7 @@ If an instruction here conflicts with HANDOFF.md, follow this one and note it in
 - [ ] Production: `require_mfa = 'true'` in `private.platform_settings` and `REQUIRE_ADMIN_MFA` unset or `true`.
 - [ ] Production secrets only in the host's environment settings, never in files; rotate any key used on staging.
 - [ ] Supabase production: daily backups on, restore tested once and written down (CLAUDE.md 8), backup retention written in the restore docs (R11).
-- [ ] Full load test: 100 schools, 100,000 students (owner ceiling 2026-12-04), `EXPLAIN ANALYZE` uses indexes (R6).
+- [ ] Full load test: 100 schools, 100,000 people in total (students + staff + parents + members, owner clarification 2026-12-04), `EXPLAIN ANALYZE` uses indexes (R6).
 - [ ] School deletion job after 30 days runs on schedule (R5).
 - [ ] Auth settings: invite redirect URLs limited to the real domains; email templates checked.
 - [ ] Supabase Auth: secure password change and leaked password protection on (review 7).

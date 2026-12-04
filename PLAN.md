@@ -22,7 +22,7 @@ Status values: todo, doing, review, done, blocked.
 
 ## Week 49, from 2026-12-04 (current plan, read this first)
 Goal: the owner can show Darilmi on darilmi.com (test version, fake data), then pilot with one free school.
-Owner decision 2026-12-04: size goal 30 schools, ceiling 100 schools / 100,000 students. No new features until a school has signed (tasks 7 and 8 wait). Test rules: HANDOFF.md "Owner decisions".
+Owner decision 2026-12-04: size goal 30 schools, ceiling 100 schools / 100,000 people in total (students + staff + parents + members, owner clarification 2026-12-04). No new features until a school has signed (tasks 7 and 8 wait). Test rules: HANDOFF.md "Owner decisions".
 Base branch for all tasks: `feat/ui-brand-hav`. One task per session, in order. Context: HANDOFF.md "START HERE".
 
 | # | Task | Owner | Status | Done when |
