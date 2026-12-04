@@ -141,6 +141,11 @@
     "name": "Jina",
     "status": "Hali",
     "actions": "Vitendo",
+    "count": "{n} qof",
+    "none": "Weli dad ma jiraan.",
+    "inviteAction": "Casuun qof",
+    "inviteTitle": "Casuun macallin ama waalid",
+    "inviteHint": "Waxay heli doonaan iimayl leh xiriir ay ku dejiyaan erayga sirta ah ee iyaga u gaar ah.",
     "disable": "Zima",
     "statuses": {
       "invited": "Amealikwa",
@@ -396,6 +401,9 @@
     "pages": "Kurasa",
     "previous": "Iliyotangulia",
     "next": "Inayofuata",
+    "count": "{n} arday",
+    "colName": "Magaca",
+    "colClass": "Fasalka",
     "admissionNumber": "Nambari ya usajili",
     "firstName": "Jina la kwanza",
     "lastName": "Jina la ukoo",
@@ -921,5 +929,18 @@
     "intro": "Bonyeza Endelea ili kukubali mwaliko na kuchagua nenosiri lako.",
     "introReset": "Bonyeza Endelea ili kuchagua nenosiri jipya.",
     "button": "Endelea"
+  },
+  "welcome": {
+    "title": "Ku soo dhowow {school}",
+    "intro": "Gal si aad ula socoto imaanshaha, natiijooyinka iyo warbixinnada ardayda.",
+    "whoAreYou": "Adigu yaad tahay?",
+    "parent": "Waxaan ahay waalid ama mas'uul",
+    "parentHint": "Arag maalinta ilmahaaga: imaanshaha, natiijooyinka iyo warbixinnada, si toos ah dugsiga uga yimid.",
+    "teacher": "Waxaan ahay macallin",
+    "teacherHint": "Qaado imaanshaha oo geli natiijooyinka fasalladaada",
+    "staff": "Waxaan ka shaqeeyaa dugsiga",
+    "staffHint": "Maamul dugsiga: ardayda, fasallada iyo dadka",
+    "poweredBy": "Waxaa ku shaqeeya",
+    "adminIntro": "Kooxda madasha oo keliya. Ku gal akoonkaaga iyo koodhka barnaamijkaaga xaqiijinta."
   }
 }

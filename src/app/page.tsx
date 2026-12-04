@@ -10,5 +10,5 @@ export default async function HomePage() {
   if (tenant.kind === "unknown") notFound();
   const t = getDictionary(tenantLocale(tenant));
   if (tenant.kind === "root") return <PlatformLanding t={t} />;
-  return <SchoolWelcome t={t} title={tenant.kind === "school" ? tenant.name : t.login.platformAdmin} />;
+  return <SchoolWelcome t={t} title={tenant.kind === "school" ? tenant.name : t.login.platformAdmin} admin={tenant.kind === "admin"} />;
 }

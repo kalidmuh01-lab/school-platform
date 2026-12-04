@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
@@ -12,28 +13,32 @@ export default async function NewStudentPage({ searchParams }: { searchParams: P
   const t = getDictionary(tenantLocale(tenant));
   const raw = (await searchParams).error;
   const error = ERRORS.find((e) => e === raw);
-  const field = "rounded border border-slate-400 p-2 text-base";
+  const field = "min-h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-base font-normal focus:border-primary focus:bg-white";
+  const label = "flex flex-col gap-1.5 text-sm font-bold";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold">{t.students.add}</h1>
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.students.errors[error]}</p>}
-      <form action={createStudent} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium">{t.students.admissionNumber}
+    <main className="board mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
+      <header className="flex flex-col gap-1">
+        <Link href="/students" className="self-start text-sm font-bold text-primary-dark hover:underline"><span aria-hidden>‹ </span>{t.students.title}</Link>
+        <h1 className="hero-title font-display text-3xl font-black sm:text-4xl">{t.students.add}</h1>
+      </header>
+      {error && <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800">{t.students.errors[error]}</p>}
+      <form action={createStudent} className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 sm:grid-cols-2 sm:p-8">
+        <label className={`${label} sm:col-span-2`}>{t.students.admissionNumber}
           <input name="admission_number" required maxLength={32} className={field} /></label>
-        <label className="flex flex-col gap-1 text-sm font-medium">{t.students.firstName}
+        <label className={label}>{t.students.firstName}
           <input name="first_name" required maxLength={100} className={field} /></label>
-        <label className="flex flex-col gap-1 text-sm font-medium">{t.students.lastName}
+        <label className={label}>{t.students.lastName}
           <input name="last_name" required maxLength={100} className={field} /></label>
-        <label className="flex flex-col gap-1 text-sm font-medium">{t.students.dateOfBirth}
+        <label className={label}>{t.students.dateOfBirth}
           <input name="date_of_birth" type="date" className={field} /></label>
-        <label className="flex flex-col gap-1 text-sm font-medium">{t.students.gender}
+        <label className={label}>{t.students.gender}
           <select name="gender" className={field} defaultValue="">
             <option value="">-</option>
             <option value="female">{t.students.genders.female}</option>
             <option value="male">{t.students.genders.male}</option>
           </select></label>
-        <button type="submit" className="rounded bg-primary p-2 font-medium text-white">{t.students.save}</button>
+        <button type="submit" className="bg-primary mt-2 min-h-12 text-base font-bold text-white sm:col-span-2 sm:justify-self-start sm:px-10">{t.students.save}</button>
       </form>
     </main>
   );
