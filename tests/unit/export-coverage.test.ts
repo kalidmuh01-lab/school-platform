@@ -10,6 +10,9 @@ import { EXPORT_TABLES } from "@/lib/export";
 const NOT_EXPORTED = new Set([
   "schools", "profiles", "data_exports", "error_log",
   "affiliates", "school_referrals", "school_payments", "affiliate_commissions",
+  // Affiliate portal: applications and school leads have no school_id. They are sales records
+  // about prospects, owned by the platform and the affiliate, not a school's data.
+  "affiliate_applications", "affiliate_school_leads",
 ]);
 
 function migrations(): string[] {
