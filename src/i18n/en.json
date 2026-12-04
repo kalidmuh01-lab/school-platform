@@ -373,7 +373,7 @@
       "sections": {
         "who-we-are": {
           "title": "Who we are",
-          "body": "Darilmi is run by {company}, {address} (\"Darilmi\", \"we\", \"us\").\n\nThis policy covers the Darilmi website at {website} and every school address on the platform.\n\nYou can contact us about privacy at {privacyEmail}."
+          "body": "Darilmi is run by {company} (\"Darilmi\", \"we\", \"us\").\n\nThis policy covers the Darilmi website at {website} and every school address on the platform.\n\nYou can contact us about privacy at {privacyEmail}."
         },
         "our-role": {
           "title": "Our role and the school's role",
@@ -433,7 +433,7 @@
         },
         "contact": {
           "title": "Contact us",
-          "body": "{company}\n{address}\nPrivacy questions: {privacyEmail}\n\nData protection supervisory authority: {supervisoryAuthority}"
+          "body": "{company}\nPrivacy questions: {privacyEmail}\n\nData protection supervisory authority: {supervisoryAuthority}"
         }
       }
     },
@@ -443,7 +443,7 @@
       "sections": {
         "about": {
           "title": "About these terms",
-          "body": "Darilmi is a school management platform run by {company}, {address} (\"Darilmi\", \"we\", \"us\").\n\nThese terms apply between Darilmi and each school that uses the platform (\"the school\"). The parts about accounts and acceptable use also apply to everyone who signs in: school admins, teachers and parents.\n\nIf the school has signed a separate written agreement with Darilmi, that agreement wins where it differs from these terms.\n\nThese terms take effect on {effectiveDate}."
+          "body": "Darilmi is a school management platform run by {company} (\"Darilmi\", \"we\", \"us\").\n\nThese terms apply between Darilmi and each school that uses the platform (\"the school\"). The parts about accounts and acceptable use also apply to everyone who signs in: school admins, teachers and parents.\n\nIf the school has signed a separate written agreement with Darilmi, that agreement wins where it differs from these terms.\n\nThese terms take effect on {effectiveDate}."
         },
         "service": {
           "title": "The service",
@@ -503,7 +503,7 @@
         },
         "contact": {
           "title": "Contact us",
-          "body": "{company}\n{address}\nEmail: {legalEmail}"
+          "body": "{company}\nEmail: {legalEmail}"
         }
       }
     },
@@ -569,7 +569,7 @@
         },
         "contact": {
           "title": "Contact us",
-          "body": "{company}\n{address}\nAffiliate program: {affiliateEmail}"
+          "body": "{company}\nAffiliate program: {affiliateEmail}"
         }
       }
     }

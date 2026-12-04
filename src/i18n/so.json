@@ -373,7 +373,7 @@
       "sections": {
         "who-we-are": {
           "title": "Cidda aan nahay",
-          "body": "Darilmi waxaa maamula {company}, {address} (\"Darilmi\", \"annaga\").\n\nSiyaasaddani waxay khusaysaa bogga Darilmi ee {website} iyo ciwaan kasta oo dugsi oo madasha ku jira.\n\nArrimaha asturnaanta waxaad nagala soo xiriiri kartaa {privacyEmail}."
+          "body": "Darilmi waxaa maamula {company} (\"Darilmi\", \"annaga\").\n\nSiyaasaddani waxay khusaysaa bogga Darilmi ee {website} iyo ciwaan kasta oo dugsi oo madasha ku jira.\n\nArrimaha asturnaanta waxaad nagala soo xiriiri kartaa {privacyEmail}."
         },
         "our-role": {
           "title": "Doorkayaga iyo doorka dugsiga",
@@ -433,7 +433,7 @@
         },
         "contact": {
           "title": "Nala soo xiriir",
-          "body": "{company}\n{address}\nSu'aalaha asturnaanta: {privacyEmail}\n\nHay'adda kormeerka ilaalinta xogta: {supervisoryAuthority}"
+          "body": "{company}\nSu'aalaha asturnaanta: {privacyEmail}\n\nHay'adda kormeerka ilaalinta xogta: {supervisoryAuthority}"
         }
       }
     },
@@ -443,7 +443,7 @@
       "sections": {
         "about": {
           "title": "Ku saabsan shuruudahan",
-          "body": "Darilmi waa madal lagu maamulo dugsiyada oo uu maamulo {company}, {address} (\"Darilmi\", \"annaga\").\n\nShuruudahani waxay khuseeyaan Darilmi iyo dugsi kasta oo isticmaala madasha (\"dugsiga\"). Qaybaha ku saabsan akoonnada iyo isticmaalka la oggol yahay waxay sidoo kale khuseeyaan qof kasta oo gala: maamulayaasha dugsiga, macallimiinta iyo waalidiinta.\n\nHaddii dugsigu la saxiixday Darilmi heshiis qoran oo gaar ah, heshiiskaas ayaa mudnaanta leh meesha uu kaga duwan yahay shuruudahan.\n\nShuruudahani waxay dhaqan galayaan {effectiveDate}."
+          "body": "Darilmi waa madal lagu maamulo dugsiyada oo uu maamulo {company} (\"Darilmi\", \"annaga\").\n\nShuruudahani waxay khuseeyaan Darilmi iyo dugsi kasta oo isticmaala madasha (\"dugsiga\"). Qaybaha ku saabsan akoonnada iyo isticmaalka la oggol yahay waxay sidoo kale khuseeyaan qof kasta oo gala: maamulayaasha dugsiga, macallimiinta iyo waalidiinta.\n\nHaddii dugsigu la saxiixday Darilmi heshiis qoran oo gaar ah, heshiiskaas ayaa mudnaanta leh meesha uu kaga duwan yahay shuruudahan.\n\nShuruudahani waxay dhaqan galayaan {effectiveDate}."
         },
         "service": {
           "title": "Adeegga",
@@ -503,7 +503,7 @@
         },
         "contact": {
           "title": "Nala soo xiriir",
-          "body": "{company}\n{address}\nIimayl: {legalEmail}"
+          "body": "{company}\nIimayl: {legalEmail}"
         }
       }
     },
@@ -569,7 +569,7 @@
         },
         "contact": {
           "title": "Nala soo xiriir",
-          "body": "{company}\n{address}\nBarnaamijka la-hawlgalayaasha: {affiliateEmail}"
+          "body": "{company}\nBarnaamijka la-hawlgalayaasha: {affiliateEmail}"
         }
       }
     }

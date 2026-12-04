@@ -25,7 +25,6 @@ export const LEGAL_PATHS: Record<LegalDoc, string> = {
 export const LEGAL_VALUES: Record<string, string> = {
   // Company
   company: "OptimaFlow Group",
-  address: "Sweden (we work remotely, no public office)",
   website: "darilmi.com",
   // Contact (email values become mailto links once they are real addresses)
   privacyEmail: "kalid.automations@gmail.com",
