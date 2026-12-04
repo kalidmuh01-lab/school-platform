@@ -9,7 +9,6 @@ import { whatsappHref } from "@/lib/whatsapp";
 export const CONTACT_EMAIL = "kalid.automations@gmail.com";
 
 /** "Book a demo": WhatsApp (prefilled demo message) when WHATSAPP_NUMBER is set, otherwise e-mail to CONTACT_EMAIL. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function demoHref(rootDomain: string, whatsappMessage?: string): string {
   const wa = whatsappMessage ? whatsappHref(whatsappMessage) : null;
   return wa ?? `mailto:${CONTACT_EMAIL}`;
