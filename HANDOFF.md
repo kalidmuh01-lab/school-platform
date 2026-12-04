@@ -26,6 +26,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-04 05:50 
 - Scope: CLAUDE.md says billing is not in v1. The owner will update CLAUDE.md before production ("now we build everything"). Do not edit CLAUDE.md without the owner.
 - CI: Actions minutes used up. No paying during testing. Set a spending limit at production. Red runs that never started are not test failures.
 - Testing is on the owner's PC with `localhost` for now (the owner's router blocks nip.io). Mobile testing comes later on darilmi.com.
+- 2026-12-04: repo made **public** (owner decision) so GitHub Actions minutes are free. Checked before: no secrets in the whole git history, workflows use no secrets. Never commit secrets or real data (repo is public).
+- 2026-12-04: test only what matters: run the suites for the parts a change touches (plus security/RLS tests when auth, RLS or migrations change). No full heavy runs for small UI changes. Heavy suites (pgTAP, Playwright) run on GitHub Actions, not on the build server.
 
 ### Open questions for the owner (do not decide them yourself)
 1. Data region: Supabase has no Africa region; Kenya rules may require some data in Kenya. Ask a lawyer **before** creating the production project (region cannot change).
