@@ -1,6 +1,50 @@
 # HANDOFF
 
-Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
+Read this and CLAUDE.md at the start of every session. Updated 2026-12-04 05:50 (Stockholm).
+
+## START HERE (2026-12-04)
+
+### Where the work is
+- **Active branch: `feat/ui-brand-hav`** (last commit 02159aa, pushed). It is `mvp` a67fe8b plus the brand, the Somali language and 6 agent branches merged in. **Not merged into `mvp` yet. The full test suite has not been run on it** (GitHub Actions minutes are used up, see "Rules for cloud sessions").
+- Agent branches, all merged into `feat/ui-brand-hav` and pushed. Read them only if you need the history:
+  - `feat/ui-platform-site`: darilmi.com start page, /pricing, "Find your school", school sign-in restyle, "Forgot password?"
+  - `feat/ui-school-pages`: school welcome page (role cards), students list, People page, add-student form
+  - `feat/ui-teaching-pages`: classes list, class page, grade entry (EE/ME/AE/BE pills), report card list and printed card layout
+  - `feat/ui-somali`: so.json replaces sw.json (EN + SO only), migration 20261203120000_somali_locale (label_sw -> label_so, default_locale 'so'), glossary docs/translations/glossary.md
+  - `feat/pilot-readiness`: branded invite and recovery emails, error pages, vercel.json daily cron, docs/pilot-readiness.md, docs/runbooks/pilot-school-setup.md
+  - `feat/legal-pages`: /privacy, /terms, /affiliate-terms (Draft badge; placeholders in src/lib/legal.ts)
+  - `feat/affiliate-program`: migration 20261203130000_affiliate_program (affiliates, school_referrals, school_payments, affiliate_commissions; super admin + aal2 only; pgTAP 220 with 116 tests), pages under src/app/platform/affiliates/
+- Checked on the merged branch: `tsc` clean; vitest i18n parity, legal, csv, export-coverage, affiliates and money tests pass (42); every main page answers 200 on the local dev server.
+
+### Owner decisions 2026-12-03/04 (newest last)
+- Name **Darilmi** (Dar + ilmi, "house of knowledge"). Domain **darilmi.com** bought (renews 2027-12-03). DNS not pointed anywhere yet.
+- Logo: the owner's own "di" monogram (white d + i, gold dot), in src/components/Icon.tsx and src/app/icon.svg. Do not make new logos.
+- Brand: direction "Varm & vänlig", palette "Hav & sand". The app must match the design canvas mockups.
+- Customers: Somali schools and madrasas in Kenya, Somalia and Somaliland. **Languages: English + Somali only. Never Swahili, no Arabic.** Marketing text says "Somali schools", not "Kenya" only.
+- Pricing page (USD): Free up to 40 students (no import/export tools), 14-day free trial for every school, School $1 per student per month, Custom (negotiated), Enterprise for many schools (negotiated). Values in src/components/marketing/config.ts.
+- Affiliate program: whoever brings a school gets 20% of every payment that school makes, as long as it pays. Payments are recorded by hand; no money moves through the platform.
+- Scope: CLAUDE.md says billing is not in v1. The owner will update CLAUDE.md before production ("now we build everything"). Do not edit CLAUDE.md without the owner.
+- CI: Actions minutes used up. No paying during testing. Set a spending limit at production. Red runs that never started are not test failures.
+- Testing is on the owner's PC with `localhost` for now (the owner's router blocks nip.io). Mobile testing comes later on darilmi.com.
+- 2026-12-04: repo made **public** (owner decision) so GitHub Actions minutes are free. Checked before: no secrets in the whole git history, workflows use no secrets. Never commit secrets or real data (repo is public).
+- 2026-12-04: test only what matters: run the suites for the parts a change touches (plus security/RLS tests when auth, RLS or migrations change). No full heavy runs for small UI changes. Heavy suites (pgTAP, Playwright) run on GitHub Actions, not on the build server.
+
+### Open questions for the owner (do not decide them yourself)
+1. Data region: Supabase has no Africa region; Kenya rules may require some data in Kenya. Ask a lawyer **before** creating the production project (region cannot change).
+2. Email sender: Supabase's built-in mail is for tests only. A real SMTP sender is an outside service, which CLAUDE.md section 3 forbids. Owner decides.
+3. Plans: Vercel Hobby is non-commercial (Pro for production); Supabase paid plan for daily backups.
+4. School deletion also deletes its payments and commissions. Proposal: keep financial rows with the school name removed. Waiting for the owner.
+5. Affiliate rules chosen by the agent, owner to confirm: no commission while paused; commission on the full amount incl. taxes; no back-dated commission; first recorded affiliate wins; minimum payout and waiting period still open.
+6. Legal placeholders (company, address, emails, ODPC number, law and courts) in src/lib/legal.ts. A lawyer must read all three documents.
+
+### Rules for cloud sessions (owner works from the phone)
+- Repo `kalidmuh01-lab/school-platform`. Start from branch **`feat/ui-brand-hav`**, make a new branch per task (`feat/<name>`), push it, and tell the owner. **Never push to `main` or `mvp`, never merge.**
+- One task per session, the first `todo` in PLAN.md "Week 49, from 2026-12-04". Update this file and PLAN.md (status column) on a docs branch after each task.
+- No secrets in any file, commit, PR or log. Environment values are entered by the owner in the cloud environment settings.
+- Only fake data. Only the Supabase **staging** project, never production.
+- No paid services and nothing that costs money without the owner's yes.
+- Run the tests you can (tsc, eslint, vitest; pgTAP and Playwright if the session has Docker). Write in the PR which suites ran and which did not.
+- Windows PC notes (local only): run vitest from PowerShell with `C:\` (a lower-case `c:` path makes vitest load twice and fail); Turbopack fails inside `.claude/worktrees/*` (node_modules is a junction): use `npx next dev --webpack`.
 
 ## PRs in merge order (stacked, each based on the one before)
 
