@@ -64,10 +64,10 @@ function Rail({ label, homeName, signOut, items }: {
 }) {
   return (
     <>
-      <div className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
+      <header className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
         <BrandMark className="size-7 shrink-0" />
         <span className="truncate font-display text-lg font-extrabold">{homeName}</span>
-      </div>
+      </header>
       <nav aria-label={label}
         className="app-rail fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 overflow-x-auto border-t border-slate-200 bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden lg:inset-y-0 lg:right-auto lg:w-64 lg:flex-col lg:gap-1 lg:overflow-x-visible lg:overflow-y-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-6">
         <Link href="/dashboard" className="mb-5 hidden items-center gap-3 rounded-2xl px-2.5 py-1 lg:flex">
