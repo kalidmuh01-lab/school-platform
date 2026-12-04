@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levelForScore, type Level } from "@/lib/grading";
 
 const L = (code: string, min: number | null, order: number): Level =>
-  ({ id: code, code, label_en: code, label_sw: code, sort_order: order, min_score: min });
+  ({ id: code, code, label_en: code, label_so: code, sort_order: order, min_score: min });
 const cbc = [L("EE", 80, 1), L("ME", 60, 2), L("AE", 40, 3), L("BE", 0, 4)];
 
 describe("levelForScore", () => {

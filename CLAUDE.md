@@ -45,7 +45,7 @@ If a feature cannot be built without breaking one of these rules, stop and write
 - Supabase: PostgreSQL, Auth, Storage, backups
 - Hosting: Vercel
 - No other outside services or companies. Open source libraries are fine. PDFs are generated inside the app (for example with `@react-pdf/renderer` on the server).
-- Languages: English (main) and Swahili. Every user-facing string goes through the translation files. Both files must always have the same keys.
+- Languages: English (main) and Somali (owner decision 2026-12-03; no Swahili, no Arabic). Every user-facing string goes through the translation files. Both files must always have the same keys.
 - One responsive website. Mobile first, light pages for slow connections. Larger screens get wider tables.
 
 ## 4. Environments and secrets
@@ -104,7 +104,7 @@ All tenant tables have `id uuid primary key`, `school_id uuid not null`, `create
 - `timetable_periods`: name, starts_at, ends_at, sort_order
 - `timetable_entries`: class_id, term_id, weekday, period_id, subject_id, teacher_membership_id, room
 - `attendance_records`: student_id, class_id, date, status (present, absent, late, excused), note, recorded_by; unique per student and date
-- `grading_scales` and `grading_levels`: code, label_en, label_sw, sort_order. Default Kenya scale with four levels: EE Exceeding Expectations, ME Meeting Expectations, AE Approaching Expectations, BE Below Expectations. Each school can change it.
+- `grading_scales` and `grading_levels`: code, label_en, label_so, sort_order. Default Kenya scale with four levels: EE Exceeding Expectations, ME Meeting Expectations, AE Approaching Expectations, BE Below Expectations. Each school can change it.
 - `assessments`: class_id, subject_id, term_id, title, date
 - `assessment_results`: assessment_id, student_id, grading_level_id, optional score, comment, entered_by
 - `report_cards`: student_id, term_id, status (draft, published), teacher_comment, published_at, pdf_path
@@ -156,14 +156,14 @@ Run with `supabase test db` (pgTAP) and Vitest.
 4. **Archived year:** every write to an archived year fails.
 5. **Audit log:** cannot be updated or deleted by any role.
 6. **MFA:** admin writes fail without `aal2`.
-7. **Unit tests:** grading, promotion logic, term dates, permission helpers, and translation key parity between English and Swahili.
+7. **Unit tests:** grading, promotion logic, term dates, permission helpers, and translation key parity between English and Somali.
 8. **Property tests** (fast-check): random role, school and record combinations against the access matrix.
 
 ### 9.3 Black-box tests (from the outside)
 
 Run with Playwright against the running app, using several school subdomains (for example `school-a.localhost` and `school-b.localhost`). Test on a phone size and a desktop size.
 
-1. Each role's main journeys work in English and Swahili.
+1. Each role's main journeys work in English and Somali.
 2. Change IDs in URLs to another school's student, class or report card. Expect not found, never the data.
 3. Call server actions and route handlers directly with another school's IDs, or with an added `school_id` field. Expect a refusal.
 4. Log in on school A's domain with a school B user. Expect sign-out and no data.
@@ -211,7 +211,7 @@ Do not build the whole system at once. Build in small pull requests, as many as 
 - Tests were written first and all tests pass: pgTAP, unit, integration and Playwright
 - The RLS coverage guard and access matrix include every new table
 - No service role key outside `src/server/privileged/`
-- Every new string exists in English and Swahili
+- Every new string exists in English and Somali
 - Works on phone and desktop sizes
 - Audit log rows written for every change
 - No secrets and no real personal data in the code, tests or history

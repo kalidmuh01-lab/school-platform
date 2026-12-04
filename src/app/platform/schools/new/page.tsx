@@ -44,7 +44,7 @@ export default async function NewSchoolPage({ searchParams }: { searchParams: Pr
           {c.language}
           <select name="locale" defaultValue="en" className={field}>
             <option value="en">{c.en}</option>
-            <option value="sw">{c.sw}</option>
+            <option value="so">{c.so}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 font-medium">

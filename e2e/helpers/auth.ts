@@ -8,7 +8,7 @@ export async function login(page: Page, host: string, user: string, password = "
   await page.goto(at(host, "/login"));
   await page.getByLabel(/^Email|^Barua pepe/).fill(`${user}@example.test`);
   await page.getByLabel(/^Password|^Nenosiri/).fill(password);
-  await page.getByRole("button", { name: /^Sign in$|^Ingia$/ }).click();
+  await page.getByRole("button", { name: /^Sign in$|^Gal$/ }).click();
 }
 
 /** Signs in an admin who has never enrolled MFA, enrolls a TOTP factor and verifies it. */

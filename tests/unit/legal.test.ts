@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "@/i18n/en.json";
-import sw from "@/i18n/sw.json";
+import so from "@/i18n/so.json";
 import { parseBlocks, parseInline } from "@/components/legal/markup";
 import { LEGAL_DOCS, LEGAL_VALUES } from "@/lib/legal";
 
@@ -59,7 +59,7 @@ const tokens = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sor
 
 describe("legal texts", () => {
   it("use only tokens that exist in the legal constants", () => {
-    for (const dict of [en, sw]) {
+    for (const dict of [en, so]) {
       for (const [path, text] of texts(dict)) {
         for (const tok of tokens(text)) expect(Object.keys(LEGAL_VALUES), `${path}: {${tok}}`).toContain(tok);
       }
@@ -67,8 +67,8 @@ describe("legal texts", () => {
   });
 
   it("English and Somali use the same tokens in every text", () => {
-    const so = new Map(texts(sw));
-    for (const [path, text] of texts(en)) expect(tokens(so.get(path) ?? ""), path).toEqual(tokens(text));
+    const soTexts = new Map(texts(so));
+    for (const [path, text] of texts(en)) expect(tokens(soTexts.get(path) ?? ""), path).toEqual(tokens(text));
   });
 
   it("every section has a title and a body", () => {

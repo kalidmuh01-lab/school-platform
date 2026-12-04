@@ -48,7 +48,7 @@ export default async function GradesPage({ params, searchParams }: {
   const currentTerm = termList.find((x) => x.starts_on <= today && today <= x.ends_on)
     ?? [...termList].reverse().find((x) => x.starts_on <= today) ?? termList[0];
   const level = one(cls.grade_levels)?.name ?? "";
-  const fmt = new Intl.DateTimeFormat(locale === "sw" ? "sw-KE" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const fmt = new Intl.DateTimeFormat(locale === "so" ? "so-SO" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
   return (
     <main className="board mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">

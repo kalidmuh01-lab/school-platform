@@ -19,9 +19,9 @@ const TONE: Record<Tone, string> = {
 /** Fake pupils from the brand mockups. */
 const ROWS: { name: string; status: "present" | "absent" | "late" }[] = [
   { name: "Amina Hassan", status: "present" },
-  { name: "Brian Otieno", status: "present" },
+  { name: "Abdirahman Omar", status: "present" },
   { name: "Fatuma Ali", status: "absent" },
-  { name: "Kevin Mwangi", status: "late" },
+  { name: "Ayaan Warsame", status: "late" },
   { name: "Hodan Yusuf", status: "present" },
 ];
 const STATUS_TONE = { present: "green", absent: "clay", late: "sand" } as const;
@@ -70,7 +70,7 @@ function ReportCard({ p }: { p: P }) {
   const subjects: [string, string, Tone][] = [
     [p.maths, "EE", "green"],
     [p.english, "ME", "petrol"],
-    [p.kiswahili, "ME", "petrol"],
+    [p.somali, "ME", "petrol"],
     [p.science, "AE", "sand"],
   ];
   return (

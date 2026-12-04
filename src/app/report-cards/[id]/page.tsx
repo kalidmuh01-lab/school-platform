@@ -60,7 +60,7 @@ export default async function ReportCardPage({ params, searchParams }: {
     bySubject.set(key, [...(bySubject.get(key) ?? []), x]);
   }
   const subjects = [...bySubject.entries()].sort(([a], [b]) => a.localeCompare(b));
-  const label = (l: { label_en: string; label_sw: string }) => (locale === "sw" ? l.label_sw : l.label_en);
+  const label = (l: { label_en: string; label_so: string }) => (locale === "so" ? l.label_so : l.label_en);
   const published = card.status === "published";
 
   return (

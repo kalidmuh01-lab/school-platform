@@ -39,7 +39,7 @@
       "reportTitle": "Report card · Term 2",
       "maths": "Mathematics",
       "english": "English",
-      "kiswahili": "Kiswahili",
+      "somali": "Somali",
       "science": "Science",
       "download": "Download PDF",
       "parentOf": "Parent · Bravo School",
@@ -1064,7 +1064,7 @@
       "blank": "Empty school",
       "language": "School language",
       "en": "English",
-      "sw": "Swahili",
+      "so": "Somali",
       "submit": "Create school",
       "cancel": "Cancel"
     },

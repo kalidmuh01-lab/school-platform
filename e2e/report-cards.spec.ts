@@ -10,7 +10,7 @@ async function cardHref(browser: Browser, host: string, user: string, admission:
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto(at(host, `/students?q=${admission}`));
   await page.getByRole("link", { name: new RegExp(admission) }).first().click();
-  const href = await page.getByRole("link", { name: /Term 1|Muhula 1/ }).first().getAttribute("href");
+  const href = await page.getByRole("link", { name: /Term 1|Xilli-dugsiyeed 1/ }).first().getAttribute("href");
   await ctx.close();
   return href!;
 }
@@ -79,23 +79,23 @@ test.describe("report cards: changes", () => {
 
   test("an admin publishes a card, the PDF is made and the parent can download it", async ({ page, browser }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
-    // Bravo is a Swahili school. admin2.bravo: classes.spec already enrolls MFA for admin.bravo.
+    // Bravo is a Somali school. admin2.bravo: classes.spec already enrolls MFA for admin.bravo.
     await loginAdminWithNewMfa(page, "bravo.localhost", "admin2.bravo");
     await page.goto(at("bravo.localhost", "/students?q=B001"));
     await page.getByRole("link", { name: /B001/ }).click();
-    await page.getByRole("link", { name: /Muhula 1 · Rasimu/ }).click();
+    await page.getByRole("link", { name: /Xilli-dugsiyeed 1 · Qabyo/ }).click();
     await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
     const cardUrl = page.url();
-    await page.getByRole("button", { name: "Chapisha na tengeneza PDF" }).click();
-    await expect(page.getByRole("status")).toContainText("Imechapishwa");
-    await expect(page.getByTestId("card-status")).toHaveText("Imechapishwa");
+    await page.getByRole("button", { name: "Baahi oo samee PDF" }).click();
+    await expect(page.getByRole("status")).toContainText("La baahiyay");
+    await expect(page.getByTestId("card-status")).toHaveText("La baahiyay");
 
     const ctx = await browser.newContext();
     const parent = await ctx.newPage();
     await login(parent, "bravo.localhost", "parent.bravo");
     await expect(parent).toHaveURL(/\/dashboard$/);
     await parent.goto(cardUrl);
-    await expect(parent.getByTestId("card-status")).toHaveText("Imechapishwa");
+    await expect(parent.getByTestId("card-status")).toHaveText("La baahiyay");
     const res = await parent.request.get(`${cardUrl}/pdf`, { maxRedirects: 0 });
     expect(res.status()).toBe(303);
     const pdf = await parent.request.get(res.headers()["location"]!);

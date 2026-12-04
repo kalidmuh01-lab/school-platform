@@ -52,11 +52,11 @@ export default async function AssessmentPage({ params, searchParams }: {
   const archived = one(cls?.academic_years)?.status !== "active";
   const mine = roles.includes("teacher") ? await myAssignments(supabase, tenant.schoolId, userId, [a.class_id]) : [];
   const edit = !archived && (roles.includes("school_admin") || canEdit(mine, a.class_id, a.subject_id));
-  const label = (l: { label_en: string; label_sw: string }) => (locale === "sw" ? l.label_sw : l.label_en);
+  const label = (l: { label_en: string; label_so: string }) => (locale === "so" ? l.label_so : l.label_en);
   const levelIndex = new Map(levels.map((l, i) => [l.id, i]));
   const gradeName = one(cls?.grade_levels)?.name;
   const className = cls ? (gradeName ? `${gradeName} ${cls.name}` : cls.name) : "";
-  const dateLabel = new Intl.DateTimeFormat(locale === "sw" ? "sw-KE" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+  const dateLabel = new Intl.DateTimeFormat(locale === "so" ? "so-SO" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${a.date}T00:00:00Z`));
   const done = students.filter((s) => byStudent.get(s.id)?.grading_level_id).length;
 

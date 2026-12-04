@@ -10,8 +10,8 @@ type Text = { main: Strings; second: Strings | null };
 
 // The dictionaries are loaded only when an error is shown. A static import would put both
 // whole translation files into the JavaScript of every page (the bundler does not trim JSON).
-const load = (locale: "en" | "sw"): Promise<Strings> =>
-  (locale === "sw" ? import("@/i18n/sw.json") : import("@/i18n/en.json")).then((m) => m.default.appError);
+const load = (locale: "en" | "so"): Promise<Strings> =>
+  (locale === "so" ? import("@/i18n/so.json") : import("@/i18n/en.json")).then((m) => m.default.appError);
 
 /**
  * Friendly error screen for app/error.tsx and app/global-error.tsx. The real error is already
@@ -25,8 +25,8 @@ export function AppErrorScreen({ digest, reset, both = false }: { digest?: strin
   useEffect(() => {
     let live = true;
     // Language of the page the error happened on (set by the root layout).
-    const locale = !both && document.documentElement.lang === "sw" ? "sw" : "en";
-    Promise.all([load(locale), both ? load("sw") : Promise.resolve(null)])
+    const locale = !both && document.documentElement.lang === "so" ? "so" : "en";
+    Promise.all([load(locale), both ? load("so") : Promise.resolve(null)])
       .then(([main, second]) => { if (live) setText({ main, second }); })
       .catch(() => { /* chunk could not load: the retry button below still works */ });
     return () => { live = false; };

@@ -78,7 +78,7 @@ describe("guessStaffColumns", () => {
     expect(guessStaffColumns(["Barua pepe", "Jukumu", "Jina kamili", "Watoto"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
     expect(guessStaffColumns(["school_id", "x"])).toEqual({});
   });
-  for (const lang of ["en", "sw"]) {
+  for (const lang of ["en"]) {
     it(`${lang} template: every header recognised, example rows valid`, async () => {
       const buf = readFileSync(`public/templates/staff-${lang}.xlsx`);
       const r = await parseUpload(new File([buf], `staff-${lang}.xlsx`));

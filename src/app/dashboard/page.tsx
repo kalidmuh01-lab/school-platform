@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     : { data: null };
   const firstName = (me?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const greeting = firstName ? d.hello.replace("{name}", firstName) : d.helloNoName;
-  const today = new Intl.DateTimeFormat(tenantLocale(tenant) === "sw" ? "sw-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const today = new Intl.DateTimeFormat(tenantLocale(tenant) === "so" ? "so-KE" : "en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const day = new Date().toISOString().slice(0, 10);
 
   const header = (title: string, actions?: React.ReactNode) => (

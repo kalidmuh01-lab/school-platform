@@ -22,7 +22,7 @@ export const EXPORT_TABLES: Record<string, string[]> = {
   timetable_entries: ["id", "class_id", "term_id", "weekday", "period_id", "subject_id", "teacher_membership_id", "room"],
   attendance_records: ["id", "student_id", "class_id", "date", "status", "note", "recorded_by"],
   grading_scales: ["id", "program_id", "name", "is_default"],
-  grading_levels: ["id", "scale_id", "code", "label_en", "label_sw", "sort_order", "min_score"],
+  grading_levels: ["id", "scale_id", "code", "label_en", "label_so", "sort_order", "min_score"],
   assessments: ["id", "class_id", "subject_id", "term_id", "title", "date"],
   assessment_results: ["id", "assessment_id", "student_id", "grading_level_id", "score", "comment", "entered_by"],
   report_cards: ["id", "student_id", "term_id", "status", "teacher_comment", "published_at", "pdf_path"],
