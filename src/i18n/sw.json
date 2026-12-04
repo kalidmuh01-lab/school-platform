@@ -233,6 +233,10 @@
     "save": "Hifadhi maoni",
     "publish": "Chapisha na tengeneza PDF",
     "unpublish": "Rudisha kuwa rasimu",
+    "noCard": "weli kaar ma jiro",
+    "noTerms": "Sannad-dugsiyeedkan weli xilli ma leh. Ku dar Dejinta.",
+    "printed": "Kaarka la daabacay",
+    "forClass": "Fasalka",
     "done": {
       "saved": "Maoni yamehifadhiwa.",
       "published": "Imechapishwa. Wazazi sasa wanaweza kuiona.",
@@ -332,7 +336,11 @@
     "gradesViewHint": "Eeg qiimeynta iyo natiijooyinka",
     "reportCardsHint": "Warbixinta arday kasta xilli kasta",
     "statStudents": "Arday",
-    "statAssessments": "Qiimeyn"
+    "statAssessments": "Qiimeyn",
+    "seeReportCards": "Eeg warbixinnada",
+    "noLevel": "Heer la'aan (isticmaal dhibcaha)",
+    "saveResults": "Kaydi natiijooyinka",
+    "levelsTitle": "Heerarka"
   },
   "settings": {
     "title": "Mipangilio",
