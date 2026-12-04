@@ -11,7 +11,7 @@ describe("checkStaffRows", () => {
     const r = checkStaffRows(
       [
         ["Grace@Example.TEST", "teacher", "Grace T", ""],
-        ["kemi@example.test", "Mzazi", "Kemi P", "A1; A2 ;"],
+        ["kemi@example.test", "Waalid", "Kemi P", "A1; A2 ;"],
       ],
       map,
     );
@@ -22,9 +22,17 @@ describe("checkStaffRows", () => {
     ]);
   });
 
-  it("knows Swahili role names", () => {
+  it("knows Somali role names", () => {
+    const r = checkStaffRows([
+      ["a@example.test", "Macallin", "A", ""], ["b@example.test", "waalid", "B", ""],
+      ["c@example.test", "macallimad", "C", ""], ["d@example.test", "waalidka", "D", ""],
+    ], map);
+    expect(r.ok.map((x) => x.role)).toEqual(["teacher", "parent", "teacher", "parent"]);
+  });
+
+  it("no longer knows Swahili role names", () => {
     const r = checkStaffRows([["a@example.test", "mwalimu", "A", ""], ["b@example.test", "mzazi", "B", ""]], map);
-    expect(r.ok.map((x) => x.role)).toEqual(["teacher", "parent"]);
+    expect(r.ok).toEqual([]);
   });
 
   it("never allows school_admin or unknown roles", () => {
@@ -73,9 +81,11 @@ describe("checkStaffRows", () => {
 });
 
 describe("guessStaffColumns", () => {
-  it("recognises English and Swahili headers", () => {
+  it("recognises English and Somali headers, not Swahili", () => {
     expect(guessStaffColumns(["Email", "Role", "Full name", "Children"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
-    expect(guessStaffColumns(["Barua pepe", "Jukumu", "Jina kamili", "Watoto"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
+    expect(guessStaffColumns(["Iimaylka", "Doorka", "Magaca buuxa", "Carruurta"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
+    expect(guessStaffColumns(["Iimayl", "Door", "Magaca", "Ilmaha"])).toEqual({ email: 0, role: 1, full_name: 2, children: 3 });
+    expect(guessStaffColumns(["Barua pepe", "Jukumu", "Jina kamili", "Watoto"])).toEqual({});
     expect(guessStaffColumns(["school_id", "x"])).toEqual({});
   });
   for (const lang of ["en"]) {

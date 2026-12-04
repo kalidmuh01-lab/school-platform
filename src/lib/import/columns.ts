@@ -4,14 +4,17 @@ export type Mapping = Partial<Record<StudentField, number>>;
 
 const norm = (h: string) => h.toLowerCase().replace(/[\s_.\-]+/g, " ").trim();
 
-/** Fixed English and Swahili header names. school_id / id are never fields. */
+/**
+ * Fixed English and Somali header names (Somali as in so.json and docs/translations/glossary.md).
+ * No Swahili (owner decision 2026-12-03). school_id / id are never fields.
+ */
 const NAMES: Record<StudentField, string[]> = {
   admission_number: ["admission number", "admission no", "admission", "adm", "adm no", "adm number", "admno",
-    "namba ya usajili", "nambari ya usajili", "usajili"],
-  first_name: ["first name", "firstname", "given name", "jina la kwanza", "jina"],
-  last_name: ["last name", "lastname", "surname", "family name", "jina la ukoo", "jina la mwisho"],
-  date_of_birth: ["date of birth", "dob", "birth date", "birthdate", "tarehe ya kuzaliwa"],
-  gender: ["gender", "sex", "jinsia"],
+    "lambarka diiwaangelinta", "lambar diiwaangelin", "lambarka", "diiwaangelin"],
+  first_name: ["first name", "firstname", "given name", "magaca hore", "magac hore", "magaca"],
+  last_name: ["last name", "lastname", "surname", "family name", "magaca dambe", "magac dambe", "magaca qoyska"],
+  date_of_birth: ["date of birth", "dob", "birth date", "birthdate", "taariikhda dhalashada", "taariikh dhalasho"],
+  gender: ["gender", "sex", "jinsiga", "jinsi"],
 };
 
 /** Maps file headers to student fields (index of the first matching column). Unknown headers are ignored. */

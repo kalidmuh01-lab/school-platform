@@ -15,8 +15,9 @@ function validDate(s: string): boolean {
 }
 
 const GENDER: Record<string, "female" | "male"> = {
-  female: "female", f: "female", girl: "female", mwanamke: "female", msichana: "female", ke: "female",
-  male: "male", m: "male", boy: "male", mwanaume: "male", mvulana: "male", me: "male",
+  // English and Somali (dheddig/lab as in so.json; gabar = girl, wiil = boy). No Swahili.
+  female: "female", f: "female", girl: "female", dheddig: "female", gabar: "female",
+  male: "male", m: "male", boy: "male", lab: "male", wiil: "male",
 };
 
 /**

@@ -10,8 +10,9 @@ export type StaffInput = { email: string; role: "teacher" | "parent"; full_name:
 export const MAX_INVITES = 200;
 
 const ROLE: Record<string, "teacher" | "parent"> = {
-  teacher: "teacher", mwalimu: "teacher", walimu: "teacher",
-  parent: "parent", guardian: "parent", mzazi: "parent", wazazi: "parent", mlezi: "parent",
+  // English and Somali (glossary: macallin, waalid). No Swahili.
+  teacher: "teacher", macallin: "teacher", macallimad: "teacher", macallinka: "teacher",
+  parent: "parent", guardian: "parent", waalid: "parent", waalidka: "parent", waalidiin: "parent",
 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -45,10 +46,10 @@ export function checkStaffRows(rows: string[][], mapping: StaffMapping): { ok: S
 
 const norm = (h: string) => h.toLowerCase().replace(/[\s_.\-]+/g, " ").trim();
 const NAMES: Record<StaffField, string[]> = {
-  email: ["email", "e mail", "email address", "barua pepe"],
-  role: ["role", "type", "jukumu", "nafasi"],
-  full_name: ["full name", "name", "fullname", "jina kamili", "jina"],
-  children: ["children", "child", "admission numbers", "watoto", "mtoto"],
+  email: ["email", "e mail", "email address", "iimaylka", "iimayl"],
+  role: ["role", "type", "doorka", "door"],
+  full_name: ["full name", "name", "fullname", "magaca buuxa", "magaca oo buuxa", "magaca"],
+  children: ["children", "child", "admission numbers", "carruurta", "ilmaha", "ilmo"],
 };
 
 /** Maps file headers to staff fields (first matching column). Unknown headers are ignored. */

@@ -22,9 +22,17 @@ describe("checkStudentRows", () => {
       { admission_number: "A2", first_name: "Ali", last_name: "Hassan", date_of_birth: null, gender: null },
     ]);
   });
-  it("accepts Swahili and short gender words", () => {
-    const r = checkStudentRows([["A1", "a", "b", "", "Mwanamke"], ["A2", "a", "b", "", "M"], ["A3", "a", "b", "", "f"]], map);
-    expect(r.ok.map((s) => s.gender)).toEqual(["female", "male", "female"]);
+  it("accepts Somali and short gender words", () => {
+    const r = checkStudentRows([
+      ["A1", "a", "b", "", "Dheddig"], ["A2", "a", "b", "", "Lab"], ["A3", "a", "b", "", "f"], ["A4", "a", "b", "", "M"],
+      ["A5", "a", "b", "", "gabar"], ["A6", "a", "b", "", "wiil"],
+    ], map);
+    expect(r.ok.map((s) => s.gender)).toEqual(["female", "male", "female", "male", "female", "male"]);
+  });
+  it("no longer accepts Swahili gender words", () => {
+    const r = checkStudentRows([["A1", "a", "b", "", "Mwanamke"], ["A2", "a", "b", "", "mvulana"]], map);
+    expect(r.ok).toEqual([]);
+    expect(r.errors.length).toBe(2);
   });
   it("reports bad rows with a 1-based file row number (header is row 1)", () => {
     const r = checkStudentRows([
