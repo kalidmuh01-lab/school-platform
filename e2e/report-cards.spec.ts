@@ -87,7 +87,7 @@ test.describe("report cards: changes", () => {
     await expect(page).toHaveURL(/\/report-cards\/[0-9a-f-]{36}$/);
     const cardUrl = page.url();
     await page.getByRole("button", { name: "Baahi oo samee PDF" }).click();
-    await expect(page.getByRole("status")).toContainText("La baahiyay");
+    await expect(page.getByRole("status")).toContainText("Waa la baahiyay");
     await expect(page.getByTestId("card-status")).toHaveText("La baahiyay");
 
     const ctx = await browser.newContext();

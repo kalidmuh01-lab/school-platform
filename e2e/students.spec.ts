@@ -17,7 +17,7 @@ test.describe("students", () => {
     const ownChild = await page.getByRole("listitem").first().getByRole("link").getAttribute("href");
     const res = await page.goto(at("alpha.localhost", ownChild!));
     expect(res?.status()).toBe(200);
-    await expect(page.getByText("A000")).toBeVisible();
+    await expect(page.getByText(/^A000\d+$/)).toBeVisible();
 
     // Another school's child id on our domain, and on its own domain with our session.
     expect((await page.goto(at("alpha.localhost", bravoChild!)))?.status()).toBe(404);
