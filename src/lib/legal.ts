@@ -29,10 +29,10 @@ export const LEGAL_VALUES: Record<string, string> = {
   registration: "[COMPANY REGISTRATION NUMBER]",
   website: "darilmi.com",
   // Contact (email values become mailto links once they are real addresses)
-  privacyEmail: "[PRIVACY EMAIL, e.g. privacy@darilmi.com]",
-  legalEmail: "[LEGAL EMAIL, e.g. legal@darilmi.com]",
-  supportEmail: "[SUPPORT EMAIL, e.g. support@darilmi.com]",
-  affiliateEmail: "[AFFILIATE EMAIL, e.g. affiliates@darilmi.com]",
+  privacyEmail: "kalid.automations@gmail.com",
+  legalEmail: "kalid.automations@gmail.com",
+  supportEmail: "kalid.automations@gmail.com",
+  affiliateEmail: "kalid.automations@gmail.com",
   // Dates and law
   effectiveDate: "[EFFECTIVE DATE]",
   governingLaw: "[GOVERNING LAW, e.g. the laws of Kenya]",

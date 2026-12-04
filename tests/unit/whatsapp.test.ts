@@ -38,11 +38,11 @@ describe("demoHref", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("falls back to e-mail when WHATSAPP_NUMBER is not set", () => {
     vi.stubEnv("WHATSAPP_NUMBER", "");
-    expect(demoHref("darilmi.com", en.marketing.whatsapp.demoMessage)).toBe("mailto:demo@darilmi.com");
+    expect(demoHref("darilmi.com", en.marketing.whatsapp.demoMessage)).toBe("mailto:kalid.automations@gmail.com");
   });
   it("falls back to e-mail when WHATSAPP_NUMBER is invalid", () => {
     vi.stubEnv("WHATSAPP_NUMBER", "not-a-number");
-    expect(demoHref("darilmi.com", en.marketing.whatsapp.demoMessage)).toBe("mailto:demo@darilmi.com");
+    expect(demoHref("darilmi.com", en.marketing.whatsapp.demoMessage)).toBe("mailto:kalid.automations@gmail.com");
   });
   it("uses WhatsApp with the demo message when the number is set", () => {
     vi.stubEnv("WHATSAPP_NUMBER", "+254 712 345 678");

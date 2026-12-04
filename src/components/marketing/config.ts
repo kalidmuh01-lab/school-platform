@@ -5,13 +5,14 @@
 
 import { whatsappHref } from "@/lib/whatsapp";
 
-/** "Book a demo" and "Talk to us" write to this mailbox at the platform's root domain (PLATFORM_ROOT_DOMAIN). */
-export const DEMO_MAILBOX = "demo";
+/** All public contact e-mail (Book a demo fallback, Talk to us) goes to this one mailbox (owner's decision 2026-12-04). */
+export const CONTACT_EMAIL = "kalid.automations@gmail.com";
 
-/** "Book a demo": WhatsApp (prefilled demo message) when WHATSAPP_NUMBER is set, otherwise e-mail. */
+/** "Book a demo": WhatsApp (prefilled demo message) when WHATSAPP_NUMBER is set, otherwise e-mail to CONTACT_EMAIL. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function demoHref(rootDomain: string, whatsappMessage?: string): string {
   const wa = whatsappMessage ? whatsappHref(whatsappMessage) : null;
-  return wa ?? `mailto:${DEMO_MAILBOX}@${rootDomain}`;
+  return wa ?? `mailto:${CONTACT_EMAIL}`;
 }
 
 /** Prices and limits. Texts use {price}, {limit} and {days}, filled in by fillPricing. */
