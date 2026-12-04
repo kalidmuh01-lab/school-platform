@@ -43,6 +43,14 @@
   --color-primary-dark: #1a4f53;
   --color-primary-tint: #e1eeee;
 
+  /* Platform website (darilmi start page, pricing, find your school): dark hero and gold accent.
+     Gold on the hero is 8:1; on petrol only for large text (3.9:1), small text there uses gold-light. */
+  --color-hero: #11292b;
+  --color-hero-fg: #d5dfdd;
+  --color-hero-muted: #afc2bf;
+  --color-gold: #e8b054;
+  --color-gold-light: #f3d29b;
+
   --color-paper: #f8f6f1;
   --color-navy: #22302f;
   --color-rule: #e6e0d4;
@@ -207,5 +215,20 @@ body:has(> nav.app-rail) > main:not(.board) > header:first-child {
   body:has(> nav.app-rail) {
     padding-left: 0;
     padding-bottom: 0;
+  }
+}
+
+/* Platform website: the dark hero with a petrol glow (right) and a faint gold glow (bottom right). */
+.hero-glow {
+  background:
+    radial-gradient(420px 380px at 70% 70%, rgb(31 94 99 / 0.8), transparent 70%),
+    var(--color-hero);
+}
+@media (min-width: 1024px) {
+  .hero-glow {
+    background:
+      radial-gradient(900px 520px at 78% 40%, rgb(31 94 99 / 0.75), transparent 70%),
+      radial-gradient(500px 300px at 92% 85%, rgb(232 176 84 / 0.16), transparent 70%),
+      var(--color-hero);
   }
 }

@@ -1,0 +1,30 @@
+import Link from "next/link";
+import type { Dictionary } from "@/i18n";
+import { TileLogo } from "./Brand";
+import { siteLinks } from "./SiteHeader";
+
+export function SiteFooter({ t }: { t: Dictionary }) {
+  const year = String(new Date().getFullYear());
+  return (
+    <footer className="border-t border-rule">
+      <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-6 px-5 py-7 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:py-12 xl:px-0">
+        <div className="flex items-center justify-between gap-4 lg:contents">
+          <TileLogo name={t.app.title} />
+          <p className="text-[13px] text-slate-600 lg:order-last lg:text-[15px]">{t.marketing.footer.copyright.replace("{year}", year)}</p>
+        </div>
+        <nav aria-label={t.marketing.nav.footer}>
+          <ul className="flex flex-wrap gap-x-8 gap-y-2">
+            {siteLinks(t).map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{l.label}</Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/login" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.marketing.nav.logIn}</Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  );
+}
