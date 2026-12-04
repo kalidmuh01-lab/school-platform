@@ -3,11 +3,15 @@
  * Display only: there is no payment code anywhere in the app.
  */
 
+import { whatsappHref } from "@/lib/whatsapp";
+
 /** "Book a demo" and "Talk to us" write to this mailbox at the platform's root domain (PLATFORM_ROOT_DOMAIN). */
 export const DEMO_MAILBOX = "demo";
 
-export function demoHref(rootDomain: string): string {
-  return `mailto:${DEMO_MAILBOX}@${rootDomain}`;
+/** "Book a demo": WhatsApp (prefilled demo message) when WHATSAPP_NUMBER is set, otherwise e-mail. */
+export function demoHref(rootDomain: string, whatsappMessage?: string): string {
+  const wa = whatsappMessage ? whatsappHref(whatsappMessage) : null;
+  return wa ?? `mailto:${DEMO_MAILBOX}@${rootDomain}`;
 }
 
 /** Prices and limits. Texts use {price}, {limit} and {days}, filled in by fillPricing. */

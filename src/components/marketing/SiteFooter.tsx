@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/i18n";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { TileLogo } from "./Brand";
+import { WhatsAppButton } from "./WhatsAppButton";
 import { siteLinks } from "./SiteHeader";
 
 export function SiteFooter({ t }: { t: Dictionary }) {
@@ -35,6 +36,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
       <div className="mx-auto w-full max-w-[75rem] px-5 pb-7 sm:px-8 lg:pb-10 xl:px-0">
         <LegalLinks t={t} />
       </div>
+      <WhatsAppButton t={t} />
     </footer>
   );
 }

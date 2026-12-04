@@ -155,6 +155,11 @@
       "a2": "You decide to continue and choose a plan. Nothing is charged automatically.",
       "q3": "Can we leave?",
       "a3": "Yes. On every plan, including Free, you can always take your data with you when you leave."
+    },
+    "whatsapp": {
+      "label": "Chat on WhatsApp",
+      "message": "Hi, I would like to know more about Darilmi for my school.",
+      "demoMessage": "Hi, I would like to book a demo of Darilmi."
     }
   },
   "findSchool": {

@@ -23,7 +23,7 @@ export function siteLinks(t: Dictionary): MenuLink[] {
 export function SiteHeader({ t, rootDomain }: { t: Dictionary; rootDomain: string }) {
   const n = t.marketing.nav;
   const links = siteLinks(t);
-  const demo = { href: demoHref(rootDomain), label: n.bookDemo };
+  const demo = { href: demoHref(rootDomain, t.marketing.whatsapp.demoMessage), label: n.bookDemo };
   return (
     <header className="absolute inset-x-0 top-0 z-20 border-b border-white/8">
       <div className="mx-auto flex h-[72px] w-full max-w-[75rem] items-center justify-between gap-6 px-5 sm:px-8 lg:h-[84px] xl:px-0">

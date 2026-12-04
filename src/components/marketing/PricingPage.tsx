@@ -70,7 +70,7 @@ function PlanCard({ plan, demo, featuredLabel }: { plan: Plan; demo: string; fea
 /** Pricing page on the platform's own domain. Display only: there is no payment code. */
 export function PricingPage({ t, rootDomain }: { t: Dictionary; rootDomain: string }) {
   const p = t.marketing.pricing;
-  const demo = demoHref(rootDomain);
+  const demo = demoHref(rootDomain, t.marketing.whatsapp.demoMessage);
   const plans: Plan[] = [
     { name: p.freeName, who: fillPricing(p.freeWho), price: PRICING.free, unit: p.freeUnit, note: fillPricing(p.freeNote), cta: p.freeCta,
       items: [p.freeItem1, p.freeItem2, p.freeItem3, p.freeItem4, p.freeItem5], missing: p.freeMissing },

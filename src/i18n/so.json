@@ -155,6 +155,11 @@
       "a2": "Adigaa go'aansada inaad sii wadato oo aad doorato qorshe. Waxba si toos ah lagaagama jarayo.",
       "q3": "Ma bixi karnaa?",
       "a3": "Haa. Qorshe kasta, oo ay ku jirto Bilaash, had iyo jeer xogtaada waad qaadan kartaa markaad tagayso."
+    },
+    "whatsapp": {
+      "label": "Nagala soo xiriir WhatsApp",
+      "message": "Salaan, waxaan rabaa inaan wax badan ka ogaado Darilmi oo loogu talagalay dugsigayga.",
+      "demoMessage": "Salaan, waxaan rabaa inaan codsado bandhig Darilmi ah."
     }
   },
   "findSchool": {

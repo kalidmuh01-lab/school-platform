@@ -11,7 +11,7 @@ import { rootDomain } from "@/lib/env";
 export function PlatformLanding({ t }: { t: Dictionary }) {
   const root = rootDomain();
   const m = t.marketing;
-  const demo = demoHref(root);
+  const demo = demoHref(root, m.whatsapp.demoMessage);
   const f = m.facts;
   const facts = [
     { value: f.tapValue, text: f.tapText },
