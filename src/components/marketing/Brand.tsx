@@ -26,10 +26,11 @@ export function Wordmark({ name, className = "" }: { name: string; className?: s
   );
 }
 
-/** Mark without the tile + wordmark, linking to the start page. For dark backgrounds. */
-export function HeaderLogo({ name, label }: { name: string; label: string }) {
+/** Mark without the tile + wordmark, linking to the start page. For dark backgrounds.
+ * No aria-label: the link is named by the wordmark (axe label-content-name-mismatch). */
+export function HeaderLogo({ name }: { name: string }) {
   return (
-    <Link href="/" aria-label={label} className="flex items-center gap-[0.35em] text-[24px] text-white no-underline lg:text-[30px]">
+    <Link href="/" className="flex items-center gap-[0.35em] text-[24px] text-white no-underline lg:text-[30px]">
       <BrandGlyph className="size-[1.25em]" />
       <Wordmark name={name} />
     </Link>

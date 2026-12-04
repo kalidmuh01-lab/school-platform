@@ -27,7 +27,7 @@ export function SiteHeader({ t, rootDomain }: { t: Dictionary; rootDomain: strin
   return (
     <header className="absolute inset-x-0 top-0 z-20 border-b border-white/8">
       <div className="mx-auto flex h-[72px] w-full max-w-[75rem] items-center justify-between gap-6 px-5 sm:px-8 lg:h-[84px] xl:px-0">
-        <HeaderLogo name={t.app.title} label={n.home} />
+        <HeaderLogo name={t.app.title} />
         <nav aria-label={n.main} className="hidden lg:block">
           <ul className="flex items-center gap-10">
             {links.map((l) => (

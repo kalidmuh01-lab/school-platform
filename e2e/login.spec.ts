@@ -9,22 +9,22 @@ const at = (host: string, path = "/") => `http://${host}:${port}${path}`;
 
 async function login(page: Page, host: string, user: string, password = PASSWORD) {
   await page.goto(at(host, "/login"));
-  await page.getByLabel(/^Email|^Barua pepe/).fill(`${user}@example.test`);
-  await page.getByLabel(/^Password|^Nenosiri/).fill(password);
-  await page.getByRole("button", { name: /^Sign in$|^Gal$/ }).click();
+  await page.getByLabel(/^Email|^Iimaylka/).fill(`${user}@example.test`);
+  await page.getByLabel(/^Password|^Erayga sirta ah/).fill(password);
+  await page.getByRole("button", { name: /^Sign in$|^Soo gal$/ }).click();
 }
 
 test.describe("school domains", () => {
   test("a school domain shows that school", async ({ page }) => {
     await page.goto(at("alpha.localhost"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alpha Academy (large)");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Alpha Academy (large)");
   });
 
   test("a client-sent x-forwarded-host cannot pick another school (R7)", async ({ browser }) => {
     const ctx = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-host": "bravo.localhost" } });
     const page = await ctx.newPage();
     await page.goto(at("alpha.localhost"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alpha Academy (large)");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Alpha Academy (large)");
     await ctx.close();
   });
 
@@ -35,7 +35,7 @@ test.describe("school domains", () => {
 
   test("Bravo is shown in Somali (school default)", async ({ page }) => {
     await page.goto(at("bravo.localhost", "/login"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gal");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Soo gal");
     await expect(page.locator("html")).toHaveAttribute("lang", "so");
   });
 
