@@ -78,17 +78,17 @@ export default async function ReportCardsPage({ searchParams }: { searchParams: 
                     <span className="text-sm text-slate-600">{s.admission_number}</span>
                   </span>
                 </Link>
-                <span className="flex flex-wrap gap-2">
+                <span className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
                   {termList.map((term) => {
                     const card = cardFor.get(`${s.id}:${term.id}`);
                     const text = `${r.term} ${term.number}`;
                     if (!card) {
-                      return <span key={term.id} className="inline-flex min-h-11 items-center rounded-full border-2 border-dashed border-slate-200 px-4 text-sm font-semibold text-slate-600">{text}<span aria-hidden>&nbsp;· –</span><span className="sr-only"> · {r.noCard}</span></span>;
+                      return <span key={term.id} className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-dashed border-slate-200 px-3 text-center text-sm sm:px-4 font-semibold text-slate-600">{text}<span aria-hidden>&nbsp;· –</span><span className="sr-only"> · {r.noCard}</span></span>;
                     }
                     const pub = card.status === "published";
                     return (
                       <Link key={term.id} href={`/report-cards/${card.id}`}
-                        className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold hover:ring-2 hover:ring-slate-200 ${pub ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>
+                        className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 py-1 text-center text-sm font-bold sm:px-4 hover:ring-2 hover:ring-slate-200 ${pub ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>
                         {text} · {r.statuses[pub ? "published" : "draft"]}
                       </Link>
                     );
