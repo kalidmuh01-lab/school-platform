@@ -59,6 +59,7 @@ B. Restore into a new project (also what the drill uses):
    - `PLATFORM_ROOT_DOMAIN`: unchanged
    - `REQUIRE_ADMIN_MFA`: empty (on) in production
    - `CRON_SECRET`: unchanged, or a new one also set in the cron caller
+   - `WHATSAPP_NUMBER`: unchanged (optional; empty hides the WhatsApp button)
 7. Auth settings are not in the dump: set Site URL, redirect URLs (`*.<PLATFORM_ROOT_DOMAIN>`), SMTP and the
    invite template (`supabase/templates/invite.html`) in the new project.
 8. Go to "After a restore".
