@@ -7,6 +7,7 @@ import { inviteRedirect, nextStatus, parseCreateSchool, schoolHostname } from "@
 import { requireAccess } from "@/lib/session";
 import { UUID } from "@/lib/validate";
 import { inviteMember } from "@/server/privileged/invite";
+import { applyReferral } from "./affiliates/referral";
 
 /**
  * Super admin console actions. Only on the admin host, only for a super admin (requireAccess
@@ -43,6 +44,12 @@ export async function createSchool(formData: FormData): Promise<void> {
     if (error?.code === "22023" || error?.code === "23514") redirect("/platform/schools/new?error=invalid_input");
     await logError(supabase, "action:platform.createSchool", error ?? "no id returned");
     redirect("/platform/schools/new?error=failed");
+  }
+  // Optional affiliate referral code: the school exists either way; a bad code shows on its page.
+  const code = String(formData.get("referral_code") ?? "").trim();
+  if (code) {
+    const ref = await applyReferral(supabase, data, code, new Date().toISOString().slice(0, 10));
+    if (!ref.ok) back(data, `done=created&aerror=${ref.error}#affiliate`);
   }
   back(data, "done=created");
 }

@@ -47,6 +47,11 @@ export default async function NewSchoolPage({ searchParams }: { searchParams: Pr
             <option value="sw">{c.sw}</option>
           </select>
         </label>
+        <label className="flex flex-col gap-1 font-medium">
+          {t.affiliates.createSchool.code}
+          <input name="referral_code" maxLength={12} autoComplete="off" aria-describedby="referral-help" className={`${field} font-mono uppercase sm:max-w-xs`} />
+          <span id="referral-help" className="text-sm font-normal text-slate-600">{t.affiliates.createSchool.codeHelp}</span>
+        </label>
         <div className="flex flex-wrap gap-3">
           <button type="submit" className="rounded bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark">{c.submit}</button>
           <Link href="/platform/schools" className="rounded border border-slate-300 px-5 py-2.5">{c.cancel}</Link>

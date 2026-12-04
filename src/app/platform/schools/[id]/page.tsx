@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { inviteRedirect } from "@/lib/platform";
 import { UUID } from "@/lib/validate";
 import { changeSchoolStatus, inviteSchoolAdmin } from "../../actions";
+import { SchoolAffiliateSection } from "../../affiliates/SchoolAffiliateSection";
 import { DONES, FAILS, Notice, pick, requirePlatformPage, StatusBadge } from "../../ui";
 
 type Admin = { membership_id: string; status: string; full_name: string; email: string };
 
 export default async function SchoolPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; done?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; done?: string; aerror?: string; adone?: string; ppage?: string }>;
 }) {
   const { supabase, t } = await requirePlatformPage();
   const s = t.platform.school;
@@ -75,6 +76,8 @@ export default async function SchoolPage({ params, searchParams }: {
           </form>
         ) : <p className="text-sm text-slate-600">{s.adminLimit}</p>}
       </section>
+
+      <SchoolAffiliateSection supabase={supabase} t={t} schoolId={school.id} query={sp} />
 
       <section className={box} aria-labelledby="status-title">
         <h2 id="status-title">{s.actions}</h2>
