@@ -4,14 +4,14 @@
  * values as {tokens}. Every value in [BRACKETS] is a placeholder the owner must fill in before
  * real schools use the platform; the pages highlight them.
  *
- * Keep LEGAL_DRAFT true until a lawyer has reviewed the texts (Kenya, Somalia, Somaliland) and a
+ * Keep LEGAL_DRAFT true until a lawyer has reviewed the texts (Swedish law and GDPR; local rules where schools are) and a
  * native Somali speaker has checked the Somali version. While it is true, every page shows a
  * "Draft" badge.
  */
 export const LEGAL_DRAFT = true;
 
 /** Date shown as "Last updated" (YYYY-MM-DD). Change it whenever a text changes. */
-export const LEGAL_LAST_UPDATED = "2026-12-03";
+export const LEGAL_LAST_UPDATED = "2026-12-04";
 
 export const LEGAL_DOCS = ["privacy", "terms", "affiliate"] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
@@ -24,9 +24,8 @@ export const LEGAL_PATHS: Record<LegalDoc, string> = {
 
 export const LEGAL_VALUES: Record<string, string> = {
   // Company
-  company: "[COMPANY LEGAL NAME]",
-  address: "[REGISTERED ADDRESS]",
-  registration: "[COMPANY REGISTRATION NUMBER]",
+  company: "OptimaFlow Group",
+  address: "Sweden (we work remotely, no public office)",
   website: "darilmi.com",
   // Contact (email values become mailto links once they are real addresses)
   privacyEmail: "kalid.automations@gmail.com",
@@ -34,15 +33,16 @@ export const LEGAL_VALUES: Record<string, string> = {
   supportEmail: "kalid.automations@gmail.com",
   affiliateEmail: "kalid.automations@gmail.com",
   // Dates and law
-  effectiveDate: "[EFFECTIVE DATE]",
-  governingLaw: "[GOVERNING LAW, e.g. the laws of Kenya]",
-  courts: "[COURTS, e.g. the courts of Nairobi, Kenya]",
-  noticeDays: "[NOTICE DAYS, e.g. 30]",
+  effectiveDate: "2026-12-04",
+  governingLaw: "the laws of Sweden",
+  courts: "the courts of Sweden",
+  noticeDays: "30",
   // Data protection
-  odpcRegistration: "[ODPC REGISTRATION NUMBER]",
-  dataRegion: "[HOSTING REGION, e.g. the European Union (Frankfurt)]",
-  backupRetention: "[BACKUP RETENTION, e.g. 7 days]",
-  somaliaLaw: "[LAWYER TO CONFIRM: the data protection laws and the authority for complaints in Somalia and in Somaliland]",
+  supervisoryAuthority: "the Swedish Authority for Privacy Protection (IMY)",
+  dataRegion: "the European Union (Ireland)",
+  backupRetention: "7 days",
+  // Owner 2026-12-04: the company follows Swedish law and the GDPR. A lawyer should still confirm local rules where schools are.
+  somaliaLaw: "",
   // Facts from the platform itself (see the data_exports and school deletion migrations)
   exportDays: "7",
   deleteDays: "30",

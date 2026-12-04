@@ -373,7 +373,7 @@
       "sections": {
         "who-we-are": {
           "title": "Cidda aan nahay",
-          "body": "Darilmi waxaa maamula {company}, {address}, lambarka diiwaangelinta {registration} (\"Darilmi\", \"annaga\").\n\nSiyaasaddani waxay khusaysaa bogga Darilmi ee {website} iyo ciwaan kasta oo dugsi oo madasha ku jira.\n\nArrimaha asturnaanta waxaad nagala soo xiriiri kartaa {privacyEmail}."
+          "body": "Darilmi waxaa maamula {company}, {address} (\"Darilmi\", \"annaga\").\n\nSiyaasaddani waxay khusaysaa bogga Darilmi ee {website} iyo ciwaan kasta oo dugsi oo madasha ku jira.\n\nArrimaha asturnaanta waxaad nagala soo xiriiri kartaa {privacyEmail}."
         },
         "our-role": {
           "title": "Doorkayaga iyo doorka dugsiga",
@@ -401,7 +401,7 @@
         },
         "where-stored": {
           "title": "Meesha xogta lagu kaydiyo",
-          "body": "Madashu waxay ku shaqeysaa kombiyuutarrada Supabase iyo Vercel ee ku yaal {dataRegion}. Tani waxay noqon kartaa meel ka baxsan dalka uu dugsigu ku yaal. Marka xogta loo wareejiyo meel ka baxsan Kenya, waxaan sidaas samaynaa oo keliya iyadoo la raacayo ilaalinta uu dalbado Sharciga Ilaalinta Xogta, 2019 (Data Protection Act, 2019)."
+          "body": "Madashu waxay ku shaqeysaa kombiyuutarrada Supabase iyo Vercel ee ku yaal {dataRegion}. Tani waxay noqon kartaa meel ka baxsan dalka uu dugsigu ku yaal. Marka xogta loo wareejiyo meel ka baxsan Midowga Yurub, waxaan sidaas samaynaa oo keliya iyadoo la raacayo ilaalinta uu dalbado Xeerka Guud ee Ilaalinta Xogta ee Midowga Yurub (GDPR)."
         },
         "security": {
           "title": "Sida aan u ilaalinno xogta",
@@ -417,7 +417,7 @@
         },
         "your-rights": {
           "title": "Xuquuqdaada",
-          "body": "Sida uu dhigayo Sharciga Ilaalinta Xogta ee Kenya, 2019 (Data Protection Act, 2019), waxaad xaq u leedahay:\n\n- in laguu sheego sida xogtaada loo isticmaalo\n- inaad aragto xogta lagaa hayo\n- in la saxo xog khaldan ama marin-habaabin ah\n- in la tirtiro xogta marka aysan jirin sabab wanaagsan oo lagu hayo\n- inaad diido qaar ka mid ah isticmaalka xogtaada\n- inaad xogtaada ku hesho qaab aad meel kale ku isticmaali karto, marka uu sharcigu oggol yahay\n\nWaalidiinta iyo mas'uuliyiintu xuquuqdan waxay u isticmaali karaan carruurtooda.\n\nSi aad xuquuqdaada u isticmaasho, marka hore la xiriir dugsiga, maxaa yeelay dugsiga ayaa maamula xogta. Xogta ay Darilmi maamusho, noogu soo qor {privacyEmail}. Waxaan kuu jawaabi doonnaa muddada uu sharcigu dhigay gudaheeda.\n\nHaddii aadan ku qanacsanayn jawaabta, waxaad cabasho u gudbin kartaa Xafiiska Guddoomiyaha Ilaalinta Xogta ee Kenya (Office of the Data Protection Commissioner, ODPC)."
+          "body": "Sida uu dhigayo Xeerka Guud ee Ilaalinta Xogta ee Midowga Yurub (GDPR), waxaad xaq u leedahay:\n\n- in laguu sheego sida xogtaada loo isticmaalo\n- inaad aragto xogta lagaa hayo\n- in la saxo xog khaldan ama marin-habaabin ah\n- in la tirtiro xogta marka aysan jirin sabab wanaagsan oo lagu hayo\n- inaad diido qaar ka mid ah isticmaalka xogtaada\n- inaad xogtaada ku hesho qaab aad meel kale ku isticmaali karto, marka uu sharcigu oggol yahay\n\nWaalidiinta iyo mas'uuliyiintu xuquuqdan waxay u isticmaali karaan carruurtooda.\n\nSi aad xuquuqdaada u isticmaasho, marka hore la xiriir dugsiga, maxaa yeelay dugsiga ayaa maamula xogta. Xogta ay Darilmi maamusho, noogu soo qor {privacyEmail}. Waxaan kuu jawaabi doonnaa muddada uu sharcigu dhigay gudaheeda.\n\nHaddii aadan ku qanacsanayn jawaabta, waxaad cabasho u gudbin kartaa {supervisoryAuthority}."
         },
         "somalia": {
           "title": "Dugsiyada Soomaaliya iyo Soomaaliland",
@@ -433,7 +433,7 @@
         },
         "contact": {
           "title": "Nala soo xiriir",
-          "body": "{company}\n{address}\nSu'aalaha asturnaanta: {privacyEmail}\n\nDiiwaangelinta ilaalinta xogta ee ODPC: {odpcRegistration}"
+          "body": "{company}\n{address}\nSu'aalaha asturnaanta: {privacyEmail}\n\nHay'adda kormeerka ilaalinta xogta: {supervisoryAuthority}"
         }
       }
     },
@@ -503,7 +503,7 @@
         },
         "contact": {
           "title": "Nala soo xiriir",
-          "body": "{company}\n{address}\nLambarka diiwaangelinta: {registration}\nIimayl: {legalEmail}"
+          "body": "{company}\n{address}\nIimayl: {legalEmail}"
         }
       }
     },

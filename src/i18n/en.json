@@ -373,7 +373,7 @@
       "sections": {
         "who-we-are": {
           "title": "Who we are",
-          "body": "Darilmi is run by {company}, {address}, registration number {registration} (\"Darilmi\", \"we\", \"us\").\n\nThis policy covers the Darilmi website at {website} and every school address on the platform.\n\nYou can contact us about privacy at {privacyEmail}."
+          "body": "Darilmi is run by {company}, {address} (\"Darilmi\", \"we\", \"us\").\n\nThis policy covers the Darilmi website at {website} and every school address on the platform.\n\nYou can contact us about privacy at {privacyEmail}."
         },
         "our-role": {
           "title": "Our role and the school's role",
@@ -401,7 +401,7 @@
         },
         "where-stored": {
           "title": "Where information is stored",
-          "body": "The platform runs on Supabase and Vercel servers in {dataRegion}. This may be outside the country where the school is. When information is moved outside Kenya, we do so only with the safeguards that the Data Protection Act, 2019 requires."
+          "body": "The platform runs on Supabase and Vercel servers in {dataRegion}. This may be outside the country where the school is. When information is moved outside the European Union, we do so only with the safeguards that the EU General Data Protection Regulation (GDPR) requires."
         },
         "security": {
           "title": "How we protect information",
@@ -417,7 +417,7 @@
         },
         "your-rights": {
           "title": "Your rights",
-          "body": "Under Kenya's Data Protection Act, 2019, you have the right to:\n\n- be told how your information is used\n- see the information held about you\n- have wrong or misleading information corrected\n- have information deleted when there is no good reason to keep it\n- object to some uses of your information\n- receive your information in a format you can use elsewhere, where the law allows\n\nParents and guardians can use these rights for their children.\n\nTo use your rights, contact the school first, because the school controls the information. For information that Darilmi controls, write to {privacyEmail}. We will answer within the time the law sets.\n\nIf you are not happy with the answer, you can complain to the Office of the Data Protection Commissioner (ODPC) in Kenya."
+          "body": "Under the EU General Data Protection Regulation (GDPR), you have the right to:\n\n- be told how your information is used\n- see the information held about you\n- have wrong or misleading information corrected\n- have information deleted when there is no good reason to keep it\n- object to some uses of your information\n- receive your information in a format you can use elsewhere, where the law allows\n\nParents and guardians can use these rights for their children.\n\nTo use your rights, contact the school first, because the school controls the information. For information that Darilmi controls, write to {privacyEmail}. We will answer within the time the law sets.\n\nIf you are not happy with the answer, you can complain to {supervisoryAuthority}."
         },
         "somalia": {
           "title": "Schools in Somalia and Somaliland",
@@ -433,7 +433,7 @@
         },
         "contact": {
           "title": "Contact us",
-          "body": "{company}\n{address}\nPrivacy questions: {privacyEmail}\n\nData protection registration with the ODPC: {odpcRegistration}"
+          "body": "{company}\n{address}\nPrivacy questions: {privacyEmail}\n\nData protection supervisory authority: {supervisoryAuthority}"
         }
       }
     },
@@ -503,7 +503,7 @@
         },
         "contact": {
           "title": "Contact us",
-          "body": "{company}\n{address}\nRegistration number: {registration}\nEmail: {legalEmail}"
+          "body": "{company}\n{address}\nEmail: {legalEmail}"
         }
       }
     },
