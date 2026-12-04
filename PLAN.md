@@ -17,7 +17,23 @@ Only the owner and the reviewer change goals. The builder follows this file, top
 
 Status values: todo, doing, review, done, blocked.
 
-## Week 49 (2026-12-03 to 2026-12-06)
+## Week 49, from 2026-12-04 (current plan, read this first)
+Goal: the owner can show Darilmi on darilmi.com (test version, fake data), then pilot with one free school.
+Base branch for all tasks: `feat/ui-brand-hav`. One task per session, in order. Context: HANDOFF.md "START HERE".
+
+| # | Task | Owner | Status | Done when |
+|---|---|---|---|---|
+| 1 | Owner looks through every page on localhost (admin, teacher, parent, super admin) and lists changes | owner | doing | list of changes sent to Claude |
+| 2 | Fix the owner's list from task 1 (small UI changes) | claude | todo | pushed on a branch, owner checked |
+| 3 | Full test run on `feat/ui-brand-hav`: tsc, eslint, vitest, pgTAP, Playwright. Fix e2e tests that still expect Swahili text (e.g. classes.spec "Tafuta", "Ongeza mwanafunzi") so they use Somali; fix the axe "region" issue of the phone top bar (`.app-top` in src/components/AppNav.tsx) | claude | todo | every suite green, results in the PR |
+| 4 | Merge `feat/ui-brand-hav` into `mvp` (owner or reviewer only, after task 3 is green) | owner | todo | mvp = brand UI |
+| 5 | Test version on darilmi.com: Vercel project (Hobby, test only) linked to the repo; env from the Supabase **staging** project; PLATFORM_ROOT_DOMAIN=darilmi.com; CRON_SECRET; nameservers of darilmi.com moved to Vercel (owner, guided) for `*.darilmi.com`; staging gets migrations 20261203100000, 110000, 120000 (Somali), 130000 (affiliates); school_domains rows like alpha.darilmi.com | owner + claude | todo | owner opens alpha.darilmi.com on the phone |
+| 6 | Somali follow-ups: Somali wording for grading_levels.label_so (migration); import column aliases are still Swahili (src/lib/import/columns.ts) -> Somali; native Somali reader checks docs/translations/glossary.md | claude + owner | todo | merged, parity test green |
+| 7 | Product gaps for the pilot: edit a student and move them between classes; re-enable a disabled person; comment per student on grade entry (needs a change in saveResults); in-app MFA reset for a school admin | claude | todo | one branch each, tests first |
+| 8 | Later gaps: timetable pages, logo upload and logo on report cards, affiliate portal pages, school templates (Kenya CBC / Madrasa / Custom) checked with schools | claude | todo | one branch each |
+| 9 | Before the first real school: owner answers HANDOFF.md "Open questions"; CLAUDE.md scope update (billing/affiliates); lawyer reads the legal pages; ODPC; production Supabase (region, paid plan, backups, restore drill); email sender; Vercel Pro; CI spending limit; REQUIRE_ADMIN_MFA on; human security test (CLAUDE.md section 14) | owner | todo | checklist in docs/pilot-readiness.md all done |
+
+## Week 49 (2026-12-03 to 2026-12-06), earlier plan (history)
 Goal: the MVP is ready for one free pilot school.
 1. Import done (students, staff, "Get started").
 2. Every review finding R12-R15 fixed or planned.
