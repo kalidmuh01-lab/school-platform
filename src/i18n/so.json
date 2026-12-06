@@ -1302,5 +1302,14 @@
       "forbidden": "Lama oggola (maamulaha guud oo leh gelitaan laba-tallaabo ah oo keliya).",
       "failed": "Wax baa khaldamay. Waxba lama beddelin."
     }
+  },
+  "formErrors": {
+    "required": "Fadlan buuxi meeshan.",
+    "check": "Fadlan calaamadee sanduuqan si aad u sii wadato.",
+    "choose": "Fadlan dooro mid.",
+    "email": "Fadlan geli iimayl sax ah, tusaale name@school.com.",
+    "tooShort": "Fadlan isticmaal ugu yaraan {min} xaraf.",
+    "tooLong": "Fadlan isticmaal ugu badnaan {max} xaraf.",
+    "invalid": "Fadlan hubi qiimahan."
   }
 }

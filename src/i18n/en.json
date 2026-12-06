@@ -1302,5 +1302,14 @@
       "forbidden": "Not allowed (super admin with two-factor login only).",
       "failed": "Something went wrong. Nothing was changed."
     }
+  },
+  "formErrors": {
+    "required": "Please fill in this field.",
+    "check": "Please tick this box to continue.",
+    "choose": "Please choose an option.",
+    "email": "Please enter a valid email address, for example name@school.com.",
+    "tooShort": "Please use at least {min} characters.",
+    "tooLong": "Please use at most {max} characters.",
+    "invalid": "Please check this value."
   }
 }
