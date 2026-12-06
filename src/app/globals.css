@@ -164,7 +164,9 @@ main h2 {
   font-size: 1.2rem;
 }
 @media (min-width: 640px) {
-  main.mx-auto {
+  /* Not the marketing hero pages (/member, /become-member): their main sits under the absolute SiteHeader
+     and sets its own top padding. Unlayered CSS beats utilities, so it must be excluded here. */
+  main.mx-auto:not(.hero-glow > main) {
     padding: 2.5rem 2.5rem 3rem;
   }
   main h1:not(.hero-title) {
