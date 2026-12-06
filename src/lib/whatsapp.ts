@@ -6,6 +6,12 @@
  */
 export const WHATSAPP_PREFIX = "Darilmi:";
 
+/**
+ * Kayo 2026-12-06: the WhatsApp chat is closed until the app is ready. While false, no wa.me links are made
+ * (Book a demo falls back to e-mail) and the floating logo only shows a "coming soon" note. Set to true to reopen.
+ */
+export const WHATSAPP_CHAT_OPEN = false;
+
 /** Digits only, 8-15 long (E.164 without "+"). Spaces, dashes, "+" and a leading "00" are removed. */
 export function normalizeWhatsAppNumber(raw: string | undefined | null): string | null {
   if (!raw) return null;
@@ -16,6 +22,7 @@ export function normalizeWhatsAppNumber(raw: string | undefined | null): string 
 }
 
 export function whatsappNumber(): string | null {
+  if (!WHATSAPP_CHAT_OPEN) return null;
   return normalizeWhatsAppNumber(process.env.WHATSAPP_NUMBER);
 }
 

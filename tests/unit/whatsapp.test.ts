@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoHref } from "@/components/marketing/config";
-import { WHATSAPP_PREFIX, normalizeWhatsAppNumber, whatsappHref } from "@/lib/whatsapp";
+import { WHATSAPP_CHAT_OPEN, WHATSAPP_PREFIX, normalizeWhatsAppNumber, whatsappHref } from "@/lib/whatsapp";
 import en from "@/i18n/en.json";
 import so from "@/i18n/so.json";
 
@@ -44,10 +44,13 @@ describe("demoHref", () => {
     vi.stubEnv("WHATSAPP_NUMBER", "not-a-number");
     expect(demoHref("darilmi.com", en.marketing.whatsapp.demoMessage)).toBe("mailto:kalid.automations@gmail.com");
   });
-  it("uses WhatsApp with the demo message when the number is set", () => {
+  it("stays e-mail while the WhatsApp chat is closed, even with a number set", () => {
     vi.stubEnv("WHATSAPP_NUMBER", "+254 712 345 678");
-    const url = new URL(demoHref("darilmi.com", so.marketing.whatsapp.demoMessage));
-    expect(url.host).toBe("wa.me");
-    expect(url.searchParams.get("text")).toBe(`${WHATSAPP_PREFIX} ${so.marketing.whatsapp.demoMessage}`);
+    expect(WHATSAPP_CHAT_OPEN).toBe(false);
+    expect(demoHref("darilmi.com", so.marketing.whatsapp.demoMessage)).toBe("mailto:kalid.automations@gmail.com");
+  });
+  it("has a coming-soon text in both languages", () => {
+    expect(en.marketing.whatsapp.comingSoon).toContain("{email}");
+    expect(so.marketing.whatsapp.comingSoon).toContain("{email}");
   });
 });
