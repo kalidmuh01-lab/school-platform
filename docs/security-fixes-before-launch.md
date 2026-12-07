@@ -12,7 +12,7 @@ tester skrivna först. Kryssa i rutan när punkten är sammanslagen eller kontro
 ## Hög risk
 
 ### 1. MFA krävs bara när admin ändrar data, inte när admin läser den
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. Körd i produktion 2026-12-07 (SQL Editor), PR #8.
 - **Problem:** Databasen kräver tvåstegsinloggning (`aal2`) för admins skrivningar, men inte för
   läsningar. Supabase-adressen och den publika nyckeln finns i webbläsaren, så den som har en
   skoladmins lösenord kan logga in direkt mot Supabase och läsa hela skolan: elever, närvaro,
@@ -88,7 +88,7 @@ tester skrivna först. Kryssa i rutan när punkten är sammanslagen eller kontro
 
 ## Ägaren kontrollerar i produktion
 
-- [ ] MFA är på. Kör i Supabase SQL editor; svaret ska vara `true`:
+- [x] MFA är på (kontrollerat 2026-12-07). Kör i Supabase SQL editor; svaret ska vara `true`:
   `select value from private.platform_settings where key = 'require_mfa';`
 - [ ] `REQUIRE_ADMIN_MFA` är tom i Vercel.
 - [ ] Schemat `private` finns inte under "Exposed schemas" (Supabase, API settings).
