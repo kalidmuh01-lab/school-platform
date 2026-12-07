@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { rootDomain } from "@/lib/env";
+import { schoolInviteRedirect } from "@/lib/platform";
 import { requireAccess } from "@/lib/session";
 import { parseUpload } from "@/lib/import/parse";
 import { checkStaffRows, guessStaffColumns, STAFF_FIELDS, type StaffInput, type StaffMapping } from "@/lib/import/staff";
@@ -65,12 +67,11 @@ export async function staffStep(_prev: StaffState, formData: FormData): Promise<
     return { step: "preview", headers: cols, mapping, preview: { valid: c.ok.length, errors: c.errors.slice(0, 200), sample: c.ok.slice(0, 5) } };
   }
 
-  // The invite link must come back to this school's own domain (same as /members).
-  const host = (await headers()).get("host") ?? "";
-  const scheme = /(^|\.)localhost(:\d+)?$/.test(host) ? "http" : "https";
+  // Fix 5: the invite link goes to this school's own sub-domain, built from its slug (same as /members).
+  const redirectTo = schoolInviteRedirect(tenant.slug, rootDomain(), (await headers()).get("host") ?? "");
   let saved: StaffResult;
   try {
-    saved = await saveStaff(supabase, tenant.schoolId, c.ok, (input) => inviteMember(supabase, input), `${scheme}://${host}/auth/confirm`);
+    saved = await saveStaff(supabase, tenant.schoolId, c.ok, (input) => inviteMember(supabase, input), redirectTo);
   } catch (e) {
     await logError(supabase, "action:import.staff-save", e, tenant.schoolId);
     return { step: "preview", headers: cols, mapping, error: e instanceof Error ? e.message : "import.errSave" };

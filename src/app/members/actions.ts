@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { rootDomain } from "@/lib/env";
+import { schoolInviteRedirect } from "@/lib/platform";
 import { requireAccess } from "@/lib/session";
 import { inviteMember, type InviteRole } from "@/server/privileged/invite";
 
@@ -15,14 +17,13 @@ export async function invite(formData: FormData): Promise<void> {
   const { supabase, tenant } = await requireSchoolAdmin();
   const role = String(formData.get("role") ?? "");
   if (role !== "teacher" && role !== "parent") redirect("/members?error=invalid_input");
-  // The invite link must come back to this school's own (verified) domain.
-  const host = (await headers()).get("host") ?? "";
-  const scheme = /(^|\.)localhost(:\d+)?$/.test(host) ? "http" : "https";
+  // Fix 5: the invite link goes to this school's own sub-domain, built from its slug, never from the Host header.
+  const redirectTo = schoolInviteRedirect(tenant.slug, rootDomain(), (await headers()).get("host") ?? "");
   const result = await inviteMember(supabase, {
     schoolId: tenant.schoolId,
     email: String(formData.get("email") ?? ""),
     role: role as InviteRole,
-    redirectTo: `${scheme}://${host}/auth/confirm`,
+    redirectTo,
   });
   redirect(result.ok ? "/members?done=invited" : `/members?error=${result.error}`);
 }

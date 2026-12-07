@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  inviteRedirect, nextStatus, parseCreateSchool, schoolHostname, slugFromName, SLUG,
+  inviteRedirect, nextStatus, parseCreateSchool, schoolHostname, schoolInviteRedirect, slugFromName, SLUG,
 } from "@/lib/platform";
 
 describe("slugFromName", () => {
@@ -32,6 +32,18 @@ describe("inviteRedirect", () => {
   it("sends the invite back to the school's own domain, keeping the dev port", () => {
     expect(inviteRedirect("zulu.localhost", "admin.localhost:3000")).toBe("http://zulu.localhost:3000/auth/confirm");
     expect(inviteRedirect("zulu.schools.example", "admin.schools.example")).toBe("https://zulu.schools.example/auth/confirm");
+  });
+});
+
+describe("schoolInviteRedirect (fix 5)", () => {
+  it("builds the link from the school's slug and the platform domain", () => {
+    expect(schoolInviteRedirect("alpha", "schools.example", "alpha.schools.example")).toBe("https://alpha.schools.example/auth/confirm");
+    expect(schoolInviteRedirect("alpha", "localhost", "alpha.localhost:3000")).toBe("http://alpha.localhost:3000/auth/confirm");
+  });
+  it("never takes the host of the link from the request", () => {
+    for (const forged of ["evil.example", "evil.example:443", "alpha.schools.example.evil.example", ""]) {
+      expect(schoolInviteRedirect("alpha", "schools.example", forged)).toBe("https://alpha.schools.example/auth/confirm");
+    }
   });
 });
 

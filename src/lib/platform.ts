@@ -37,6 +37,15 @@ export function inviteRedirect(schoolHost: string, requestHost: string): string 
   return `${local ? "http" : "https"}://${schoolHost}${local && port ? `:${port}` : ""}/auth/confirm`;
 }
 
+/**
+ * Fix 5: the invite link of a school is built from its slug and PLATFORM_ROOT_DOMAIN only. The
+ * request's host is read for the dev port alone, so a forged Host header cannot point the link
+ * (and its one-time token) at another site.
+ */
+export function schoolInviteRedirect(slug: string, rootDomain: string, requestHost: string): string {
+  return inviteRedirect(schoolHostname(slug, rootDomain), requestHost);
+}
+
 export function parseCreateSchool(form: FormData): CreateSchoolInput | null {
   const name = String(form.get("name") ?? "").trim();
   const rawSlug = String(form.get("slug") ?? "").trim();
