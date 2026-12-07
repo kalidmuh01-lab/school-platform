@@ -61,7 +61,7 @@ export async function inviteMember(
     userId = invited.data.user.id;
     createdHere = true;
   } else if (invited.error?.code === "email_exists") {
-    // Existing account (e.g. a teacher elsewhere): no email, they accept at next sign-in.
+    // Existing account (e.g. a teacher elsewhere): no email; they accept by signing in on this school's domain (fix 6).
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
     userId = link.data.user?.id;
   }
