@@ -47,7 +47,7 @@ reset role;
 
 -- admin without MFA
 select tests.as_user(tests.u('admin1.alpha'), 'aal1');
-select is((select count(*)::int from public.students), 61, 'admin aal1: can read');
+select is((select count(*)::int from public.students), 0, 'admin aal1: reads no students (fix 1: reads need MFA)');
 select throws_ok($$ insert into public.students (school_id, admission_number, first_name, last_name)
   values (tests.s('alpha'), 'A8888', 'No', 'Mfa') $$, '42501', null, 'admin aal1: cannot add students');
 select is(tests.affected($q$update public.students set first_name = 'x'$q$), 0, 'admin aal1: cannot edit students');

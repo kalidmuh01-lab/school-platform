@@ -68,7 +68,7 @@ reset role;
 -- school admin without MFA ---------------------------------------------------
 update public.memberships set status = 'active' where user_id = tests.u('admin2.alpha');
 select tests.as_user(tests.u('admin1.alpha'), 'aal1');
-select is((select count(*)::int from public.memberships), 11, 'admin alpha aal1: can still read');
+select is((select count(*)::int from public.memberships), 1, 'admin alpha aal1: reads only own membership (fix 1: reads need MFA)');
 select throws_ok($$ insert into public.memberships (school_id, user_id, role)
   values (tests.s('alpha'), tests.u('nobody'), 'teacher') $$, '42501', null, 'admin alpha aal1: cannot invite');
 select is(tests.affected($q$update public.memberships set status = 'disabled' where user_id = tests.u('teacher.multi')$q$), 0,
