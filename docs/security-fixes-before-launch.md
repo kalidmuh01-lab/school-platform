@@ -44,7 +44,7 @@ tester skrivna först. Kryssa i rutan när punkten är sammanslagen eller kontro
   inbjudan och "Glömt lösenord" fortfarande fungerar.
 
 ### 4. Svagt skydd i andra hand mot XSS
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. Klar på grenen `fix/4-csp-nonce` (nonce per förfrågan, testad lokalt), egen PR efter #8.
 - **Problem:** Säkerhetsreglerna för sidan (CSP) tillåter inline-skript (`'unsafe-inline'`), och
   Supabase-cookies går att läsa med JavaScript. Inget XSS-hål har hittats, men om ett dyker upp
   kan inloggningen stjälas.
@@ -54,14 +54,15 @@ tester skrivna först. Kryssa i rutan när punkten är sammanslagen eller kontro
 ## Låg risk
 
 ### 5. Inbjudningslänken byggs från Host-headern
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. Klar på grenen `fix/5-invite-link`, egen PR efter #8.
 - **Problem:** `src/app/members/actions.ts` och `src/app/import/staff-actions.ts` bygger länken i
   inbjudningsmejlet från Host-headern. Lösenordsåterställningen bygger den från skolans egen
   adress, vilket är säkrare. Det går inte att utnyttja på Vercel, men bör göras likadant.
 - **Åtgärd:** bygg länken från skolans slug och `PLATFORM_ROOT_DOMAIN`.
 
 ### 6. Befintliga konton blir medlemmar utan att tacka ja
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. Klar på grenen `fix/6-invite-consent`: en inbjudan godkänns bara när
+  personen loggar in på den inbjudande skolans egen adress. Migration och kod måste gå ut samtidigt.
 - **Problem:** En skoladmin kan bjuda in vem som helst som redan har ett konto. Personen godkänns
   automatiskt som medlem vid nästa inloggning. Svaret visar också om en e-postadress redan har
   ett konto.
@@ -69,19 +70,27 @@ tester skrivna först. Kryssa i rutan när punkten är sammanslagen eller kontro
   efter inloggningen.
 
 ### 7. Ansökningsformuläret för partner kan blockeras
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. Klar på grenen `fix/7-application-form`: bara servern lämnar in ansökningar
+  (service role), efter botfälla och IP-gräns. Lägg också en Vercel Firewall-regel på `/become-member`.
 - **Problem:** `submit_affiliate_application` har ett totaltak på 200 ansökningar per timme.
   Vem som helst kan fylla taket och blockera formuläret för riktiga sökande.
 - **Åtgärd:** gräns per IP-adress i appen och i Vercel Firewall, och lägre vikt åt totaltaket.
 
 ### 8. Host-headern betros om den säger `localhost`
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. **Accepterad risk på Vercel:** Vercel skickar bara vidare förfrågningar till
+  projektets egna domäner, så `Host: localhost` når aldrig appen. Gäller bara egen drift bakom en
+  tunnel (staging-demon). Produktion får därför bara köras på Vercel. En kodändring skulle riskera
+  omdirigeringen efter server actions utan att göra produktionen säkrare.
 - **Problem:** `pinForwardedHost` i `src/lib/host.ts` behåller klientens `x-forwarded-host` när
   Host är `localhost`. Det gäller bara egen drift och Cloudflare-tunneln, inte Vercel.
 - **Åtgärd:** godta bara den interna vägen när servern själv körs lokalt.
 
 ### 9. Sårbarheter av medelgrad i beroenden
-- [ ] **Vem:** Byggare
+- [x] **Vem:** Byggare. **Accepterad risk, inte utnyttjbar:** alla sju kommer från `exceljs`
+  (Excel-import). `uuid` används bara som `v4()` utan buffert (felet gäller v3/v5/v6 med buffert).
+  `glob` används bara internt av zip-biblioteken, aldrig med sökvägar från användare. Det finns ingen
+  säker uppdatering (npm föreslår en äldre exceljs). CI stoppar fortfarande höga och kritiska fel.
+  Kontrollera igen när exceljs släpper en ny version.
 - **Problem:** `npm audit` visar 7 sårbarheter av medelgrad (`glob`, `uuid`). Ingen är hög
   eller kritisk.
 - **Åtgärd:** uppdatera eller ersätt paketen och kör alla tester.
