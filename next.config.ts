@@ -6,6 +6,9 @@ const dev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Load exceljs from node_modules on the server instead of bundling it. Its unzipper dependency has an
+  // optional require of an S3 client that the bundler cannot resolve; the app only reads uploads in memory.
+  serverExternalPackages: ["exceljs"],
   output: process.env.STANDALONE ? "standalone" : undefined,
   // Dev only: let school hosts (alpha.localhost etc.) use the dev server's live reload, so pages become interactive.
   allowedDevOrigins: dev ? [`*.${rootDomain()}`] : undefined,
