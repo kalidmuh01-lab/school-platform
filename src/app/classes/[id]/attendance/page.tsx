@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
@@ -22,7 +23,7 @@ export default async function AttendancePage({ params, searchParams }: {
   const sp = await searchParams;
   if (!UUID.test(id)) notFound();
   const day = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : new Date().toISOString().slice(0, 10);
-  const { data: cls } = await supabase.from("classes").select("id, name").eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
+  const { data: cls } = await supabase.from("classes").select("id, name, grade_levels(name)").eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
   // Load test (step 6): school_id first, so the (school_id, class_id, date) index is used directly.
   // R4: read every row in .range() pages; if the cap is hit the page says so.
@@ -50,7 +51,7 @@ export default async function AttendancePage({ params, searchParams }: {
         <Link href={`/classes/${id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {t.classes.back}</Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h1 className="font-display text-3xl font-black">{cls.name}</h1>
+            <h1 className="font-display text-3xl font-black">{classLabel(cls.name, cls.grade_levels)}</h1>
             <p className="text-slate-600">{t.classes.attendance} · {dateLabel}</p>
           </div>
           {students.length > 0 && <AllPresentButton label={t.classes.allPresent} formId="attendance-form" />}

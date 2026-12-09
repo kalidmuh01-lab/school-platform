@@ -225,7 +225,6 @@
     "classesHint": "Attendance, grades and teachers",
     "membersHint": "Invite teachers, parents and admins",
     "settingsHint": "Years, terms, subjects and grading",
-    "childrenHint": "Attendance, grades and report cards",
     "yearEndHint": "Move students up and archive the year",
     "exportHint": "Download all school data as files",
     "hello": "Hello, {name}",
