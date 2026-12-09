@@ -87,6 +87,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 7 + 23 + 25 | `ui/class-full-names` | https://github.com/kalidmuh01-lab/school-platform/pull/21 |
 | Landing motion | `ui/landing-motion` | https://github.com/kalidmuh01-lab/school-platform/pull/22 |
 | 24 | `ui/button-height` | https://github.com/kalidmuh01-lab/school-platform/pull/23 |
+| 29 + 16 | `ui/term-select` | https://github.com/kalidmuh01-lab/school-platform/pull/24 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
