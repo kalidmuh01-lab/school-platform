@@ -250,3 +250,43 @@ body:has(> nav.app-rail) > main:not(.board) > header:first-child {
     opacity: 0.6;
   }
 }
+
+/*
+ * Start page motion. CSS only (no library, no JavaScript) and transform only, so the phone's
+ * graphics chip does the work. No fading: text is always fully visible, so contrast holds at
+ * every moment (axe) and nothing waits to be shown. Nothing runs when the phone asks for reduced motion.
+ * The hero text is never animated: it is what the phone shows first (LCP), and a fade-in made it
+ * appear 0.7 s later on a slow phone.
+ *  - hero-art: the product preview slides in once; on large screens it then floats gently.
+ *  - reveal: cards rise into place as they scroll into view, where the browser supports scroll-driven
+ *    animations; other browsers just show them.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art {
+    animation: art-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+  @media (min-width: 1024px) {
+    .hero-art > * {
+      animation: float 7s ease-in-out 1s infinite;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes rise {
+  from { transform: translateY(28px); }
+  to { transform: none; }
+}
+@keyframes art-in {
+  from { transform: translateY(32px) scale(0.97); }
+  to { transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
