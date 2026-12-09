@@ -91,6 +91,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 8, 9, 10, 18, 19, 30 | `ui/admin-home-polish` | https://github.com/kalidmuh01-lab/school-platform/pull/25 |
 | 14 + 15 | `ui/report-card-page` | https://github.com/kalidmuh01-lab/school-platform/pull/26 |
 | 22, 26, 27 | `ui/parent-and-student-page` | https://github.com/kalidmuh01-lab/school-platform/pull/27 |
+| 17 | `ui/file-input` | https://github.com/kalidmuh01-lab/school-platform/pull/28 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
@@ -105,6 +106,8 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | `dashboard.invitesPendingOne` | 1 casuumaad weli lama aqbalin | 1 invitation not accepted yet |
 | `dashboard.classesNotMarkedOne` | 1 fasal maanta xaadiris lagama qaadin | 1 class has no attendance today |
 | `reportCards.republishHint` | Ma beddeshay darajo kadib baahinta? Ka noqo baahinta, kadibna mar kale baahi si PDF-ku u cusboonaado. | Changed a grade after publishing? Unpublish, then publish again to update the PDF. |
+| `import.chooseFile` | Dooro fayl | Choose file |
+| `import.noFile` | Fayl lama dooran | No file chosen |
 | `app.loading` | Waa la soo rarayaa… | Loading… |
 
 ## Requests to builder
