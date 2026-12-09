@@ -161,7 +161,8 @@
       "label": "Nagala soo xiriir WhatsApp",
       "comingSoon": "Wada-sheekaysiga WhatsApp dhowaan ayuu imanayaa. Inta ka horreysa, noogu soo qor {email}.",
       "message": "Salaan, waxaan rabaa inaan wax badan ka ogaado Darilmi oo loogu talagalay dugsigayga.",
-      "demoMessage": "Salaan, waxaan rabaa inaan codsado bandhig Darilmi ah."
+      "demoMessage": "Salaan, waxaan rabaa inaan codsado bandhig Darilmi ah.",
+      "soon": "Dhowaan"
     }
   },
   "findSchool": {

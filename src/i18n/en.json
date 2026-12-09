@@ -161,7 +161,8 @@
       "label": "Chat on WhatsApp",
       "comingSoon": "WhatsApp chat is coming soon. Until then, e-mail us at {email}.",
       "message": "Hi, I would like to know more about Darilmi for my school.",
-      "demoMessage": "Hi, I would like to book a demo of Darilmi."
+      "demoMessage": "Hi, I would like to book a demo of Darilmi.",
+      "soon": "Coming soon"
     }
   },
   "findSchool": {

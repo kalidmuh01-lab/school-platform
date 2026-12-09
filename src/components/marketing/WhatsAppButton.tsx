@@ -1,5 +1,7 @@
 import type { Dictionary } from "@/i18n";
 import { WHATSAPP_CHAT_OPEN, whatsappHref } from "@/lib/whatsapp";
+import { BrandGlyph } from "@/components/Icon";
+import { Wordmark } from "./Brand";
 import { CONTACT_EMAIL } from "./config";
 
 function WhatsAppLogo() {
@@ -15,20 +17,39 @@ const ROUND =
 
 /**
  * Floating round WhatsApp logo on the public website.
- * Chat closed (WHATSAPP_CHAT_OPEN = false): the logo opens a small static "coming soon" note, no link, no JS.
+ * Chat closed (WHATSAPP_CHAT_OPEN = false): the logo opens a small static "coming soon" note in brand colours, no link, no JS.
  * Chat open: a wa.me link, rendered only when WHATSAPP_NUMBER is set.
  */
 export function WhatsAppButton({ t }: { t: Dictionary }) {
   const w = t.marketing.whatsapp;
   if (!WHATSAPP_CHAT_OPEN) {
+    const [before, after = ""] = w.comingSoon.split("{email}");
     return (
       <details data-testid="whatsapp-button" className="group fixed right-4 bottom-4 z-40">
         <summary aria-label={w.label} title={w.label} className={`${ROUND} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
           <WhatsAppLogo />
         </summary>
-        <p role="status" className="absolute right-0 bottom-14 w-64 rounded-2xl bg-white p-4 text-sm text-slate-800 shadow-xl">
-          {w.comingSoon.replace("{email}", CONTACT_EMAIL)}
-        </p>
+        <div
+          role="status"
+          data-testid="whatsapp-note"
+          className="absolute right-0 bottom-14 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-hero p-5 text-hero-fg shadow-2xl ring-1 ring-white/15"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-1.5 text-xl text-white">
+              <BrandGlyph className="size-6" />
+              <Wordmark name={t.app.title} />
+            </span>
+            <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-bold whitespace-nowrap text-hero">{w.soon}</span>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed">
+            {before}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block font-bold whitespace-nowrap text-gold-light underline underline-offset-2 hover:text-gold">
+              {CONTACT_EMAIL}
+            </a>
+            {after}
+          </p>
+          <span aria-hidden="true" className="absolute right-4 -bottom-1.5 size-3 rotate-45 bg-hero" />
+        </div>
       </details>
     );
   }
