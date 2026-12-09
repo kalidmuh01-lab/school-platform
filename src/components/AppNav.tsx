@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { BrandMark, Icon } from "@/components/Icon";
 import { LangSwitch } from "@/components/LangSwitch";
-import { NavLinks, type NavItem } from "@/components/NavLinks";
+import { MoreMenu, NavLinks, type NavItem } from "@/components/NavLinks";
 import type { Role } from "@/lib/access";
 import { getDictionary, type Locale } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
+
+/** How many links fit in the phone tab bar next to the last slot (Sign out or More) at 360 px. */
+const PHONE_TABS = 4;
 
 /**
  * Shared menu on every page of a school domain, shown only to a signed-in member.
@@ -54,19 +57,23 @@ export async function AppNav() {
     ] as NavItem[]) : []),
   ];
 
-  return <Rail label={t.nav.menu} homeName={tenant.name} signOut={t.nav.signOut} items={items} lang={{ current: tenantLocale(tenant), label: t.nav.language }} />;
+  return <Rail label={t.nav.menu} homeName={tenant.name} signOut={t.nav.signOut} more={t.nav.more} items={items} lang={{ current: tenantLocale(tenant), label: t.nav.language }} />;
 }
 
 /**
- * Phones: the school name on top and a white tab bar at the bottom (scrolls sideways when the
- * admin has many items). From lg: a white sidebar on the left with the brand mark, the school name
- * and a labelled link per page; Sign out at the bottom. One nav element for every size.
+ * Phones: the school name on top and a white tab bar at the bottom. With more than PHONE_TABS
+ * links (school admin), the bar shows the first ones and a "More" tab with the rest and Sign out.
+ * From lg: a white sidebar on the left with the brand mark, the school name and a labelled link
+ * per page; Sign out at the bottom. One nav element for every size.
  */
-function Rail({ label, homeName, signOut, items, lang }: {
+function Rail({ label, homeName, signOut, more, items, lang }: {
   label: string; homeName: string; signOut: string; items: NavItem[];
+  /** Label of the phone "More" tab; without it the bar shows every link (platform console). */
+  more?: string;
   /** EN/SO switch, on school domains only (the platform console is English). */
   lang?: { current: Locale; label: string };
 }) {
+  const collapse = more !== undefined && items.length > PHONE_TABS;
   return (
     <>
       <header className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
@@ -80,9 +87,10 @@ function Rail({ label, homeName, signOut, items, lang }: {
           <BrandMark className="size-9 shrink-0" />
           <span className="min-w-0 truncate font-display text-lg leading-tight font-extrabold text-slate-900">{homeName}</span>
         </Link>
-        <NavLinks items={items} />
+        <NavLinks items={items} phoneTabs={collapse ? PHONE_TABS : undefined} />
+        {collapse && <MoreMenu items={items.slice(PHONE_TABS)} label={more} signOut={signOut} />}
         {lang && <LangSwitch current={lang.current} label={lang.label} className="mt-auto mb-2 hidden self-start lg:inline-flex" />}
-        <form action="/logout" method="post" className={`shrink-0 ${lang ? "" : "lg:mt-auto "}lg:border-t lg:border-slate-200 lg:pt-3`}>
+        <form action="/logout" method="post" className={`shrink-0 ${collapse ? "hidden lg:block " : ""}${lang ? "" : "lg:mt-auto "}lg:border-t lg:border-slate-200 lg:pt-3`}>
           <button type="submit" className="flex h-full min-h-12 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]">
             <Icon name="signOut" className="size-[22px] shrink-0" />
             <span>{signOut}</span>
