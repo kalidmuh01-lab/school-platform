@@ -1,0 +1,58 @@
+# UI review: day-one flows
+
+Reviewed 2026-12-09 at 360 px (phone) and 1280 px (desktop). The review ran against a local Supabase stack with the fake seed data. I have no staging login, so the next pass should repeat it on the Vercel preview.
+
+Roles covered:
+- New school admin (Foxtrot, empty school)
+- School admin (Alpha)
+- Teacher with classes (Alpha)
+- Teacher with no classes (Alpha)
+- Teacher in Somali (Bravo)
+- Parent (Alpha)
+
+Pages covered: login, forgot password, MFA setup, dashboard, students, add student, student, classes, class, attendance, grades, report card, members, settings, import, export and year end.
+
+Automated checks on all 40 pages:
+- axe found 0 violations.
+- No page scrolls sideways.
+- Translation parity holds: `en.json` and `so.json` have the same 1,025 keys, and no Somali value is a copy of the English one apart from brand names. The whole Somali file still needs a native check, because it started as a draft.
+
+Priority 1 blocks a teacher or admin on a cheap phone. Fix these first, in this order.
+
+| # | Page | What is wrong | Fix |
+|---|---|---|---|
+| 1 | Every page, admin, phone | The bottom menu has 8 items and scrolls sideways. Import is cut off. Export, Settings and Sign out are off screen with no sign they exist. | Show 4 items plus "More". "More" opens a sheet with the rest and Sign out. |
+| 2 | Dashboard and Classes, teacher | "My classes" lists every class in the school. A teacher with no classes sees 4 classes, each with a "Take attendance" button, and then a page that says "No students in this class yet". | Filter to the teacher's own `teacher_assignments`; RLS already lets a teacher read their own rows. Teachers with no classes get an empty state ("Your admin has not given you a class yet"). |
+| 3 | Login, MFA, grades, invites, settings, add student | Submit buttons give no feedback while they wait. On a slow connection people tap again and send twice. Attendance and import already handle this. | Add a shared `SubmitButton` using `useFormStatus`: disabled while pending, with "Saving…" text from i18n. |
+| 4 | Every page | There is no `loading.tsx`. On 3G, tapping a menu link changes nothing for seconds. | Add one app-level `loading.tsx` with a light skeleton. |
+| 5 | Every page with a back link | The tap areas are too small: "‹ Back", "‹ Classes", "See all", "Home" (settings) and "Forgot password?" are 20 to 23 px tall. Privacy and Terms on login are 18 px. | Add a shared `BackLink` with a minimum height of 44 px and padding. Apply the same to small text links. |
+| 6 | MFA setup (admin, before verification) | The full admin menu shows before two-step sign-in is done, and its links lead to pages that refuse. | Hide the menu on `/mfa` and `/set-password`. Show only the brand and Sign out. |
+
+Priority 2 is confusing, but people can still get through.
+
+| # | Page | What is wrong | Fix |
+|---|---|---|---|
+| 7 | Attendance and teacher dashboard | The title is only the stream ("East"). A teacher with three "East" classes sees the same title three times. | Use one class-name helper ("Grade 4 East") everywhere. |
+| 8 | Dashboard, admin | "Present today" shows a green "0%" before any class is marked, while an empty school shows "–". | Show "–" in a neutral colour until at least one class is marked. |
+| 9 | Dashboard, Needs you | The plural is wrong: "1 invitations not accepted yet". | Add singular and plural keys in English and Somali. The Somali ones need a native check. |
+| 10 | Dashboard, Recent activity | A new school sees "Record: added" five times. Settings tables (years, terms, grade levels, subjects, grading) have no label. | Add labels for those tables. |
+| 11 | Settings | The placeholders "School", "Madrasa", "Quran", "Excellent" and "Madrasa scale" are hard-coded English, not i18n, and specific to one kind of school. | Move them to i18n as generic examples, or remove them. |
+| 12 | Settings, phone | One very long page (about 2,800 px) with five sections. The top link says "Home" instead of going back. | Make each section collapsible with a done mark; the template stays first. Add a normal back link. |
+| 13 | Report cards (`/report-cards`) | The page title says "Classes". | Change the title to "Report cards", with one line explaining that you pick a class. |
+| 14 | Report card, parent | There is no PDF button when `pdf_path` is empty (the seed card). | Verify on preview that publishing creates the PDF. If a published card can lack one, show "PDF is being prepared". |
+| 15 | Report card, phone | The assessment title wraps one word per line ("End- / term / Maths") beside the level chip. | On phones, put the title above the chip. |
+| 16 | Grades, new assessment, phone | The date field is cut off ("12/09/202") in a half-width column. | Stack Term and Date on phones. |
+| 17 | Import | The native file input shows browser English ("Choose File No file chosen"), even on a Somali page. | Use a styled label button with i18n text, and show the chosen file name. |
+
+Priority 3 is polish.
+
+| # | Page | What is wrong | Fix |
+|---|---|---|---|
+| 18 | Dashboard, Get started, phone | The "To do" chip breaks onto two lines next to long step names. | Keep the chip on one line (`whitespace-nowrap`, `shrink-0`). |
+| 19 | Dashboard, Shortcuts, phone | Descriptions are cut off with "…". | Allow two lines (`line-clamp-2`). |
+| 20 | Bottom menu | Labels are 12 px. | Use 13 px once item 1 has reduced the number of items. |
+
+## Requests to builder
+- None needed for the items above. Item 2 uses the existing `teacher_assignments_select` policy.
+- Please confirm item 14: does publishing a report card always set `pdf_path`?
+- Please confirm this is intended: every active member can read every class name in their school (`classes_select` uses `is_member`). Students stay hidden, which is correct.
