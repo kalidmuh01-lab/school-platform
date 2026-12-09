@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 import { LinkRow, Panel, Stat } from "@/components/Panel";
 import { cutList, fetchAll } from "@/lib/paging";
+import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { getDictionary } from "@/i18n";
 import { canEdit, myAssignments } from "@/lib/class-access";
@@ -185,7 +186,7 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
             <tbody>
               {withStudents.map((c) => (
                 <tr key={c.id}>
-                  <td><Link href={`/classes/${c.id}/attendance`} className="font-semibold hover:underline">{c.name}</Link><span className="block text-sm text-slate-600">{one(c.grade_levels)?.name ?? ""}</span></td>
+                  <td><Link href={`/classes/${c.id}/attendance`} className="inline-flex min-h-11 items-center font-semibold hover:underline">{classLabel(c.name, c.grade_levels)}</Link></td>
                   <td className="tabular-nums">{marked.has(c.id) ? `${present.get(c.id) ?? 0} / ${size.get(c.id) ?? 0}` : "–"}</td>
                   <td><StatusChip done={marked.has(c.id)} t={t} /></td>
                 </tr>
@@ -268,8 +269,7 @@ async function TeacherHome({ supabase, t, school, day, userId }: HomeArgs): Prom
           {classes.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
               <span className="flex min-w-0 flex-col">
-                <Link href={`/classes/${c.id}`} className="font-bold hover:underline">{c.name}</Link>
-                <span className="text-sm text-slate-600">{one(c.grade_levels)?.name ?? ""}</span>
+                <Link href={`/classes/${c.id}`} className="inline-flex min-h-11 items-center self-start font-bold hover:underline">{classLabel(c.name, c.grade_levels)}</Link>
               </span>
               <span className="flex items-center gap-2">
                 <StatusChip done={marked.has(c.id)} t={t} />
@@ -292,10 +292,20 @@ async function ParentHome({ supabase, t, school, day }: HomeArgs): Promise<HomeP
   const res = await supabase.from("students").select("id, first_name, last_name, admission_number", { count: "exact" }).eq("school_id", school).order("last_name").limit(10);
   const kids = res.data ?? [];
   const ids = kids.map((k) => k.id);
-  const { data: marks } = ids.length
-    ? await supabase.from("attendance_records").select("student_id, status").eq("school_id", school).eq("date", day).in("student_id", ids)
-    : { data: [] as { student_id: string; status: string }[] };
+  type Enrol = { student_id: string; classes: { name: string; grade_levels: { name: string } | { name: string }[] | null; academic_years: { status: string } | { status: string }[] | null } | { name: string; grade_levels: { name: string } | { name: string }[] | null; academic_years: { status: string } | { status: string }[] | null }[] | null };
+  const [{ data: marks }, { data: enrols }] = ids.length
+    ? await Promise.all([
+      supabase.from("attendance_records").select("student_id, status").eq("school_id", school).eq("date", day).in("student_id", ids),
+      supabase.from("enrollments").select("student_id, classes(name, grade_levels(name), academic_years(status))").eq("school_id", school).in("student_id", ids).limit(ids.length * 10),
+    ])
+    : [{ data: [] as { student_id: string; status: string }[] }, { data: [] as Enrol[] }];
   const status = new Map((marks ?? []).map((m) => [m.student_id, m.status]));
+  // Only this year's class (archived years stay in the records but are not "the child's class").
+  const classOf = new Map<string, string>();
+  for (const e of (enrols ?? []) as unknown as Enrol[]) {
+    const c = one(e.classes);
+    if (c && one(c.academic_years)?.status === "active") classOf.set(e.student_id, classLabel(c.name, c.grade_levels));
+  }
   const statuses = t.classes.statuses as Record<string, string>;
   const tone = (s: string | undefined) => s === "present" ? "bg-green-50 text-green-800" : s === "late" ? "bg-amber-50 text-amber-900" : s ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700";
   const work = (
@@ -309,7 +319,7 @@ async function ParentHome({ supabase, t, school, day }: HomeArgs): Promise<HomeP
                 <Link href={`/students/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-50 px-5 py-4 hover:ring-2 hover:ring-slate-200">
                   <span className="flex flex-col">
                     <span className="font-display text-xl font-extrabold">{k.first_name} {k.last_name}</span>
-                    <span className="text-sm text-slate-600">{d.childrenHint} · {k.admission_number}</span>
+                    <span className="text-sm text-slate-600" data-testid="child-class">{[classOf.get(k.id), k.admission_number].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className={`rounded-full px-3 py-1 text-sm font-bold ${tone(s)}`}>{d.todayLabel}: {s ? statuses[s] ?? s : d.notMarkedYet}</span>
                 </Link>
