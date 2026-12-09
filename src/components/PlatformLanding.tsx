@@ -56,7 +56,7 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
                 <a href="/login" className="font-bold text-white underline">{m.hero.yourSchool}.{root}</a>
               </p>
             </div>
-            <div aria-hidden="true" className="flex justify-center lg:flex-1 lg:justify-end">
+            <div aria-hidden="true" className="hero-art flex justify-center lg:flex-1 lg:justify-end">
               <AttendanceCard p={m.preview} rows={5} className="w-full max-w-[350px] xl:hidden" />
               <div className="hidden xl:block">
                 <ProductPreview p={m.preview} />
@@ -86,7 +86,7 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
         </div>
         <ul className="grid gap-3.5 lg:grid-cols-3 lg:gap-6">
           {roles.map((role) => (
-            <li key={role.title} className="flex flex-col gap-3.5 rounded-[28px] border border-rule bg-white p-[30px]">
+            <li key={role.title} className="reveal flex flex-col gap-3.5 rounded-[28px] border border-rule bg-white p-[30px]">
               <span className="flex size-[52px] items-center justify-center rounded-2xl bg-primary-tint text-primary">
                 <Icon name={role.icon} className="size-[26px]" />
               </span>
@@ -112,7 +112,7 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
           <p className="text-base leading-[1.6] text-slate-700 lg:text-lg">{pa.intro}</p>
           <ul className="mt-2 grid gap-3 sm:grid-cols-2">
             {parentPoints.map((pt) => (
-              <li key={pt.text} className="flex items-start gap-3 rounded-[20px] border border-rule bg-white p-4 text-base font-semibold text-slate-900">
+              <li key={pt.text} className="reveal flex items-start gap-3 rounded-[20px] border border-rule bg-white p-4 text-base font-semibold text-slate-900">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary">
                   <Icon name={pt.icon} className="size-5" />
                 </span>
@@ -121,13 +121,13 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
             ))}
           </ul>
         </div>
-        <div aria-hidden="true" className="flex justify-center lg:w-[420px] lg:shrink-0">
+        <div aria-hidden="true" className="reveal flex justify-center lg:w-[420px] lg:shrink-0">
           <ParentPhoneLarge p={m.preview} />
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-[75rem] px-5 pb-11 sm:px-8 lg:pb-24 xl:px-0">
-        <section id="madrasas" aria-labelledby="band-h" className="flex scroll-mt-4 flex-col gap-6 rounded-[28px] bg-(--color-primary) px-6 py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-16 lg:py-14">
+        <section id="madrasas" aria-labelledby="band-h" className="reveal flex scroll-mt-4 flex-col gap-6 rounded-[28px] bg-(--color-primary) px-6 py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-16 lg:py-14">
           <div className="flex max-w-[720px] flex-col gap-3">
             <h2 id="band-h" className="font-display text-[28px]! leading-[1.1] font-black text-white lg:text-[38px]!">
               {m.band.titleStart} <span className="text-gold">{m.band.titleAccent}</span>.

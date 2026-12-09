@@ -10,10 +10,10 @@ export function LegalLinks({ t, docs = ["privacy", "terms", "affiliate"], classN
 }) {
   return (
     <nav aria-label={t.legal.common.documents} className={className}>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-slate-600">
+      <ul className="flex flex-wrap gap-x-5 text-sm text-slate-600">
         {docs.map((d) => (
           <li key={d}>
-            <Link href={LEGAL_PATHS[d]} className="underline-offset-2 hover:text-primary hover:underline">{t.legal[d].title}</Link>
+            <Link href={LEGAL_PATHS[d]} className="inline-flex min-h-11 items-center underline-offset-2 hover:text-primary hover:underline">{t.legal[d].title}</Link>
           </li>
         ))}
       </ul>

@@ -22,7 +22,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       <h1 className="text-2xl font-semibold">{staff ? t.import.staffTitle : t.import.title}</h1>
       <p className="text-sm text-slate-600">{staff ? t.import.staffIntro : t.import.intro}</p>
       <p className="text-sm">
-        <a className="underline" href={`/templates/${staff ? "staff" : "students"}-en.xlsx`} download>
+        <a className="inline-flex min-h-11 items-center underline" href={`/templates/${staff ? "staff" : "students"}-en.xlsx`} download>
           {staff ? t.import.staffTemplate : t.import.template}
         </a>
       </p>

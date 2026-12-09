@@ -225,7 +225,6 @@
     "classesHint": "Xaadiriska, darajooyinka iyo macallimiinta",
     "membersHint": "Casuun macallimiinta, waalidiinta iyo maamulayaasha",
     "settingsHint": "Sannad-dugsiyeedyada, xilli-dugsiyeedyada, maaddooyinka iyo darajaynta",
-    "childrenHint": "Xaadiriska, darajooyinka iyo warbixinnada natiijada",
     "yearEndHint": "U dallacsii ardayda heerka xiga oo kaydi sannad-dugsiyeedka",
     "exportHint": "Soo dejiso dhammaan xogta dugsiga oo faylal ah",
     "hello": "Salaan, {name}",
@@ -286,7 +285,8 @@
     },
     "takeAttendance": "Qaad xaadiriska",
     "todayLabel": "Maanta",
-    "notMarkedYet": "weli lama qaadin"
+    "notMarkedYet": "weli lama qaadin",
+    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan."
   },
   "roles": {
     "school_admin": "Maamulaha dugsiga",
@@ -873,7 +873,9 @@
     "rowUnknownChild": "lambarka diiwaangelinta lagama helin dugsigan",
     "rowInviteFailed": "casuumaadda lama diri karin",
     "rowLinkFailed": "carruurta lama xiri karin",
-    "toMembers": "U gudub xubnaha"
+    "toMembers": "U gudub xubnaha",
+    "chooseFile": "Dooro fayl",
+    "noFile": "Fayl lama dooran"
   },
   "getStarted": {
     "title": "Bilow",

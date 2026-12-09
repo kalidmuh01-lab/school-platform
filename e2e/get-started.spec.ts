@@ -14,7 +14,14 @@ test.describe("new school admin", () => {
   test.describe.configure({ retries: 0 });
   test("all four steps open, then the students step is done after an import", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    // Before two-step sign-in is done the menu is hidden (its pages would refuse); Sign out stays.
+    await login(page, "foxtrot.localhost", "admin.foxtrot");
+    await expect(page).toHaveURL(/\/mfa$/);
+    await expect(page.getByRole("navigation", { name: "Main menu" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login\?error=signed_out/);
     await loginAdminWithNewMfa(page, "foxtrot.localhost", "admin.foxtrot");
+    await expect(page.getByRole("navigation", { name: "Main menu" })).toBeAttached();
     const card = page.getByTestId("get-started");
     await expect(card.getByRole("heading", { name: "Get started" })).toBeVisible();
     await expect(card).toContainText("0 of 4 steps done");
@@ -26,7 +33,10 @@ test.describe("new school admin", () => {
     await card.getByRole("link", { name: "2. Import students" }).click();
     await expect(page).toHaveURL(/\/import$/);
     const csv = "Admission number,First name,Last name\nF001,Tumaini,Newschool\n";
+    // Our own translated file button and text, not the browser's "Choose File / No file chosen".
+    await expect(page.getByTestId("file-name")).toHaveText("No file chosen");
     await page.getByLabel("File (.csv or .xlsx)").setInputFiles({ name: "s.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.getByTestId("file-name")).toHaveText("s.csv");
     await page.getByRole("button", { name: "Next" }).click();
     await page.getByRole("button", { name: "Check the file" }).click();
     await page.getByRole("button", { name: "Import 1 students" }).click();

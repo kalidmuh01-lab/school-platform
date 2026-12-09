@@ -6,6 +6,7 @@ import { UUID } from "@/lib/validate";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { cardsForStudent } from "@/lib/report-cards";
+import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -30,10 +31,10 @@ export default async function StudentPage({ params, searchParams }: {
 
   const cards = await cardsForStudent(supabase, tenant.schoolId, s.id);
   const today = new Date().toISOString().slice(0, 10);
-  type EnrollRow = { classes: { name: string; academic_years: { id: string; status: string } | { id: string; status: string }[] | null } | { name: string; academic_years: { id: string; status: string } | { id: string; status: string }[] | null }[] | null };
+  type EnrollRow = { classes: { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null } | { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null }[] | null };
   type ResultRow = { id: string; grading_levels: { code: string } | { code: string }[] | null; assessments: { title: string; subjects: { name: string } | { name: string }[] | null } | { title: string; subjects: { name: string } | { name: string }[] | null }[] | null };
   const [{ data: enrollRows }, { data: marks }, { data: results }] = await Promise.all([
-    supabase.from("enrollments").select("classes(name, academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
+    supabase.from("enrollments").select("classes(name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
     supabase.from("attendance_records").select("date, status").eq("school_id", tenant.schoolId).eq("student_id", s.id).lte("date", today).order("date", { ascending: false }).limit(200),
     supabase.from("assessment_results").select("id, grading_levels(code), assessments(title, subjects(name))").eq("school_id", tenant.schoolId).eq("student_id", s.id).order("created_at", { ascending: false }).limit(5),
   ]);
@@ -73,7 +74,7 @@ export default async function StudentPage({ params, searchParams }: {
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-black">{s.first_name} {s.last_name}</h1>
-        <p className="text-slate-600">{activeClass?.name ? `${activeClass.name} · ` : ""}{s.admission_number}</p>
+        <p className="text-slate-600">{activeClass?.name ? `${classLabel(activeClass.name, activeClass.grade_levels)} · ` : ""}{s.admission_number}</p>
       </header>
       {hasError && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t.students.errors.forbidden}</p>}
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FocusAware } from "@/components/FocusAware";
 import { BrandMark, Icon } from "@/components/Icon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { MoreMenu, NavLinks, type NavItem } from "@/components/NavLinks";
@@ -74,8 +75,23 @@ function Rail({ label, homeName, signOut, more, items, lang }: {
   lang?: { current: Locale; label: string };
 }) {
   const collapse = more !== undefined && items.length > PHONE_TABS;
+  const focus = (
+    <header className="flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden sm:px-6">
+      <BrandMark className="size-7 shrink-0" />
+      <span className="min-w-0 truncate font-display text-lg font-extrabold">{homeName}</span>
+      <span className="ml-auto flex shrink-0 items-center gap-2">
+        {lang && <LangSwitch current={lang.current} label={lang.label} className="inline-flex" />}
+        <form action="/logout" method="post">
+          <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+            <Icon name="signOut" className="size-5 shrink-0" />
+            <span className="sr-only sm:not-sr-only">{signOut}</span>
+          </button>
+        </form>
+      </span>
+    </header>
+  );
   return (
-    <>
+    <FocusAware focus={focus}>
       <header className="app-top flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-3 print:hidden lg:hidden">
         <BrandMark className="size-7 shrink-0" />
         <span className="truncate font-display text-lg font-extrabold">{homeName}</span>
@@ -97,6 +113,6 @@ function Rail({ label, homeName, signOut, more, items, lang }: {
           </button>
         </form>
       </nav>
-    </>
+    </FocusAware>
   );
 }
