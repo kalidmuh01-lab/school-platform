@@ -1317,5 +1317,21 @@
     "tooShort": "Fadlan isticmaal ugu yaraan {min} xaraf.",
     "tooLong": "Fadlan isticmaal ugu badnaan {max} xaraf.",
     "invalid": "Fadlan hubi qiimahan."
+  },
+  "dates": {
+    "m01": "Jan",
+    "m02": "Feb",
+    "m03": "Mar",
+    "m04": "Abr",
+    "m05": "May",
+    "m06": "Jun",
+    "m07": "Lul",
+    "m08": "Ogs",
+    "m09": "Seb",
+    "m10": "Okt",
+    "m11": "Nof",
+    "m12": "Dis",
+    "choose": "Dooro taariikh",
+    "clear": "Tirtir taariikhda"
   }
 }

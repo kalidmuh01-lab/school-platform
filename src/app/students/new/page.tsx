@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { createStudent } from "../actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 
 const ERRORS = ["invalid_input", "duplicate", "forbidden"] as const;
 
@@ -32,7 +33,7 @@ export default async function NewStudentPage({ searchParams }: { searchParams: P
         <label className={label}>{t.students.lastName}
           <input name="last_name" required maxLength={100} className={field} /></label>
         <label className={label}>{t.students.dateOfBirth}
-          <input name="date_of_birth" type="date" className={field} /></label>
+          <DateField name="date_of_birth" words={t.dates} className="min-h-12" /></label>
         <label className={label}>{t.students.gender}
           <select name="gender" className={field} defaultValue="">
             <option value="">-</option>

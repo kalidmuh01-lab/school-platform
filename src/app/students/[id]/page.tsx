@@ -11,6 +11,7 @@ import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PILL_PRIMARY_SM } from "@/components/Teaching";
+import { formatIsoDate } from "@/lib/date-label";
 
 export default async function StudentPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -146,7 +147,7 @@ export default async function StudentPage({ params, searchParams }: {
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-3xl bg-slate-50 p-5 text-sm">
         <dt className="font-semibold">{t.students.admissionNumber}</dt><dd>{s.admission_number}</dd>
-        <dt className="font-semibold">{t.students.dateOfBirth}</dt><dd>{s.date_of_birth ?? "-"}</dd>
+        <dt className="font-semibold">{t.students.dateOfBirth}</dt><dd>{formatIsoDate(s.date_of_birth, t.dates) ?? "-"}</dd>
         <dt className="font-semibold">{t.students.gender}</dt><dd>{s.gender ? t.students.genders[s.gender as "female" | "male"] : "-"}</dd>
         <dt className="font-semibold">{t.students.status}</dt><dd>{t.students.statuses[s.status as "active" | "graduated" | "left"]}</dd>
       </dl>

@@ -13,6 +13,7 @@ import { canEdit, myAssignments } from "@/lib/class-access";
 import { createAssessment, publishReportCards } from "../../actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 
 const ASSESSMENT_LIMIT = 200;
 
@@ -115,7 +116,7 @@ export default async function GradesPage({ params, searchParams }: {
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-bold">{c.date}
-                <input type="date" name="date" required defaultValue={today} className={FIELD} />
+                <DateField name="date" required defaultValue={today} words={t.dates} />
               </label>
             </div>
             <SubmitButton className={`${PILL_PRIMARY} w-full sm:w-auto sm:self-start`}>{c.add}</SubmitButton>
