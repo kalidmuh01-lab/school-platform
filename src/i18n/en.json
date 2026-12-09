@@ -251,7 +251,6 @@
     "presentToday": "Present today",
     "presentOf": "{n} of {total}",
     "notMarked": "Classes not marked",
-    "classesCount": "{n} classes",
     "parentsCount": "{n} parents",
     "attendanceToday": "Attendance today",
     "colClass": "Class",
@@ -281,12 +280,21 @@
       "enrollments": "Class list",
       "student_guardians": "Parent link",
       "teacher_assignments": "Teacher assignment",
+      "programs": "Program",
+      "academic_years": "School year",
+      "terms": "Term",
+      "grade_levels": "Grade level",
+      "subjects": "Subject",
+      "grading_scales": "Grading scale",
+      "grading_levels": "Grading level",
       "other": "Record"
     },
     "takeAttendance": "Take attendance",
     "todayLabel": "Today",
     "notMarkedYet": "not marked yet",
-    "noChildrenLinked": "No children are linked to your account yet. Ask your school to link your child."
+    "noChildrenLinked": "No children are linked to your account yet. Ask your school to link your child.",
+    "invitesPendingOne": "1 invitation not accepted yet",
+    "classesNotMarkedOne": "1 class has no attendance today"
   },
   "roles": {
     "school_admin": "School admin",
