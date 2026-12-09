@@ -115,7 +115,6 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | `import.noFile` | Fayl lama dooran | No file chosen |
 | `settings.itemsCount` | {n} lagu daray | {n} added |
 | `app.loading` | Waa la soo rarayaa… | Loading… |
-| `dates.m01`–`dates.m12` | Jan, Feb, Mar, Abr, May, Jun, Lul, Ogs, Seb, Okt, Nof, Dis | Jan … Dec (short month names, from CLDR) |
 | `dates.choose` | Dooro taariikh | Choose a date |
 | `dates.clear` | Tirtir taariikhda | Clear date |
 
