@@ -64,7 +64,8 @@ export default async function GradesPage({ params, searchParams }: {
               {archived ? <Pill>{c.archived}</Pill> : !edit && <Pill tone="info">{c.accessView}</Pill>}
             </p>
           </div>
-          {edit && <a href="#new-assessment" className={PILL_PRIMARY}><Icon name="plus" className="size-5" />{c.newAssessment}</a>}
+          {/* A jump to the form, only when the list is long enough to push the form out of sight. */}
+          {edit && assessments.length >= 3 && <a href="#new-assessment" className={PILL_PRIMARY}><Icon name="plus" className="size-5" />{c.newAssessment}</a>}
         </div>
       </header>
       {sp.error && <Notice tone="bad" role="alert">{c.error}</Notice>}
@@ -102,15 +103,15 @@ export default async function GradesPage({ params, searchParams }: {
             <label className="flex flex-col gap-1.5 text-sm font-bold">{c.assessmentTitle}
               <input name="title" required maxLength={200} className={FIELD} />
             </label>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-              <label className="col-span-2 flex flex-col gap-1.5 text-sm font-bold sm:col-span-1">{t.reportCards.subject}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+              <label className="flex flex-col gap-1.5 text-sm font-bold">{t.reportCards.subject}
                 <select name="subjectId" required className={FIELD}>
                   {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-bold">{t.reportCards.term}
                 <select name="termId" required defaultValue={currentTerm?.id} className={FIELD}>
-                  {termList.map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
+                  {termList.map((x) => <option key={x.id} value={x.id}>{t.reportCards.term} {x.number}</option>)}
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-bold">{c.date}
@@ -128,8 +129,8 @@ export default async function GradesPage({ params, searchParams }: {
           <form action={publishReportCards} className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <input type="hidden" name="classId" value={id} />
             <label className="flex flex-col gap-1.5 text-sm font-bold">{t.reportCards.term}
-              <select name="termId" required defaultValue={currentTerm?.id} className={`${FIELD} sm:w-32`}>
-                {termList.map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
+              <select name="termId" required defaultValue={currentTerm?.id} className={`${FIELD} sm:w-40`}>
+                {termList.map((x) => <option key={x.id} value={x.id}>{t.reportCards.term} {x.number}</option>)}
               </select>
             </label>
             <SubmitButton className={PILL_PRIMARY}>{c.publish}</SubmitButton>
