@@ -1,0 +1,64 @@
+{
+ "runs": [
+  {
+   "loadMs": 1730,
+   "fcp": 804,
+   "lcp": 804,
+   "cls": 0.021,
+   "blockingMs": 121,
+   "kB": 254,
+   "fps": 60.3,
+   "slow": 0
+  },
+  {
+   "loadMs": 1752,
+   "fcp": 748,
+   "lcp": 748,
+   "cls": 0.021,
+   "blockingMs": 135,
+   "kB": 253,
+   "fps": 60.3,
+   "slow": 0
+  },
+  {
+   "loadMs": 1716,
+   "fcp": 816,
+   "lcp": 816,
+   "cls": 0.021,
+   "blockingMs": 117,
+   "kB": 254,
+   "fps": 60.3,
+   "slow": 0
+  },
+  {
+   "loadMs": 1702,
+   "fcp": 812,
+   "lcp": 812,
+   "cls": 0.021,
+   "blockingMs": 111,
+   "kB": 253,
+   "fps": 60.3,
+   "slow": 0
+  },
+  {
+   "loadMs": 1723,
+   "fcp": 772,
+   "lcp": 772,
+   "cls": 0.021,
+   "blockingMs": 116,
+   "kB": 253,
+   "fps": 60,
+   "slow": 0
+  }
+ ],
+ "median": {
+  "loadMs": 1723,
+  "fcp": 804,
+  "lcp": 804,
+  "cls": 0.021,
+  "blockingMs": 117,
+  "kB": 253,
+  "fps": 60.3,
+  "slow": 0
+ }
+}
