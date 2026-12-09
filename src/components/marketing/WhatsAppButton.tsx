@@ -1,7 +1,5 @@
 import type { Dictionary } from "@/i18n";
 import { WHATSAPP_CHAT_OPEN, whatsappHref } from "@/lib/whatsapp";
-import { BrandGlyph } from "@/components/Icon";
-import { Wordmark } from "./Brand";
 import { CONTACT_EMAIL } from "./config";
 
 function WhatsAppLogo() {
@@ -34,14 +32,7 @@ export function WhatsAppButton({ t }: { t: Dictionary }) {
           data-testid="whatsapp-note"
           className="absolute right-0 bottom-14 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-hero p-5 text-hero-fg shadow-2xl ring-1 ring-white/15"
         >
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-1.5 text-xl text-white">
-              <BrandGlyph className="size-6" />
-              <Wordmark name={t.app.title} />
-            </span>
-            <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-bold whitespace-nowrap text-hero">{w.soon}</span>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed">
+          <p className="text-sm leading-relaxed">
             {before}
             <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block font-bold whitespace-nowrap text-gold-light underline underline-offset-2 hover:text-gold">
               {CONTACT_EMAIL}
