@@ -14,7 +14,9 @@ export async function setPassword(formData: FormData): Promise<void> {
   if (!data?.claims?.sub) redirect((await getTenant()).kind === "root" ? "/member" : "/login");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) redirect("/set-password?error=failed");
-  await supabase.rpc("accept_my_invitations");
+  // Fix 6: accept only the invitation of this domain's school (the invite link brought the person here).
+  const tenant = await getTenant();
+  await supabase.rpc("accept_my_invitations", { p_school: tenant.kind === "school" ? tenant.schoolId : null });
   // Platform domain: affiliates (invited from a member application) go to their member page.
-  redirect((await getTenant()).kind === "root" ? "/member" : "/dashboard");
+  redirect(tenant.kind === "root" ? "/member" : "/dashboard");
 }

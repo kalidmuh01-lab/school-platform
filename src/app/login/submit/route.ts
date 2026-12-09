@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
     return go(`${back}?error=invalid`);
   }
   loginLimiter.succeed(ip, email);
-  // Existing accounts invited to another school accept on their next sign-in.
-  await supabase.rpc("accept_my_invitations");
+  // Fix 6: an invitation is accepted only on the inviting school's own domain (signing in there is the yes).
+  await supabase.rpc("accept_my_invitations", { p_school: tenant.kind === "school" ? tenant.schoolId : null });
   // R20: audit the sign-in for this domain's school (refused, and so not written, for non-members;
   // /dashboard then signs them out). On the admin host: platform login, super admin only.
   if (tenant.kind === "school" || tenant.kind === "admin") {
