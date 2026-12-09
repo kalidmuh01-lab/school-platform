@@ -286,7 +286,8 @@
     },
     "takeAttendance": "Take attendance",
     "todayLabel": "Today",
-    "notMarkedYet": "not marked yet"
+    "notMarkedYet": "not marked yet",
+    "noChildrenLinked": "No children are linked to your account yet. Ask your school to link your child."
   },
   "roles": {
     "school_admin": "School admin",

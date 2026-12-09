@@ -29,6 +29,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const page = Math.max(0, Number.parseInt(sp.page ?? "0", 10) || 0);
   const q = searchTerm(sp.q);
   const isAdmin = roles.includes("school_admin");
+  const parentOnly = roles.includes("parent") && !isAdmin && !roles.includes("teacher");
 
   // RLS decides which students are visible (admin: all in school, parent: own children).
   let query = supabase.from("students")
@@ -68,6 +69,12 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         )}
       </header>
 
+      {parentOnly && !q && (count ?? 0) === 0 ? (
+        <p data-testid="no-children" className="flex items-start gap-3 rounded-3xl bg-white p-5 text-slate-700 sm:p-6">
+          <Icon name="students" className="mt-0.5 size-5 shrink-0 text-primary-dark" />
+          {t.dashboard.noChildrenLinked}
+        </p>
+      ) : (
       <section className="flex flex-col gap-4 rounded-3xl bg-white p-4 sm:p-6">
         <form className="flex gap-2" role="search">
           <label className="sr-only" htmlFor="q">{st.search}</label>
@@ -113,6 +120,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
 
         <Pager page={page} pages={pages} href={href} label={st.pages} previous={st.previous} next={st.next} />
       </section>
+      )}
     </main>
   );
 }
