@@ -14,7 +14,14 @@ test.describe("new school admin", () => {
   test.describe.configure({ retries: 0 });
   test("all four steps open, then the students step is done after an import", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "state-changing test runs once");
+    // Before two-step sign-in is done the menu is hidden (its pages would refuse); Sign out stays.
+    await login(page, "foxtrot.localhost", "admin.foxtrot");
+    await expect(page).toHaveURL(/\/mfa$/);
+    await expect(page.getByRole("navigation", { name: "Main menu" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login\?error=signed_out/);
     await loginAdminWithNewMfa(page, "foxtrot.localhost", "admin.foxtrot");
+    await expect(page.getByRole("navigation", { name: "Main menu" })).toBeAttached();
     const card = page.getByTestId("get-started");
     await expect(card.getByRole("heading", { name: "Get started" })).toBeVisible();
     await expect(card).toContainText("0 of 4 steps done");
