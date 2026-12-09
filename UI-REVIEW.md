@@ -39,7 +39,7 @@ Priority 2 is confusing, but people can still get through.
 | 11 | Settings | The placeholders "School", "Madrasa", "Quran", "Excellent" and "Madrasa scale" are hard-coded English, not i18n, and specific to one kind of school. | Move them to i18n as generic examples, or remove them. |
 | 12 | Settings, phone | One very long page (about 2,800 px) with five sections. The top link says "Home" instead of going back. | Make each section collapsible with a done mark; the template stays first. Add a normal back link. |
 | 13 | Report cards (`/report-cards`) | The page title says "Classes". | Change the title to "Report cards", with one line explaining that you pick a class. |
-| 14 | Report card, parent | There is no PDF button when `pdf_path` is empty (the seed card). | Verify on preview that publishing creates the PDF. If a published card can lack one, show "PDF is being prepared". |
+| 14 | Report card, admin | Publishing always creates the PDF (builder confirmed), but a grade changed after publishing does not update it. | Add a short hint: "Changed a grade? Unpublish and publish again to update the PDF." |
 | 15 | Report card, phone | The assessment title wraps one word per line ("End- / term / Maths") beside the level chip. | On phones, put the title above the chip. |
 | 16 | Grades, new assessment, phone | The date field is cut off ("12/09/202") in a half-width column. | Stack Term and Date on phones. |
 | 17 | Import | The native file input shows browser English ("Choose File No file chosen"), even on a Somali page. | Use a styled label button with i18n text, and show the chosen file name. |
@@ -52,7 +52,24 @@ Priority 3 is polish.
 | 19 | Dashboard, Shortcuts, phone | Descriptions are cut off with "…". | Allow two lines (`line-clamp-2`). |
 | 20 | Bottom menu | Labels are 12 px. | Use 13 px once item 1 has reduced the number of items. |
 
+## Progress
+| # | Branch | PR |
+|---|---|---|
+| 1 | `ui/phone-menu-more` | https://github.com/kalidmuh01-lab/school-platform/pull/13 |
+| 2 | `ui/teacher-own-classes` | https://github.com/kalidmuh01-lab/school-platform/pull/14 |
+| 3 | `ui/submit-pending` | https://github.com/kalidmuh01-lab/school-platform/pull/15 |
+| 4 | `ui/loading-state` (a top bar; `loading.tsx` broke 404 status codes) | https://github.com/kalidmuh01-lab/school-platform/pull/16 |
+| 5 | `ui/tap-targets` | https://github.com/kalidmuh01-lab/school-platform/pull/17 |
+| 6 | `ui/mfa-no-menu` | https://github.com/kalidmuh01-lab/school-platform/pull/18 |
+
+## Somali strings that need a native check
+| Key | Somali | English |
+|---|---|---|
+| `nav.more` | Wax kale | More |
+| `classes.noOwnClasses` | Weli fasal laguuma qoondeyn. Maamulaha dugsiga ayaa ku siinaya fasalladaada. | You have no classes yet. Your school admin gives you your classes. |
+| `app.loading` | Waa la soo rarayaa… | Loading… |
+
 ## Requests to builder
-- None needed for the items above. Item 2 uses the existing `teacher_assignments_select` policy.
-- Please confirm item 14: does publishing a report card always set `pdf_path`?
-- Please confirm this is intended: every active member can read every class name in their school (`classes_select` uses `is_member`). Students stay hidden, which is correct.
+None open. The builder's answers (2026-12-09):
+- Item 14: publishing builds and uploads the PDF first, then sets the card to published. A grade changed after publishing needs unpublish and publish again. New UI task: a short hint about this on the report card (P2).
+- Class names are readable by every member of the school (`classes_select` = `is_member`), as intended. Item 2 narrows the teacher's view to their own classes.

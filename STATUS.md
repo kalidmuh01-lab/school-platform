@@ -19,6 +19,7 @@ Keep it short. Overwrite the "Now" block; add history lines at the top of "Log".
 (Written by the reviewer when it continues a task during a quota pause. Builder: read this first.)
 
 ## Log
+- 2026-12-09 UI: items 1-6 of UI-REVIEW.md done as PRs #13-#18 (one ui/ branch each, screenshots in ui-shots/ on handoff). Next: P2 items 7-17, starting with class names (7) and the report card PDF hint (14). Open: 3 Somali strings need a native check (listed in UI-REVIEW.md); #13 and #18 both touch AppNav.tsx, rebase if needed.
 - 2026-12-09 UI: security fixes 5-7 handed to builder as PRs #10, #11, #12 (PR #9 open). UI-REVIEW.md written (20 items). Next: P1 items 1-6, one ui/ branch each. Open: questions under "Requests to builder" in UI-REVIEW.md.
 
 ## 2026-12-04: branches renamed (Kayo's decision)
