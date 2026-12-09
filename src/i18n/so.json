@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Darilmi",
-    "tagline": "Madasha waa la diyaarinayaa."
+    "tagline": "Madasha waa la diyaarinayaa.",
+    "loading": "Waa la soo rarayaa…"
   },
   "marketing": {
     "nav": {

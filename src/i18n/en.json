@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Darilmi",
-    "tagline": "The platform is being set up."
+    "tagline": "The platform is being set up.",
+    "loading": "Loading…"
   },
   "marketing": {
     "nav": {
