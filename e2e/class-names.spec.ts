@@ -23,3 +23,9 @@ test("a parent sees each child's class on home and on the child's page", async (
   await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
   await expect(page.locator("main header p, main p").first()).toContainText(/Grade \d+ \S+ · /);
 });
+
+test("class links on the teacher's home are easy to tap (44 px)", async ({ page }) => {
+  await login(page, "alpha.localhost", "teacher.multi");
+  const link = page.getByRole("region", { name: "My classes" }).getByRole("link", { name: "Grade 4 East", exact: true });
+  expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+});

@@ -176,7 +176,7 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
             <tbody>
               {withStudents.map((c) => (
                 <tr key={c.id}>
-                  <td><Link href={`/classes/${c.id}/attendance`} className="font-semibold hover:underline">{classLabel(c.name, c.grade_levels)}</Link></td>
+                  <td><Link href={`/classes/${c.id}/attendance`} className="inline-flex min-h-11 items-center font-semibold hover:underline">{classLabel(c.name, c.grade_levels)}</Link></td>
                   <td className="tabular-nums">{marked.has(c.id) ? `${present.get(c.id) ?? 0} / ${size.get(c.id) ?? 0}` : "–"}</td>
                   <td><StatusChip done={marked.has(c.id)} t={t} /></td>
                 </tr>
@@ -259,7 +259,7 @@ async function TeacherHome({ supabase, t, school, day, userId }: HomeArgs): Prom
           {classes.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
               <span className="flex min-w-0 flex-col">
-                <Link href={`/classes/${c.id}`} className="font-bold hover:underline">{classLabel(c.name, c.grade_levels)}</Link>
+                <Link href={`/classes/${c.id}`} className="inline-flex min-h-11 items-center self-start font-bold hover:underline">{classLabel(c.name, c.grade_levels)}</Link>
               </span>
               <span className="flex items-center gap-2">
                 <StatusChip done={marked.has(c.id)} t={t} />
