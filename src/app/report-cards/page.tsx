@@ -7,6 +7,7 @@ import { one } from "@/lib/rel";
 import { tenantLocale } from "@/lib/tenant";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { UUID } from "@/lib/validate";
+import { BackLink } from "@/components/BackLink";
 
 const PAGE_SIZE = 50;
 
@@ -55,7 +56,7 @@ export default async function ReportCardsPage({ searchParams }: { searchParams: 
   return (
     <main className="board mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-3">
-        <Link href={`/classes/${classId}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {className}</Link>
+        <BackLink href={`/classes/${classId}`}>{className}</BackLink>
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl font-black">{r.list}</h1>
           <p className="flex flex-wrap items-center gap-2 text-slate-600">
