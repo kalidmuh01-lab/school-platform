@@ -1,7 +1,7 @@
 /** Line icons (24px grid, stroke), the same set as the brand mockups. Decorative: the visible label names the action. */
 export type IconName =
   | "home" | "students" | "classes" | "people" | "settings" | "import" | "export" | "yearEnd" | "signOut"
-  | "school" | "plus" | "alert" | "attendance" | "grades" | "reportCards" | "check";
+  | "school" | "plus" | "alert" | "attendance" | "grades" | "reportCards" | "check" | "more";
 
 const PATHS: Record<IconName, string> = {
   home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
@@ -20,6 +20,7 @@ const PATHS: Record<IconName, string> = {
   alert: "M12 3 2 20h20L12 3Zm0 6v5m0 3v.01",
   check: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M7.5 12.5l3 3 6-6",
   signOut: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
+  more: "M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
 };
 
 export function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
