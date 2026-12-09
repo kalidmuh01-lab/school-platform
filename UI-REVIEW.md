@@ -83,6 +83,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 6 | `ui/mfa-no-menu` | https://github.com/kalidmuh01-lab/school-platform/pull/18 |
 | WhatsApp note | `ui/whatsapp-note-brand` | https://github.com/kalidmuh01-lab/school-platform/pull/19 |
 | 21 | `ui/parent-no-children` | https://github.com/kalidmuh01-lab/school-platform/pull/20 |
+| 7 + 23 | `ui/class-full-names` | https://github.com/kalidmuh01-lab/school-platform/pull/21 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
