@@ -5,6 +5,7 @@ import { useActionState, useRef, useTransition } from "react";
 import type { Dictionary } from "@/i18n";
 import { STAFF_FIELDS, type StaffField } from "@/lib/import/staff";
 import { staffStep, type StaffState } from "./staff-actions";
+import { PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
 
 type T = Dictionary["import"];
 const msg = (t: T, key?: string) => (key ? (t as Record<string, unknown>)[key.replace(/^import\./, "")] as string ?? key : "");
@@ -37,7 +38,7 @@ export function StaffForm({ t }: { t: T }) {
           onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
       </label>
       {state.step === "upload" && (
-        <button type="submit" disabled={pending} className="rounded bg-primary p-2 font-medium text-white">{t.next}</button>
+        <button type="submit" disabled={pending} className={PILL_PRIMARY}>{t.next}</button>
       )}
 
       {(state.step === "map" || state.step === "preview") && state.headers && (
@@ -53,7 +54,7 @@ export function StaffForm({ t }: { t: T }) {
             </label>
           ))}
           <button type="button" disabled={pending} onClick={() => send("preview", true)}
-            className="rounded border border-slate-900 p-2 font-medium">{t.check}</button>
+            className={PILL_OUTLINE}>{t.check}</button>
         </fieldset>
       )}
 
@@ -68,7 +69,7 @@ export function StaffForm({ t }: { t: T }) {
           )}
           {state.preview.valid > 0 && (
             <button type="button" disabled={pending} onClick={() => send("confirm", true)}
-              className="rounded bg-primary p-2 font-medium text-white">{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
+              className={PILL_PRIMARY}>{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
           )}
         </section>
       )}

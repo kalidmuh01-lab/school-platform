@@ -68,6 +68,20 @@ test.describe("new school admin", () => {
     for (const name of ["Home", "Students", "Classes", "People", "Import", "Export data", "Settings"]) await expect(nav.getByRole("link", { name })).toBeVisible();
     await expect(nav.getByRole("button", { name: "Sign out" })).toBeVisible();
     await expect(more).toBeHidden();
+
+    // Every button on the admin's form pages is at least 44 px high (WCAG 2.5.5), phone width.
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(at("foxtrot.localhost", "/students"));
+    await page.getByRole("link", { name: /Newschool/ }).click();
+    await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
+    for (const path of [null, "/settings", "/export", "/year-end", "/import"]) {
+      if (path) await page.goto(at("foxtrot.localhost", path));
+      const heights = await page.locator("main button:visible").evaluateAll((bs) =>
+        bs.map((b) => [b.textContent?.trim() ?? "", Math.round(b.getBoundingClientRect().height)] as const));
+      // A new school has no year to close yet, so the year-end page may have no button.
+      if (path !== "/year-end") expect(heights.length, `buttons on ${path ?? "student page"}`).toBeGreaterThan(0);
+      for (const [name, h] of heights) expect(h, `"${name}" on ${path ?? "student page"}`).toBeGreaterThanOrEqual(44);
+    }
   });
 });
 
