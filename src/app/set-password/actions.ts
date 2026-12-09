@@ -14,7 +14,7 @@ export async function setPassword(formData: FormData): Promise<void> {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) redirect((await getTenant()).kind === "root" ? "/member" : "/login");
   // Review 2026-12-09, finding 4: only right after an invitation or reset link, never from a plain sign-in.
-  if (!hasFreshEmailLinkProof(data.claims.amr, Math.floor(Date.now() / 1000))) redirect("/set-password?error=expired");
+  if (!hasFreshEmailLinkProof(data.claims.amr)) redirect("/set-password?error=expired");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) redirect("/set-password?error=failed");
   // Fix 6: accept only the invitation of this domain's school (the invite link brought the person here).

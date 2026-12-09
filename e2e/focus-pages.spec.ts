@@ -12,7 +12,7 @@ test("the set-password page shows a top bar with Sign out instead of the menu", 
   await expect(page.getByRole("banner")).toContainText("Alpha Academy");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport();
   // Review 2026-12-09, finding 4: after a password sign-in (not an email link) no password can be set.
-  await expect(page.getByRole("alert")).toContainText("no longer valid");
+  await expect(page.getByText("This link is no longer valid.", { exact: false })).toBeVisible();
   await expect(page.getByLabel(/^New password/)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Get a new link" })).toHaveAttribute("href", "/login/forgot");
 

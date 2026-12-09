@@ -16,7 +16,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
   if (!user) redirect(tenant.kind === "root" ? "/member" : "/login");
   // Review 2026-12-09, finding 4: the form is only for a fresh invitation or reset link.
   const { data: auth } = await user.supabase.auth.getClaims();
-  const fresh = hasFreshEmailLinkProof(auth?.claims?.amr, Math.floor(Date.now() / 1000));
+  const fresh = hasFreshEmailLinkProof(auth?.claims?.amr);
   const t = getDictionary(tenantLocale(tenant));
   const raw = (await searchParams).error;
   const error = fresh ? ERRORS.find((e) => e === raw) : "expired";

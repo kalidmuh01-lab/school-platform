@@ -8,7 +8,11 @@ export const EMAIL_LINK_MAX_AGE_S = 60 * 60;
 
 type Amr = { method?: unknown; timestamp?: unknown };
 
-export function hasFreshEmailLinkProof(amr: unknown, nowSeconds: number, maxAgeS = EMAIL_LINK_MAX_AGE_S): boolean {
+export function hasFreshEmailLinkProof(
+  amr: unknown,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+  maxAgeS = EMAIL_LINK_MAX_AGE_S,
+): boolean {
   if (!Array.isArray(amr)) return false;
   return (amr as Amr[]).some((a) =>
     a?.method === "otp"
