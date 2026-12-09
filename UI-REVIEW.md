@@ -88,6 +88,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | Landing motion | `ui/landing-motion` | https://github.com/kalidmuh01-lab/school-platform/pull/22 |
 | 24 | `ui/button-height` | https://github.com/kalidmuh01-lab/school-platform/pull/23 |
 | 29 + 16 | `ui/term-select` | https://github.com/kalidmuh01-lab/school-platform/pull/24 |
+| 8, 9, 10, 18, 19, 30 | `ui/admin-home-polish` | https://github.com/kalidmuh01-lab/school-platform/pull/25 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
@@ -95,6 +96,12 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | `nav.more` | Wax kale | More |
 | `classes.noOwnClasses` | Weli fasal laguuma qoondeyn. Maamulaha dugsiga ayaa ku siinaya fasalladaada. | You have no classes yet. Your school admin gives you your classes. |
 | `dashboard.noChildrenLinked` | Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan. | No children are linked to your account yet. Ask your school to link your child. |
+| `dashboard.tables.grade_levels` | Heer | Grade level |
+| `dashboard.tables.subjects` | Maaddo | Subject |
+| `dashboard.tables.grading_levels` | Darajo | Grading level |
+| `dashboard.tables.grading_scales` | Miisaanka darajooyinka | Grading scale |
+| `dashboard.invitesPendingOne` | 1 casuumaad weli lama aqbalin | 1 invitation not accepted yet |
+| `dashboard.classesNotMarkedOne` | 1 fasal maanta xaadiris lagama qaadin | 1 class has no attendance today |
 | `app.loading` | Waa la soo rarayaa… | Loading… |
 
 ## Requests to builder
