@@ -132,8 +132,8 @@ function NoChildren({ text }: { text: string }) {
 
 function StatusChip({ done, t }: { done: boolean; t: Dict }) {
   return done
-    ? <span className="rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800">{t.dashboard.statusDone}</span>
-    : <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900">{t.dashboard.statusNotMarked}</span>;
+    ? <span className="shrink-0 rounded-full bg-green-50 px-3 py-1 text-sm font-bold whitespace-nowrap text-green-800">{t.dashboard.statusDone}</span>
+    : <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-sm font-bold whitespace-nowrap text-amber-900">{t.dashboard.statusNotMarked}</span>;
 }
 
 /** School admin: today's attendance for every class of the active year, what needs doing, latest changes. */
@@ -180,7 +180,22 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
   const work = (
     <Panel title={d.attendanceToday} action={{ href: "/classes", label: d.seeAll }}>
       {withStudents.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
-        <div className="overflow-x-auto">
+        <>
+        {/* Phones: one row per class, nothing to scroll sideways. */}
+        <ul className="flex flex-col gap-2 sm:hidden" data-testid="attendance-today-list">
+          {withStudents.map((c) => (
+            <li key={c.id}>
+              <Link href={`/classes/${c.id}/attendance`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-2.5 hover:bg-primary-tint">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-semibold">{classLabel(c.name, c.grade_levels)}</span>
+                  <span className="text-sm text-slate-600 tabular-nums">{d.colPresent}: {marked.has(c.id) ? `${present.get(c.id) ?? 0} / ${size.get(c.id) ?? 0}` : "–"}</span>
+                </span>
+                <StatusChip done={marked.has(c.id)} t={t} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="min-w-[24rem]">
             <thead><tr><th>{d.colClass}</th><th>{d.colPresent}</th><th>{d.colStatus}</th></tr></thead>
             <tbody>
@@ -194,6 +209,7 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
             </tbody>
           </table>
         </div>
+        </>
       )}
       {listCut && <p role="status" className="mt-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{t.classes.listCut}</p>}
     </Panel>
