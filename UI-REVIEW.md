@@ -96,6 +96,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 20 | `ui/layout-polish` | https://github.com/kalidmuh01-lab/school-platform/pull/29 |
 | 34 | `ui/attendance-table-phone` | https://github.com/kalidmuh01-lab/school-platform/pull/30 |
 | 11, 12, 33 | `ui/settings-forms` | https://github.com/kalidmuh01-lab/school-platform/pull/31 |
+| 28 | `ui/grades-new-assessment` | https://github.com/kalidmuh01-lab/school-platform/pull/32 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
