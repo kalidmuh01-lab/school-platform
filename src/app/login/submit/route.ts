@@ -3,6 +3,7 @@ import { clientIp, loginLimiter } from "@/lib/attempt-limit";
 import { requestHost } from "@/lib/host";
 import { createClient } from "@/lib/supabase/server";
 import { getTenant } from "@/lib/tenant-server";
+import { throttleAllowed, throttleFail, throttleSucceed } from "@/server/privileged/auth-throttle";
 
 /**
  * Sign in with a plain form POST (not a server action), so every following redirect
@@ -28,14 +29,18 @@ export async function POST(request: NextRequest) {
   if (!email || !password || email.length > 320 || password.length > 200) return go(`${back}?error=invalid`);
   // R19: too many failures for this IP + email, this email or this IP -> wait (15 minutes window).
   const ip = clientIp(request.headers);
+  // Memory first (cheap), then the shared count in the database (holds across server instances).
   if (!loginLimiter.allowed(ip, email)) return go(`${back}?error=too_many`);
+  if ((await throttleAllowed("login", ip, email)) === false) return go(`${back}?error=too_many`);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     loginLimiter.fail(ip, email);
+    await throttleFail("login", ip, email);
     return go(`${back}?error=invalid`);
   }
   loginLimiter.succeed(ip, email);
+  await throttleSucceed("login", ip, email);
   // Fix 6: an invitation is accepted only on the inviting school's own domain (signing in there is the yes).
   await supabase.rpc("accept_my_invitations", { p_school: tenant.kind === "school" ? tenant.schoolId : null });
   // R20: audit the sign-in for this domain's school (refused, and so not written, for non-members;
