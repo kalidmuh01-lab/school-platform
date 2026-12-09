@@ -47,15 +47,15 @@ test("attendance day picker sends ISO in the address", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Clear date" })).toHaveCount(0);
 });
 
-test("Somali month names come from our translations", async ({ page, context }) => {
+test("a Somali page still shows English month names", async ({ page, context }) => {
   const href = await gradesPage(page);
   await context.addCookies([{ name: "darilmi_lang", value: "so", url: at("alpha.localhost") }]);
   await page.goto(at("alpha.localhost", `${href}/grades`));
   await expect(page.locator("html")).toHaveAttribute("lang", "so");
   const input = page.locator('input[type="date"][name="date"]');
   await input.fill("2026-07-15");
-  await expect(page.getByTestId("date-date")).toHaveText("15 Lul 2026");
+  await expect(page.getByTestId("date-date")).toHaveText("15 Jul 2026");
   await input.fill("2026-12-09");
-  await expect(page.getByTestId("date-date")).toHaveText("09 Dis 2026");
+  await expect(page.getByTestId("date-date")).toHaveText("09 Dec 2026");
   await expect(input).toHaveValue("2026-12-09");
 });

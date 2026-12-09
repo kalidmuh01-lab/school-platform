@@ -4,9 +4,16 @@ import so from "@/i18n/so.json";
 import { formatIsoDate } from "@/lib/date-label";
 
 describe("formatIsoDate", () => {
-  it("always shows day, month, year with our month names", () => {
+  it("always shows day, month, year with English month names", () => {
     expect(formatIsoDate("2026-12-09", en.dates)).toBe("09 Dec 2026");
-    expect(formatIsoDate("2026-08-01", so.dates)).toBe("01 Ogs 2026");
+    expect(formatIsoDate("2026-08-01", so.dates)).toBe("01 Aug 2026");
+    expect(formatIsoDate("2026-07-15", so.dates)).toBe("15 Jul 2026");
+  });
+  it("uses the same English month names in Somali (owner rule: dates are always English)", () => {
+    for (let m = 1; m <= 12; m++) {
+      const key = `m${String(m).padStart(2, "0")}` as keyof typeof en.dates;
+      expect(so.dates[key]).toBe(en.dates[key]);
+    }
   });
   it("has all twelve months in both languages", () => {
     for (const words of [en.dates, so.dates]) {
