@@ -10,6 +10,7 @@ import { saveResults } from "@/app/classes/actions";
 import { levelsForClass } from "@/lib/grading";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { BackLink } from "@/components/BackLink";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type Rel<T> = T | T[] | null;
 type AssessmentRow = {
@@ -139,7 +140,7 @@ export default async function AssessmentPage({ params, searchParams }: {
             );
           })}
           <div className="sticky bottom-24 z-10 mt-2 flex justify-end lg:bottom-4">
-            <button type="submit" className="bg-primary min-h-12 w-full font-bold text-white shadow-sm sm:w-auto">{c.saveResults}</button>
+            <SubmitButton className="bg-primary min-h-12 w-full font-bold text-white shadow-sm sm:w-auto">{c.saveResults}</SubmitButton>
           </div>
         </form>
       )}

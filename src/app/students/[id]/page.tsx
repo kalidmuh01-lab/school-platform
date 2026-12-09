@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { cardsForStudent } from "@/lib/report-cards";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function StudentPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -157,7 +158,7 @@ export default async function StudentPage({ params, searchParams }: {
                 <form action={unlinkGuardian}>
                   <input type="hidden" name="studentId" value={s.id} />
                   <input type="hidden" name="linkId" value={l.id} />
-                  <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-slate-300">{t.students.unlink}</button>
+                  <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-slate-300">{t.students.unlink}</SubmitButton>
                 </form>
               </li>
             ))}
@@ -172,7 +173,7 @@ export default async function StudentPage({ params, searchParams }: {
               <select name="relationship" className="border-2 border-slate-200 px-3 text-base">
                 {(["mother", "father", "guardian", "other"] as const).map((r) => <option key={r} value={r}>{t.students.relationships[r]}</option>)}
               </select></label>
-            <button type="submit" className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.link}</button>
+            <SubmitButton className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.link}</SubmitButton>
           </form>
         </section>
       )}

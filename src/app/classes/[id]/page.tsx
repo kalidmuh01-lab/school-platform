@@ -12,6 +12,7 @@ import { searchTerm, UUID } from "@/lib/validate";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
 import { BackLink } from "@/components/BackLink";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const PAGE_SIZE = 50;
 const SEARCH_SIZE = 25;
@@ -145,7 +146,7 @@ export default async function ClassPage({ params, searchParams }: {
                     <form action={removeTeacher}>
                       <input type="hidden" name="classId" value={id} />
                       <input type="hidden" name="assignmentId" value={a.id} />
-                      <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</button>
+                      <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</SubmitButton>
                     </form>
                   )}
                 </span>
@@ -176,7 +177,7 @@ export default async function ClassPage({ params, searchParams }: {
               </select>
             </label>
           </div>
-          <button type="submit" className={`${PILL_PRIMARY} self-start`}>{c.assign}</button>
+          <SubmitButton className={`${PILL_PRIMARY} self-start`}>{c.assign}</SubmitButton>
         </form>
       ) : <p className="text-sm text-slate-600">{c.noTeacherMembers}</p>)}
     </section>
@@ -238,7 +239,7 @@ export default async function ClassPage({ params, searchParams }: {
                   <label className="sr-only" htmlFor="sq">{c.studentSearch}</label>
                   <input id="sq" name="sq" defaultValue={sq ?? ""} placeholder={c.studentSearch} maxLength={50}
                     className={`${FIELD} min-w-0 flex-1`} />
-                  <button type="submit" className={PILL_OUTLINE}>{c.studentSearchButton}</button>
+                  <SubmitButton className={PILL_OUTLINE}>{c.studentSearchButton}</SubmitButton>
                 </form>
                 {!sq ? <p className="text-sm text-slate-600">{c.searchHint}</p>
                   : candidates.length > 0 ? (
@@ -249,7 +250,7 @@ export default async function ClassPage({ params, searchParams }: {
                         {candidates.map((s) => <option key={s.id} value={s.id}>{s.last_name}, {s.first_name} ({s.admission_number})</option>)}
                       </select>
                     </label>
-                    <button type="submit" className={PILL_PRIMARY}>{c.enroll}</button>
+                    <SubmitButton className={PILL_PRIMARY}>{c.enroll}</SubmitButton>
                   </form>
                 ) : <p className="text-sm text-slate-600">{c.noMatches}</p>}
               </div>

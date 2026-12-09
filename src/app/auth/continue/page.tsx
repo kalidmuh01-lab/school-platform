@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const TOKEN = /^[A-Za-z0-9_-]{10,200}$/;
 const TYPES = ["invite", "recovery", "email"];
@@ -26,7 +27,7 @@ export default async function ContinuePage({ searchParams }: { searchParams: Pro
         <p className="text-slate-700">{type === "recovery" ? t.authContinue.introReset : t.authContinue.intro}</p>
         <input type="hidden" name="token_hash" value={token_hash} />
         <input type="hidden" name="type" value={type} />
-        <button type="submit" className="rounded bg-primary p-2.5 font-medium text-white hover:bg-primary-dark">{t.authContinue.button}</button>
+        <SubmitButton className="rounded bg-primary p-2.5 font-medium text-white hover:bg-primary-dark">{t.authContinue.button}</SubmitButton>
       </form>
     </main>
   );

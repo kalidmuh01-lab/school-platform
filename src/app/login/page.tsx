@@ -11,6 +11,7 @@ import { requestHost } from "@/lib/host";
 import { tenantLocale } from "@/lib/tenant";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getTenant } from "@/lib/tenant-server";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out", "too_many"] as const;
 type ErrorKey = (typeof ERRORS)[number];
@@ -95,9 +96,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               {l.password}
               <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={field} />
             </label>
-            <button type="submit" className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
+            <SubmitButton className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
               {l.submit}
-            </button>
+            </SubmitButton>
           </form>
           <a href="/login/forgot" className="-mt-1 inline-flex min-h-11 items-center self-start text-[15px] font-bold text-primary">{l.forgotLink}</a>
           <section aria-labelledby="help-h" className="flex flex-col gap-2">

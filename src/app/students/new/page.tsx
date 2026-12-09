@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { createStudent } from "../actions";
 import { BackLink } from "@/components/BackLink";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const ERRORS = ["invalid_input", "duplicate", "forbidden"] as const;
 
@@ -38,7 +39,7 @@ export default async function NewStudentPage({ searchParams }: { searchParams: P
             <option value="female">{t.students.genders.female}</option>
             <option value="male">{t.students.genders.male}</option>
           </select></label>
-        <button type="submit" className="bg-primary mt-2 min-h-12 text-base font-bold text-white sm:col-span-2 sm:justify-self-start sm:px-10">{t.students.save}</button>
+        <SubmitButton className="bg-primary mt-2 min-h-12 text-base font-bold text-white sm:col-span-2 sm:justify-self-start sm:px-10">{t.students.save}</SubmitButton>
       </form>
     </main>
   );

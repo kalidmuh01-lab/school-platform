@@ -8,6 +8,7 @@ import type { Role } from "@/lib/access";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { disable, invite } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const PAGE_SIZE = 50;
 const ERRORS = ["invalid_input", "forbidden", "already_member", "failed"] as const;
@@ -93,7 +94,7 @@ export default async function MembersPage({
                         {row.role !== "school_admin" && row.status !== "disabled" && (
                           <form action={disable}>
                             <input type="hidden" name="membershipId" value={row.id} />
-                            <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">{m.disable}</button>
+                            <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">{m.disable}</SubmitButton>
                           </form>
                         )}
                       </td>
@@ -121,7 +122,7 @@ export default async function MembersPage({
                   <option value="parent">{t.roles.parent}</option>
                 </select>
               </label>
-              <button type="submit" className="bg-primary min-h-12 text-base font-bold text-white">{m.invite}</button>
+              <SubmitButton className="bg-primary min-h-12 text-base font-bold text-white">{m.invite}</SubmitButton>
             </form>
           </Panel>
         </div>
