@@ -40,7 +40,8 @@ test.describe("students", () => {
   test("search cannot be used to inject filters", async ({ page }) => {
     await login(page, "alpha.localhost", "parent.many");
     await page.goto(at("alpha.localhost", "/students?q=" + encodeURIComponent("a,school_id.neq.x")));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Students");
+    // The page renders normally (a parent's list is titled "My children").
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My children");
   });
 
   test.describe("admin", () => {

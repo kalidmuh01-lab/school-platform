@@ -59,7 +59,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     <main className="board mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="hero-title font-display text-3xl font-black sm:text-4xl">{st.title}</h1>
+          <h1 className="hero-title font-display text-3xl font-black sm:text-4xl">{parentOnly ? t.dashboard.myChildren : st.title}</h1>
           <p className="text-slate-600">{st.count.replace("{n}", String(count ?? 0))}</p>
         </div>
         {isAdmin && (
