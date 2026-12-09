@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { createStudent } from "../actions";
+import { BackLink } from "@/components/BackLink";
 
 const ERRORS = ["invalid_input", "duplicate", "forbidden"] as const;
 
@@ -19,7 +19,7 @@ export default async function NewStudentPage({ searchParams }: { searchParams: P
   return (
     <main className="board mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-1">
-        <Link href="/students" className="self-start text-sm font-bold text-primary-dark hover:underline"><span aria-hidden>‹ </span>{t.students.title}</Link>
+        <BackLink href="/students">{t.students.title}</BackLink>
         <h1 className="hero-title font-display text-3xl font-black sm:text-4xl">{t.students.add}</h1>
       </header>
       {error && <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800">{t.students.errors[error]}</p>}

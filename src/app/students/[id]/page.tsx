@@ -157,7 +157,7 @@ export default async function StudentPage({ params, searchParams }: {
                 <form action={unlinkGuardian}>
                   <input type="hidden" name="studentId" value={s.id} />
                   <input type="hidden" name="linkId" value={l.id} />
-                  <button type="submit" className="min-h-10 rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-slate-300">{t.students.unlink}</button>
+                  <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-slate-300">{t.students.unlink}</button>
                 </form>
               </li>
             ))}

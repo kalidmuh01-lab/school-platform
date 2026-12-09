@@ -11,7 +11,7 @@ export function Panel({ title, action, children, testId }: {
     <section data-testid={testId} aria-labelledby={id} className="flex flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 id={id} className="font-display text-xl font-extrabold text-slate-900">{title}</h2>
-        {action && <Link href={action.href} className="text-sm font-bold text-primary-dark hover:underline">{action.label}</Link>}
+        {action && <Link href={action.href} className="-my-2 -mr-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-bold text-primary-dark hover:underline">{action.label}</Link>}
       </div>
       <div>{children}</div>
     </section>

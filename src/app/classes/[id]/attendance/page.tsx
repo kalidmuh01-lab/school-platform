@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
@@ -8,6 +7,7 @@ import { UUID } from "@/lib/validate";
 import { fetchAll } from "@/lib/paging";
 import { AllPresentButton } from "./all-present";
 import { AttendanceForm } from "./attendance-form";
+import { BackLink } from "@/components/BackLink";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
@@ -46,7 +46,7 @@ export default async function AttendancePage({ params, searchParams }: {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-col gap-3">
-        <Link href={`/classes/${id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {t.classes.back}</Link>
+        <BackLink href={`/classes/${id}`}>{t.classes.back}</BackLink>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-3xl font-black">{cls.name}</h1>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { FIELD, Initials, LevelPill, levelStyle, Notice, Pill } from "@/components/Teaching";
@@ -10,6 +9,7 @@ import { fetchAll } from "@/lib/paging";
 import { saveResults } from "@/app/classes/actions";
 import { levelsForClass } from "@/lib/grading";
 import { canEdit, myAssignments } from "@/lib/class-access";
+import { BackLink } from "@/components/BackLink";
 
 type Rel<T> = T | T[] | null;
 type AssessmentRow = {
@@ -63,7 +63,7 @@ export default async function AssessmentPage({ params, searchParams }: {
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-col gap-3">
-        <Link href={`/classes/${a.class_id}/grades`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {c.back}</Link>
+        <BackLink href={`/classes/${a.class_id}/grades`}>{c.back}</BackLink>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-3xl font-black">{a.title}</h1>

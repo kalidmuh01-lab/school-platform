@@ -11,6 +11,7 @@ import { UUID } from "@/lib/validate";
 import { cutList } from "@/lib/paging";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { createAssessment, publishReportCards } from "../../actions";
+import { BackLink } from "@/components/BackLink";
 
 const ASSESSMENT_LIMIT = 200;
 
@@ -53,7 +54,7 @@ export default async function GradesPage({ params, searchParams }: {
   return (
     <main className="board mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-3">
-        <Link href={`/classes/${id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {c.back}</Link>
+        <BackLink href={`/classes/${id}`}>{c.back}</BackLink>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-3xl font-black">{level ? `${level} ${cls.name}` : cls.name}</h1>

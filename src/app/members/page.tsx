@@ -93,7 +93,7 @@ export default async function MembersPage({
                         {row.role !== "school_admin" && row.status !== "disabled" && (
                           <form action={disable}>
                             <input type="hidden" name="membershipId" value={row.id} />
-                            <button type="submit" className="min-h-10 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">{m.disable}</button>
+                            <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">{m.disable}</button>
                           </form>
                         )}
                       </td>

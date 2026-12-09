@@ -11,6 +11,7 @@ import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { searchTerm, UUID } from "@/lib/validate";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
+import { BackLink } from "@/components/BackLink";
 
 const PAGE_SIZE = 50;
 const SEARCH_SIZE = 25;
@@ -144,7 +145,7 @@ export default async function ClassPage({ params, searchParams }: {
                     <form action={removeTeacher}>
                       <input type="hidden" name="classId" value={id} />
                       <input type="hidden" name="assignmentId" value={a.id} />
-                      <button type="submit" className="min-h-10 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</button>
+                      <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</button>
                     </form>
                   )}
                 </span>
@@ -184,7 +185,7 @@ export default async function ClassPage({ params, searchParams }: {
   return (
     <main className="board mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-3">
-        <Link href="/classes" className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {c.title}</Link>
+        <BackLink href="/classes">{c.title}</BackLink>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-3xl font-black sm:text-4xl">{level ? `${level} ${cls.name}` : cls.name}</h1>

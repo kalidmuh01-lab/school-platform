@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
+import { BackLink } from "@/components/BackLink";
 
 const box = "flex flex-col gap-3 rounded border border-slate-300 p-3";
 const input = "rounded border border-slate-400 p-2 text-base";
@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 p-4 sm:p-6">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{s.title}</h1>
-        <Link href="/dashboard" className="text-sm underline">{t.classes.home}</Link>
+        <BackLink href="/dashboard">{t.classes.home}</BackLink>
       </header>
       <p className="text-sm text-slate-600">{s.intro}</p>
       {sp.error && <p role="alert" className="rounded bg-red-50 p-2 text-red-800">{s.errors[sp.error as keyof typeof s.errors] ?? s.errors.forbidden}</p>}

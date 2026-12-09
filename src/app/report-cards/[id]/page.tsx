@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { Icon } from "@/components/Icon";
@@ -9,6 +8,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { publishCard, saveComment, unpublishCard } from "../actions";
+import { BackLink } from "@/components/BackLink";
 
 const DONE = ["saved", "published", "unpublished"] as const;
 const ERRORS = ["invalid_input", "forbidden"] as const;
@@ -65,7 +65,7 @@ export default async function ReportCardPage({ params, searchParams }: {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-5 p-4 sm:p-6">
-      <Link href={`/students/${card.student_id}`} className="self-start text-sm font-bold text-primary-dark hover:underline">‹ {r.back}</Link>
+      <BackLink href={`/students/${card.student_id}`}>{r.back}</BackLink>
       {cut && <Notice tone="warn" role="status">{t.classes.listCut}</Notice>}
       {done && <Notice tone="good" role="status">{r.done[done]}</Notice>}
       {error && <Notice tone="bad" role="alert">{r.errors[error]}</Notice>}
