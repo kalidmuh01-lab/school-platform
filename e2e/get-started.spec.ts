@@ -92,6 +92,29 @@ test.describe("new school admin", () => {
       if (path !== "/year-end") expect(heights.length, `buttons on ${path ?? "student page"}`).toBeGreaterThan(0);
       for (const [name, h] of heights) expect(h, `"${name}" on ${path ?? "student page"}`).toBeGreaterThanOrEqual(44);
     }
+
+    // Settings: empty steps are open; a step with entries folds away and shows a count.
+    await page.goto(at("foxtrot.localhost", "/settings"));
+    const steps = page.locator("main details");
+    await expect(steps).toHaveCount(5);
+    for (const d of await steps.all()) {
+      const hasEntries = /added/.test(await d.locator("summary").innerText());
+      if (hasEntries) await expect(d).not.toHaveAttribute("open", "");
+      else await expect(d).toHaveAttribute("open", "");
+    }
+    await expect(page.locator("details#programs")).toHaveAttribute("open", "");
+    await expect(page.locator("main input[placeholder]:not([type=search])")).toHaveCount(1); // only the year, a number
+    const programs = page.locator("details#programs");
+    await programs.getByLabel("Name").fill("Day school");
+    await programs.getByRole("button", { name: "Add" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect(programs).toHaveAttribute("open", "");
+    await expect(programs.locator("summary")).toContainText("1 added");
+    await page.goto(at("foxtrot.localhost", "/settings"));
+    await expect(programs).not.toHaveAttribute("open", "");
+    await programs.locator("summary").click();
+    await expect(programs.getByText("Day school")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
 

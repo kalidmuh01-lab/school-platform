@@ -801,7 +801,8 @@
     "template": "Qaab diyaarsan",
     "templateKenya": "Kenya CBC (PP1 - Heerka 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Heerka 1-6, Qur'aan, Carabi, Fiqhi, A-E)",
-    "applyTemplate": "Abuur"
+    "applyTemplate": "Abuur",
+    "itemsCount": "{n} lagu daray"
   },
   "dataExport": {
     "title": "Soo dejiso xogta dugsiga",

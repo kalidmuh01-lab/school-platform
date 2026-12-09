@@ -801,7 +801,8 @@
     "template": "Template",
     "templateKenya": "Kenya CBC (PP1 - Grade 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Level 1-6, Quran, Arabic, Fiqh, A-E)",
-    "applyTemplate": "Create"
+    "applyTemplate": "Create",
+    "itemsCount": "{n} added"
   },
   "dataExport": {
     "title": "Export school data",
