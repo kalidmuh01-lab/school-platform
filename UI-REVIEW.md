@@ -38,7 +38,7 @@ Priority 2 is confusing, but people can still get through.
 | 10 | Dashboard, Recent activity | A new school sees "Record: added" five times. Settings tables (years, terms, grade levels, subjects, grading) have no label. | Add labels for those tables. |
 | 11 | Settings | The placeholders "School", "Madrasa", "Quran", "Excellent" and "Madrasa scale" are hard-coded English, not i18n, and specific to one kind of school. | Move them to i18n as generic examples, or remove them. |
 | 12 | Settings, phone | One very long page (about 2,800 px) with five sections. The top link says "Home" instead of going back. | Make each section collapsible with a done mark; the template stays first. Add a normal back link. |
-| 13 | Report cards (`/report-cards`) | The page title says "Classes". | Change the title to "Report cards", with one line explaining that you pick a class. |
+| 13 | Report cards (`/report-cards`) | (False alarm: `/report-cards` without a class is not linked anywhere and redirects to Classes.) The page title says "Classes". | Change the title to "Report cards", with one line explaining that you pick a class. |
 | 14 | Report card, admin | Publishing always creates the PDF (builder confirmed), but a grade changed after publishing does not update it. | Add a short hint: "Changed a grade? Unpublish and publish again to update the PDF." |
 | 15 | Report card, phone | The assessment title wraps one word per line ("End- / term / Maths") beside the level chip. | On phones, put the title above the chip. |
 | 16 | Grades, new assessment, phone | The date field is cut off ("12/09/202") in a half-width column. | Stack Term and Date on phones. |
@@ -68,6 +68,7 @@ axe: no violations on any page. No horizontal scroll. 404 still returns 404.
 | 29 | Grades and report cards, term select | Options show only "3", not "Term 3". Term 3 is preselected though all data is in Term 1. | Show "Term 3", and preselect the current term by date. | P2 |
 | 30 | Dashboard, admin | "Classes not marked" appears twice: as a stat card and under "Needs you". | Keep it under "Needs you" and use the stat card for something else, or drop it. | P3 |
 | 31 | Desktop side menu | The menu background stops at the screen height on long pages. | Make the rail sticky at full height (`sticky top-0 h-dvh`). | P3 |
+| 33 | Settings, year end, export, import, MFA, set password | Text fields and selects still use the old square grey style, unlike the rounded fields on students and grades. | Use the shared `FIELD` style everywhere. MFA and set password are the builder's pages: only the class names change, not the logic. | P3 |
 | 32 | Assessment, phone | The sticky "Save results" bar covers part of the first card while scrolling. | Add bottom padding to the list equal to the bar height. | P3 |
 
 Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
@@ -83,7 +84,9 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 6 | `ui/mfa-no-menu` | https://github.com/kalidmuh01-lab/school-platform/pull/18 |
 | WhatsApp note | `ui/whatsapp-note-brand` | https://github.com/kalidmuh01-lab/school-platform/pull/19 |
 | 21 | `ui/parent-no-children` | https://github.com/kalidmuh01-lab/school-platform/pull/20 |
-| 7 + 23 | `ui/class-full-names` | https://github.com/kalidmuh01-lab/school-platform/pull/21 |
+| 7 + 23 + 25 | `ui/class-full-names` | https://github.com/kalidmuh01-lab/school-platform/pull/21 |
+| Landing motion | `ui/landing-motion` | https://github.com/kalidmuh01-lab/school-platform/pull/22 |
+| 24 | `ui/button-height` | https://github.com/kalidmuh01-lab/school-platform/pull/23 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
