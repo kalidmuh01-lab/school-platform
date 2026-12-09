@@ -4,6 +4,7 @@ import { LinkRow, Panel, Stat } from "@/components/Panel";
 import { cutList, fetchAll } from "@/lib/paging";
 import { one } from "@/lib/rel";
 import { getDictionary } from "@/i18n";
+import { canEdit, myAssignments } from "@/lib/class-access";
 import { getStartedSteps, loadGetStartedCounts } from "@/lib/get-started";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
@@ -70,7 +71,7 @@ export default async function DashboardPage() {
   ];
 
   const main = isAdmin ? await AdminHome({ supabase, t, school, day })
-    : isTeacher ? await TeacherHome({ supabase, t, school, day })
+    : isTeacher ? await TeacherHome({ supabase, t, school, day, userId })
     : roles.includes("parent") ? await ParentHome({ supabase, t, school, day })
     : null;
 
@@ -115,7 +116,7 @@ export default async function DashboardPage() {
   );
 }
 
-type HomeArgs = { supabase: Supa; t: Dict; school: string; day: string };
+type HomeArgs = { supabase: Supa; t: Dict; school: string; day: string; userId?: string };
 type HomeParts = { tiles?: React.ReactNode; work?: React.ReactNode; side?: React.ReactNode };
 
 function StatusChip({ done, t }: { done: boolean; t: Dict }) {
@@ -223,17 +224,27 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
   return { tiles, work, side };
 }
 
-/** Teacher: my classes with today's attendance status and a big "Take attendance" button each. */
-async function TeacherHome({ supabase, t, school, day }: HomeArgs): Promise<HomeParts> {
+/**
+ * Teacher: the classes the admin assigned to them (this year), with today's attendance status.
+ * Every member may read all class names (RLS), so the list is narrowed to the teacher's own
+ * assignments; "Take attendance" only where the assignment allows editing.
+ */
+async function TeacherHome({ supabase, t, school, day, userId }: HomeArgs): Promise<HomeParts> {
   const d = t.dashboard;
-  const res = await supabase.from("classes").select("id, name, grade_levels(name, sort_order)", { count: "exact" }).eq("school_id", school).order("name").limit(8);
+  const mine = userId ? await myAssignments(supabase, school, userId) : [];
+  const own = [...new Set(mine.map((a) => a.class_id))];
+  const res = own.length
+    ? await supabase.from("classes").select("id, name, grade_levels(name, sort_order), academic_years!inner(status)", { count: "exact" })
+      .eq("school_id", school).eq("academic_years.status", "active").in("id", own).order("name").limit(8)
+    : { data: [], count: 0 };
   const classes = (res.data ?? []) as ClassRow[];
   const ids = classes.map((c) => c.id);
   const { data: marks } = ids.length
     ? await supabase.from("attendance_records").select("class_id").eq("school_id", school).eq("date", day).in("class_id", ids).limit(5000)
     : { data: [] as { class_id: string }[] };
   const marked = new Set((marks ?? []).map((m) => m.class_id));
-  const open = classes.filter((c) => !marked.has(c.id)).length;
+  // Only classes this teacher marks count as waiting (view-only ones are someone else's job).
+  const open = classes.filter((c) => canEdit(mine, c.id) && !marked.has(c.id)).length;
   const tiles = (
     <>
       <Stat label={d.statMyClasses} value={res.count ?? 0} href="/classes" />
@@ -242,7 +253,7 @@ async function TeacherHome({ supabase, t, school, day }: HomeArgs): Promise<Home
   );
   const work = (
     <Panel title={d.myClasses} action={{ href: "/classes", label: d.seeAll }}>
-      {classes.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
+      {classes.length === 0 ? <p className="py-2 text-slate-600" data-testid="no-own-classes">{t.classes.noOwnClasses}</p> : (
         <ul className="flex flex-col gap-2">
           {classes.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
@@ -252,7 +263,9 @@ async function TeacherHome({ supabase, t, school, day }: HomeArgs): Promise<Home
               </span>
               <span className="flex items-center gap-2">
                 <StatusChip done={marked.has(c.id)} t={t} />
-                <Link href={`/classes/${c.id}/attendance`} className="bg-primary inline-flex min-h-11 items-center text-sm font-bold text-white">{d.takeAttendance}</Link>
+                {canEdit(mine, c.id)
+                  ? <Link href={`/classes/${c.id}/attendance`} className="bg-primary inline-flex min-h-11 items-center text-sm font-bold text-white">{d.takeAttendance}</Link>
+                  : <span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-bold text-sky-900">{t.classes.accessView}</span>}
               </span>
             </li>
           ))}

@@ -119,6 +119,9 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       {error && <Notice tone="bad" role="alert">{error === "duplicate" ? c.duplicate : c.error}</Notice>}
       {listCut && <Notice tone="warn" role="status">{c.listCut}</Notice>}
       {classes.length === 0 && <p className="rounded-3xl bg-white p-5 text-slate-600">{c.none}</p>}
+      {!isAdmin && isTeacher && own.length === 0 && classes.length > 0 && (
+        <p className="rounded-3xl bg-white p-5 text-slate-600" data-testid="no-own-classes">{c.noOwnClasses}</p>
+      )}
       {own.length > 0 && (
         <section aria-labelledby="own-h" className="flex flex-col gap-3">
           <h2 id="own-h" className={isAdmin ? "sr-only" : "font-display text-xl font-extrabold"}>{isAdmin ? c.title : c.myClasses}</h2>
