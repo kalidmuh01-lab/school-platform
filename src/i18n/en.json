@@ -758,7 +758,8 @@
     "seeReportCards": "See report cards",
     "noLevel": "No level (use the score)",
     "saveResults": "Save results",
-    "levelsTitle": "Levels"
+    "levelsTitle": "Levels",
+    "noOwnClasses": "You have no classes yet. Your school admin gives you your classes."
   },
   "settings": {
     "title": "Settings",
