@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useTransition } from "react";
+import { FilePicker } from "@/components/FilePicker";
 import type { Dictionary } from "@/i18n";
 import { STUDENT_FIELDS, type StudentField } from "@/lib/import/columns";
 import { importStep, type ImportState } from "./actions";
@@ -31,10 +32,8 @@ export function ImportForm({ t, fieldNames }: { t: T; fieldNames: Record<Student
       <p className="text-sm font-medium" aria-live="polite">{t.stepOf.replace("{n}", String(stepNo))}</p>
       {state.error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{msg(t, state.error)}</p>}
 
-      <label className="flex flex-col gap-1 text-sm font-medium">{t.file}
-        <input name="file" type="file" required accept=".csv,.xlsx" className={field}
-          onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
-      </label>
+      <FilePicker label={t.file} choose={t.chooseFile} none={t.noFile} name="file" required accept=".csv,.xlsx"
+        onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
       {state.step === "upload" && (
         <button type="submit" disabled={pending} className="rounded bg-primary p-2 font-medium text-white">{t.next}</button>
       )}
