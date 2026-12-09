@@ -87,6 +87,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 |---|---|---|
 | `nav.more` | Wax kale | More |
 | `classes.noOwnClasses` | Weli fasal laguuma qoondeyn. Maamulaha dugsiga ayaa ku siinaya fasalladaada. | You have no classes yet. Your school admin gives you your classes. |
+| `marketing.whatsapp.soon` | Dhowaan | Coming soon |
 | `app.loading` | Waa la soo rarayaa… | Loading… |
 
 ## Requests to builder
