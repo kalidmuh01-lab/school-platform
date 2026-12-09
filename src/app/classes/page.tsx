@@ -9,6 +9,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { cutList, fetchAll } from "@/lib/paging";
 import { canEdit, chunks, myAssignments } from "@/lib/class-access";
 import { createClass } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const CLASS_LIMIT = 200;
 const count = (n: number, single: string, many: string) => (n === 1 ? single : many).replace("{n}", String(n));
@@ -148,7 +149,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             <label className="flex flex-col gap-1.5 text-sm font-bold">{c.name}
               <input name="name" required maxLength={50} className={FIELD} />
             </label>
-            <button type="submit" className={PILL_PRIMARY}>{c.add}</button>
+            <SubmitButton className={PILL_PRIMARY}>{c.add}</SubmitButton>
           </form>
         </section>
       )}

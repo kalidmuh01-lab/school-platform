@@ -8,6 +8,7 @@ import { UUID } from "@/lib/validate";
 import { fetchAll } from "@/lib/paging";
 import { AllPresentButton } from "./all-present";
 import { AttendanceForm } from "./attendance-form";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
@@ -62,7 +63,7 @@ export default async function AttendancePage({ params, searchParams }: {
         <label className="flex flex-col gap-1 text-sm font-semibold">{t.classes.date}
           <input type="date" name="date" defaultValue={day} className="border-2 border-slate-200 px-3 font-normal" />
         </label>
-        <button type="submit" className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</button>
+        <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</SubmitButton>
       </form>
       {students.length === 0 ? <p className="text-slate-600">{t.classes.noStudents}</p> : (
         <AttendanceForm id="attendance-form" classId={id} day={day} userId={userId} texts={{

@@ -9,6 +9,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { publishCard, saveComment, unpublishCard } from "../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const DONE = ["saved", "published", "unpublished"] as const;
 const ERRORS = ["invalid_input", "forbidden"] as const;
@@ -120,7 +121,7 @@ export default async function ReportCardPage({ params, searchParams }: {
               <label className="flex flex-col gap-1.5 text-sm font-bold">{r.edit}
                 <textarea name="comment" defaultValue={card.teacher_comment ?? ""} maxLength={1000} rows={4}
                   className={`${FIELD} py-3`} /></label>
-              <button type="submit" className={`${PILL_OUTLINE} self-start`}>{r.save}</button>
+              <SubmitButton className={`${PILL_OUTLINE} self-start`}>{r.save}</SubmitButton>
             </form>
           ) : <p className="rounded-2xl bg-slate-50 p-4 italic text-slate-800">{card.teacher_comment || "-"}</p>}
         </section>
@@ -132,11 +133,11 @@ export default async function ReportCardPage({ params, searchParams }: {
         )}
         {isAdmin && !archived && card.status === "draft" && (
           <form action={publishCard}><input type="hidden" name="cardId" value={card.id} />
-            <button type="submit" className={`${PILL_PRIMARY} w-full sm:w-auto`}>{r.publish}</button></form>
+            <SubmitButton className={`${PILL_PRIMARY} w-full sm:w-auto`}>{r.publish}</SubmitButton></form>
         )}
         {isAdmin && !archived && published && (
           <form action={unpublishCard}><input type="hidden" name="cardId" value={card.id} />
-            <button type="submit" className={`${PILL_OUTLINE} w-full sm:w-auto`}>{r.unpublish}</button></form>
+            <SubmitButton className={`${PILL_OUTLINE} w-full sm:w-auto`}>{r.unpublish}</SubmitButton></form>
         )}
       </div>
     </main>
