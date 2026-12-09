@@ -43,6 +43,38 @@ test.describe("new school admin", () => {
     await expect(page.getByTestId("step-students")).toHaveAttribute("data-done", "true");
     await expect(page.getByTestId("step-settings")).toHaveAttribute("data-done", "false");
     await expect(page.getByTestId("get-started")).toContainText("1 of 4 steps done");
+
+    // Phone width: the admin's menu fits. Four tabs and "More"; the rest and Sign out live in the panel.
+    await page.setViewportSize({ width: 360, height: 740 });
+    const nav = page.getByRole("navigation", { name: "Main menu" });
+    const more = nav.getByRole("button", { name: "More" });
+    for (const name of ["Home", "Students", "Classes", "People"]) await expect(nav.getByRole("link", { name })).toBeInViewport();
+    await expect(more).toBeInViewport({ ratio: 1 });
+    await expect(nav.getByRole("link", { name: "Settings" })).toBeHidden();
+    await expect(nav.getByRole("button", { name: "Sign out" })).toBeHidden();
+    expect(await nav.evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    for (const name of ["Import", "Export data", "Settings"]) await expect(nav.getByRole("link", { name })).toBeInViewport();
+    await expect(nav.getByRole("button", { name: "Sign out" })).toBeInViewport();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(nav.getByRole("link", { name: "Settings" })).toBeHidden();
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await nav.getByRole("link", { name: "Settings" }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(nav.getByRole("link", { name: "Settings" })).toBeHidden();
+
+    // Desktop width: the sidebar lists every page and Sign out; no "More".
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const name of ["Home", "Students", "Classes", "People", "Import", "Export data", "Settings"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+    await expect(nav.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(more).toBeHidden();
   });
 });
 
