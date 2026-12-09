@@ -96,7 +96,7 @@ export default async function DashboardPage() {
                 {setup.steps.map((s, i) => (
                   <li key={s.key} data-testid={`step-${s.key}`} data-done={s.done ? "true" : "false"} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
                     <Link href={s.href} className="font-semibold underline underline-offset-2">{i + 1}. {t.getStarted[s.key]}</Link>
-                    <span className={s.done ? "rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900"}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold whitespace-nowrap ${s.done ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
                   </li>
                 ))}
               </ol>
@@ -170,9 +170,11 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
 
   const tiles = (
     <>
-      <Stat label={d.statStudents} value={students} href="/students" hint={fill(d.classesCount, { n: classes.length })} />
-      <Stat label={d.presentToday} value={totalEnrolled ? `${pct}%` : "–"} tone="good" hint={fill(d.presentOf, { n: totalPresent, total: totalEnrolled })} />
-      <Stat label={d.notMarked} value={notMarked.length} tone={notMarked.length ? "warn" : "good"} />
+      <Stat label={d.statStudents} value={students} href="/students" />
+      {/* No mark yet today: a neutral dash, not a green 0%. */}
+      <Stat label={d.presentToday} value={marked.size ? `${pct}%` : "–"} tone={marked.size ? "good" : undefined} hint={fill(d.presentOf, { n: totalPresent, total: totalEnrolled })} />
+      {/* Unmarked classes are listed under "Needs you"; this tile counts the year's classes. */}
+      <Stat label={d.statClasses} value={classes.length} href="/classes" />
       <Stat label={d.statTeachers} value={teachers} href="/members" hint={fill(d.parentsCount, { n: parents })} />
     </>
   );
@@ -200,8 +202,8 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
   );
 
   const todo: { href: string; label: string }[] = [
-    ...(invited ? [{ href: "/members", label: fill(d.invitesPending, { n: invited }) }] : []),
-    ...(notMarked.length ? [{ href: "/classes", label: fill(d.classesNotMarked, { n: notMarked.length }) }] : []),
+    ...(invited ? [{ href: "/members", label: invited === 1 ? d.invitesPendingOne : fill(d.invitesPending, { n: invited }) }] : []),
+    ...(notMarked.length ? [{ href: "/classes", label: notMarked.length === 1 ? d.classesNotMarkedOne : fill(d.classesNotMarked, { n: notMarked.length }) }] : []),
   ];
   const tables = d.tables as Record<string, string>;
   const acts = d.activity as Record<string, string>;
