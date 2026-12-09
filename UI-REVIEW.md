@@ -67,9 +67,10 @@ axe: no violations on any page. No horizontal scroll. 404 still returns 404.
 | 28 | Grades, desktop | "New assessment" appears twice: the header button and the open form below it. | Keep one: the header button scrolls to or opens the form. | P3 |
 | 29 | Grades and report cards, term select | Options show only "3", not "Term 3". Term 3 is preselected though all data is in Term 1. | Show "Term 3", and preselect the current term by date. | P2 |
 | 30 | Dashboard, admin | "Classes not marked" appears twice: as a stat card and under "Needs you". | Keep it under "Needs you" and use the stat card for something else, or drop it. | P3 |
-| 31 | Desktop side menu | The menu background stops at the screen height on long pages. | Make the rail sticky at full height (`sticky top-0 h-dvh`). | P3 |
+| 31 | Desktop side menu | (False alarm: the rail is fixed and full height; the gap came from a full-page screenshot.) The menu background stops at the screen height on long pages. | Make the rail sticky at full height (`sticky top-0 h-dvh`). | P3 |
+| 34 | Admin home, phone | The "Attendance today" table is wider than the phone and scrolls sideways; the Status column is cut off ("Xaaladd…" in Somali). | On phones, show each class as a row: name on the left, count and status chip under it. | P2 |
 | 33 | Settings, year end, export, import, MFA, set password | Text fields and selects still use the old square grey style, unlike the rounded fields on students and grades. | Use the shared `FIELD` style everywhere. MFA and set password are the builder's pages: only the class names change, not the logic. | P3 |
-| 32 | Assessment, phone | The sticky "Save results" bar covers part of the first card while scrolling. | Add bottom padding to the list equal to the bar height. | P3 |
+| 32 | Assessment, phone | (False alarm: same full-page screenshot effect; in use the bar floats as intended.) The sticky "Save results" bar covers part of the first card while scrolling. | Add bottom padding to the list equal to the bar height. | P3 |
 
 Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 
@@ -92,6 +93,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 14 + 15 | `ui/report-card-page` | https://github.com/kalidmuh01-lab/school-platform/pull/26 |
 | 22, 26, 27 | `ui/parent-and-student-page` | https://github.com/kalidmuh01-lab/school-platform/pull/27 |
 | 17 | `ui/file-input` | https://github.com/kalidmuh01-lab/school-platform/pull/28 |
+| 20 | `ui/layout-polish` | https://github.com/kalidmuh01-lab/school-platform/pull/29 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
