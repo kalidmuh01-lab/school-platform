@@ -31,7 +31,8 @@ test.describe("students", () => {
   test("a parent without children sees none and cannot add students", async ({ page }) => {
     await login(page, "alpha.localhost", "parent.nochild");
     await page.goto(at("alpha.localhost", "/students"));
-    await expect(page.getByText("No students found.")).toBeVisible();
+    await expect(page.getByTestId("no-children")).toHaveText("No children are linked to your account yet. Ask your school to link your child.");
+    await expect(page.getByRole("search")).toHaveCount(0);
     await page.goto(at("alpha.localhost", "/students/new"));
     await expect(page).toHaveURL(/\/dashboard$/);
   });

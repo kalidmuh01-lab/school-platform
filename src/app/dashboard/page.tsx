@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { IconName } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { LinkRow, Panel, Stat } from "@/components/Panel";
 import { cutList, fetchAll } from "@/lib/paging";
 import { one } from "@/lib/rel";
@@ -118,6 +118,16 @@ export default async function DashboardPage() {
 
 type HomeArgs = { supabase: Supa; t: Dict; school: string; day: string; userId?: string };
 type HomeParts = { tiles?: React.ReactNode; work?: React.ReactNode; side?: React.ReactNode };
+
+/** A parent with no children linked: say why the list is empty and who can fix it. */
+function NoChildren({ text }: { text: string }) {
+  return (
+    <p data-testid="no-children" className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-slate-700">
+      <Icon name="students" className="mt-0.5 size-5 shrink-0 text-primary-dark" />
+      {text}
+    </p>
+  );
+}
 
 function StatusChip({ done, t }: { done: boolean; t: Dict }) {
   return done
@@ -289,8 +299,8 @@ async function ParentHome({ supabase, t, school, day }: HomeArgs): Promise<HomeP
   const statuses = t.classes.statuses as Record<string, string>;
   const tone = (s: string | undefined) => s === "present" ? "bg-green-50 text-green-800" : s === "late" ? "bg-amber-50 text-amber-900" : s ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700";
   const work = (
-    <Panel title={d.myChildren} action={{ href: "/students", label: d.seeAll }}>
-      {kids.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
+    <Panel title={d.myChildren} action={kids.length ? { href: "/students", label: d.seeAll } : undefined}>
+      {kids.length === 0 ? <NoChildren text={d.noChildrenLinked} /> : (
         <ul className="flex flex-col gap-3">
           {kids.map((k) => {
             const s = status.get(k.id);

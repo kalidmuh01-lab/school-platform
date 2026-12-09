@@ -286,7 +286,8 @@
     },
     "takeAttendance": "Qaad xaadiriska",
     "todayLabel": "Maanta",
-    "notMarkedYet": "weli lama qaadin"
+    "notMarkedYet": "weli lama qaadin",
+    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan."
   },
   "roles": {
     "school_admin": "Maamulaha dugsiga",
