@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 import { requestPasswordReset } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** "Forgot password?" for a school (or the admin console). Not on the platform domain. */
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
@@ -38,9 +39,9 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
                 {l.email}
                 <input name="email" type="email" autoComplete="email" required maxLength={320} className="h-14 rounded-2xl border-2 border-primary bg-paper px-[18px] text-[17px] font-semibold text-slate-900 focus:bg-white" />
               </label>
-              <button type="submit" className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
+              <SubmitButton className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
                 {l.forgotSubmit}
-              </button>
+              </SubmitButton>
             </form>
           </>
         )}

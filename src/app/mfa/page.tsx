@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 import { verifyMfa } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function MfaPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const tenant = await getTenant();
@@ -59,7 +60,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
           <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required
             className="rounded border border-slate-400 p-2 text-base tracking-widest" />
         </label>
-        <button type="submit" className="rounded bg-primary p-2 font-medium text-white">{t.mfa.submit}</button>
+        <SubmitButton className="rounded bg-primary p-2 font-medium text-white">{t.mfa.submit}</SubmitButton>
       </form>
     </main>
   );

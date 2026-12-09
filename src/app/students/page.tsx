@@ -7,6 +7,7 @@ import { one } from "@/lib/rel";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { searchTerm } from "@/lib/validate";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const PAGE_SIZE = 25;
 type Status = "active" | "graduated" | "left";
@@ -72,7 +73,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <label className="sr-only" htmlFor="q">{st.search}</label>
           <input id="q" name="q" type="search" defaultValue={q ?? ""} placeholder={st.search} maxLength={50}
             className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-slate-200 bg-slate-50 px-5 text-base focus:border-primary focus:bg-white" />
-          <button type="submit" className="min-h-12 shrink-0 rounded-full border-2 border-slate-200 bg-white px-5 font-bold text-slate-900 hover:border-slate-300">{st.searchButton}</button>
+          <SubmitButton className="min-h-12 shrink-0 rounded-full border-2 border-slate-200 bg-white px-5 font-bold text-slate-900 hover:border-slate-300">{st.searchButton}</SubmitButton>
         </form>
 
         {students && students.length > 0 ? (

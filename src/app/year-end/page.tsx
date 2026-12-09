@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { parseYearEnd } from "@/lib/year-end";
 import { closeYear } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const ERRORS = ["invalid_input", "no_active_year", "duplicate", "failed"] as const;
 type Preview = { promote: number; graduate: number; classes: number };
@@ -44,7 +45,7 @@ export default async function YearEndPage({ searchParams }: {
             <input name="startsOn" type="date" required defaultValue={sp.startsOn ?? ""} className={field} /></label>
           <label className="flex flex-col gap-1 text-sm font-medium">{t.endsOn}
             <input name="endsOn" type="date" required defaultValue={sp.endsOn ?? ""} className={field} /></label>
-          <button type="submit" className="self-start rounded border border-slate-400 px-3 py-2 text-sm">{t.preview}</button>
+          <SubmitButton className="self-start rounded border border-slate-400 px-3 py-2 text-sm">{t.preview}</SubmitButton>
         </form>
       )}
       {input && preview && (
@@ -60,7 +61,7 @@ export default async function YearEndPage({ searchParams }: {
             <input type="hidden" name="name" value={input.name} />
             <input type="hidden" name="startsOn" value={input.startsOn} />
             <input type="hidden" name="endsOn" value={input.endsOn} />
-            <button type="submit" className="rounded bg-red-800 px-3 py-2 text-sm font-medium text-white">{t.confirm}</button>
+            <SubmitButton className="rounded bg-red-800 px-3 py-2 text-sm font-medium text-white">{t.confirm}</SubmitButton>
           </form>
         </section>
       )}

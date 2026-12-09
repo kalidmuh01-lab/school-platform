@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const box = "flex flex-col gap-3 rounded border border-slate-300 p-3";
 const input = "rounded border border-slate-400 p-2 text-base";
@@ -16,7 +17,7 @@ function Remove({ table, id, section, label }: { table: string; id: string; sect
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="section" value={section} />
-      <button type="submit" className="text-sm text-red-700 underline">{label}</button>
+      <SubmitButton className="text-sm text-red-700 underline">{label}</SubmitButton>
     </form>
   );
 }
@@ -76,7 +77,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </select>
           </label>
           <label className="flex flex-1 flex-col text-sm">{s.program}<input name="name" required maxLength={50} placeholder="School" className={input} /></label>
-          <button type="submit" className={btn}>{s.applyTemplate}</button>
+          <SubmitButton className={btn}>{s.applyTemplate}</SubmitButton>
         </form>
       </section>
 
@@ -88,7 +89,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </ul>
         <form action={addProgram} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <label className="flex flex-1 flex-col text-sm">{s.name}<input name="name" required maxLength={50} placeholder="Madrasa" className={input} /></label>
-          <button type="submit" className={btn}>{t.classes.add}</button>
+          <SubmitButton className={btn}>{t.classes.add}</SubmitButton>
         </form>
       </section>
 
@@ -108,7 +109,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <label className="flex flex-col text-sm">{s.yearName}<input name="name" required maxLength={50} placeholder="2027" className={input} /></label>
           <label className="flex flex-col text-sm">{s.start}<input type="date" name="starts_on" required className={input} /></label>
           <label className="flex flex-col text-sm">{s.end}<input type="date" name="ends_on" required className={input} /></label>
-          <button type="submit" className={btn}>{s.addYear}</button>
+          <SubmitButton className={btn}>{s.addYear}</SubmitButton>
         </form>
         {activeYears.length > 0 && (
           <form action={addTerm} className="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -118,7 +119,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <label className="flex flex-col text-sm">{t.reportCards.term}<input type="number" name="number" min={1} max={6} required className={`${input} w-20`} /></label>
             <label className="flex flex-col text-sm">{s.start}<input type="date" name="starts_on" required className={input} /></label>
             <label className="flex flex-col text-sm">{s.end}<input type="date" name="ends_on" required className={input} /></label>
-            <button type="submit" className={btn}>{s.addTerm}</button>
+            <SubmitButton className={btn}>{s.addTerm}</SubmitButton>
           </form>
         )}
       </section>
@@ -132,7 +133,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
           <label className="flex flex-1 flex-col text-sm">{s.name}<input name="name" required maxLength={50} placeholder="Level 1" className={input} /></label>
           <label className="flex flex-col text-sm">{s.order}<input type="number" name="sort_order" min={0} max={100} required className={`${input} w-20`} /></label>
-          <button type="submit" className={btn}>{t.classes.add}</button>
+          <SubmitButton className={btn}>{t.classes.add}</SubmitButton>
         </form>
       </section>
 
@@ -145,7 +146,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
           <label className="flex flex-1 flex-col text-sm">{s.name}<input name="name" required maxLength={100} placeholder="Quran" className={input} /></label>
           <label className="flex flex-col text-sm">{s.code}<input name="code" required maxLength={16} placeholder="QRN" className={`${input} w-24`} /></label>
-          <button type="submit" className={btn}>{t.classes.add}</button>
+          <SubmitButton className={btn}>{t.classes.add}</SubmitButton>
         </form>
       </section>
 
@@ -166,7 +167,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <label className="flex flex-1 flex-col text-sm">{s.label}<input name="label" required maxLength={100} placeholder="Excellent" className={input} /></label>
               <label className="flex flex-col text-sm">{s.minScore}<input type="number" name="min_score" min={0} max={100} step="0.5" className={`${input} w-24`} /></label>
               <label className="flex flex-col text-sm">{s.order}<input type="number" name="sort_order" min={0} max={50} required className={`${input} w-20`} /></label>
-              <button type="submit" className={btn}>{t.classes.add}</button>
+              <SubmitButton className={btn}>{t.classes.add}</SubmitButton>
             </form>
           </div>
         ))}
@@ -174,7 +175,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <form action={addScale} className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} required />
             <label className="flex flex-1 flex-col text-sm">{s.scaleName}<input name="name" required maxLength={100} placeholder="Madrasa scale" className={input} /></label>
-            <button type="submit" className={btn}>{s.addScale}</button>
+            <SubmitButton className={btn}>{s.addScale}</SubmitButton>
           </form>
         )}
       </section>

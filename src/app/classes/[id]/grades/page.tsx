@@ -11,6 +11,7 @@ import { UUID } from "@/lib/validate";
 import { cutList } from "@/lib/paging";
 import { canEdit, myAssignments } from "@/lib/class-access";
 import { createAssessment, publishReportCards } from "../../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const ASSESSMENT_LIMIT = 200;
 
@@ -115,7 +116,7 @@ export default async function GradesPage({ params, searchParams }: {
                 <input type="date" name="date" required defaultValue={today} className={FIELD} />
               </label>
             </div>
-            <button type="submit" className={`${PILL_PRIMARY} w-full sm:w-auto sm:self-start`}>{c.add}</button>
+            <SubmitButton className={`${PILL_PRIMARY} w-full sm:w-auto sm:self-start`}>{c.add}</SubmitButton>
           </form>
         </section>
       )}
@@ -130,7 +131,7 @@ export default async function GradesPage({ params, searchParams }: {
                 {termList.map((x) => <option key={x.id} value={x.id}>{x.number}</option>)}
               </select>
             </label>
-            <button type="submit" className={PILL_PRIMARY}>{c.publish}</button>
+            <SubmitButton className={PILL_PRIMARY}>{c.publish}</SubmitButton>
             <Link href={`/report-cards?class=${id}`} className="inline-flex min-h-12 items-center font-bold text-primary-dark hover:underline sm:ml-auto">{c.seeReportCards} ›</Link>
           </form>
         </section>
