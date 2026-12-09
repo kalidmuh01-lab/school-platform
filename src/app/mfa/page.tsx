@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 import { verifyMfa } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { FIELD, PILL_PRIMARY } from "@/components/Teaching";
 
 export default async function MfaPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const tenant = await getTenant();
@@ -35,11 +36,12 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{enroll ? t.mfa.enrollTitle : t.mfa.verifyTitle}</h1>
+    <main className="mx-auto flex min-h-dvh max-w-[460px] flex-col justify-center px-4 py-10">
+      <div className="flex w-full flex-col gap-5 rounded-[28px] bg-white p-6 shadow-[0_1px_3px_rgb(0_0_0/0.06)] sm:p-9">
+      <h1 className="hero-title font-display text-[28px] leading-[1.15] font-black text-slate-900">{enroll ? t.mfa.enrollTitle : t.mfa.verifyTitle}</h1>
       {enroll && (
         <div className="flex flex-col items-center gap-3">
-          <p className="text-sm text-slate-700">{t.mfa.enrollHelp}</p>
+          <p className="text-base leading-[1.55] text-slate-700">{t.mfa.enrollHelp}</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL from Supabase */}
           <img src={enroll.qr} alt={t.mfa.qrAlt} width={180} height={180} />
           <p className="text-sm text-slate-700">
@@ -48,20 +50,21 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {tooMany && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.mfa.tooMany}</p>
+        <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800">{t.mfa.tooMany}</p>
       )}
       {hasError && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.mfa.wrongCode}</p>
+        <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-800">{t.mfa.wrongCode}</p>
       )}
-      <form action={verifyMfa} className="flex flex-col gap-4">
+      <form action={verifyMfa} className="flex flex-col gap-5">
         <input type="hidden" name="factorId" value={factorId} />
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-[15px] font-bold text-slate-900">
           {t.mfa.code}
           <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required
-            className="rounded border border-slate-400 p-2 text-base tracking-widest" />
+            className={`${FIELD} min-h-12 tracking-widest`} />
         </label>
-        <SubmitButton className="rounded bg-primary p-2 font-medium text-white">{t.mfa.submit}</SubmitButton>
+        <SubmitButton className={`${PILL_PRIMARY} w-full text-[17px] hover:bg-primary-dark`}>{t.mfa.submit}</SubmitButton>
       </form>
+      </div>
     </main>
   );
 }

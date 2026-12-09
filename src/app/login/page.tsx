@@ -12,6 +12,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getTenant } from "@/lib/tenant-server";
 import { SubmitButton } from "@/components/SubmitButton";
+import { FIELD, PILL_PRIMARY } from "@/components/Teaching";
 
 const ERRORS = ["invalid", "no_membership", "school_suspended", "signed_out", "too_many"] as const;
 type ErrorKey = (typeof ERRORS)[number];
@@ -47,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
 
   const l = t.login;
   const asLine = as === "parent" ? l.asParent : as === "teacher" ? l.asTeacher : as === "staff" ? l.asStaff : null;
-  const field = "h-14 rounded-2xl border-2 border-primary bg-paper px-[18px] text-[17px] font-semibold text-slate-900 focus:bg-white";
+  const field = `${FIELD} min-h-12`;
   const badge = (size: string, text: string) =>
     isSchool ? (
       <span aria-hidden="true" className={`flex shrink-0 items-center justify-center bg-(--color-primary) font-display font-black text-white ${size} ${text}`}>{initial}</span>
@@ -96,7 +97,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               {l.password}
               <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={field} />
             </label>
-            <SubmitButton className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
+            <SubmitButton className={`${PILL_PRIMARY} w-full text-[17px] hover:bg-primary-dark`}>
               {l.submit}
             </SubmitButton>
           </form>

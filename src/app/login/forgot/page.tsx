@@ -6,6 +6,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { getTenant } from "@/lib/tenant-server";
 import { requestPasswordReset } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { FIELD, PILL_PRIMARY } from "@/components/Teaching";
 
 /** "Forgot password?" for a school (or the admin console). Not on the platform domain. */
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
@@ -37,15 +38,15 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
             <form action={requestPasswordReset} className="flex flex-col gap-5">
               <label className="flex flex-col gap-2 text-[15px] font-bold text-slate-900">
                 {l.email}
-                <input name="email" type="email" autoComplete="email" required maxLength={320} className="h-14 rounded-2xl border-2 border-primary bg-paper px-[18px] text-[17px] font-semibold text-slate-900 focus:bg-white" />
+                <input name="email" type="email" autoComplete="email" required maxLength={320} className={`${FIELD} min-h-12`} />
               </label>
-              <SubmitButton className="min-h-14 rounded-full bg-(--color-primary) text-[17px] font-extrabold text-white hover:bg-primary-dark">
+              <SubmitButton className={`${PILL_PRIMARY} w-full text-[17px] hover:bg-primary-dark`}>
                 {l.forgotSubmit}
               </SubmitButton>
             </form>
           </>
         )}
-        <a href="/login" className="text-[15px] font-bold text-primary">{l.forgotBack}</a>
+        <a href="/login" className="inline-flex min-h-11 items-center self-start text-[15px] font-bold text-primary">{l.forgotBack}</a>
       </div>
       <div className="mt-7">
         <PoweredBy label={l.poweredBy} name={t.app.title} />
