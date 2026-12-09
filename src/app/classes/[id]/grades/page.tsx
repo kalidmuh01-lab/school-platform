@@ -64,7 +64,8 @@ export default async function GradesPage({ params, searchParams }: {
               {archived ? <Pill>{c.archived}</Pill> : !edit && <Pill tone="info">{c.accessView}</Pill>}
             </p>
           </div>
-          {edit && <a href="#new-assessment" className={PILL_PRIMARY}><Icon name="plus" className="size-5" />{c.newAssessment}</a>}
+          {/* A jump to the form, only when the list is long enough to push the form out of sight. */}
+          {edit && assessments.length >= 3 && <a href="#new-assessment" className={PILL_PRIMARY}><Icon name="plus" className="size-5" />{c.newAssessment}</a>}
         </div>
       </header>
       {sp.error && <Notice tone="bad" role="alert">{c.error}</Notice>}
