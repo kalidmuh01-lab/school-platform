@@ -661,7 +661,8 @@
     "errors": {
       "invalid_input": "The comment is too long (1000 characters at most).",
       "forbidden": "You are not allowed to do this."
-    }
+    },
+    "republishHint": "Changed a grade after publishing? Unpublish, then publish again to update the PDF."
   },
   "yearEnd": {
     "title": "Close the school year",

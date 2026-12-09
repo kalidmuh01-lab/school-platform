@@ -661,7 +661,8 @@
     "errors": {
       "invalid_input": "Faalladu aad bay u dheer tahay (ugu badnaan 1000 xaraf).",
       "forbidden": "Laguuma oggola inaad tan samayso."
-    }
+    },
+    "republishHint": "Ma beddeshay darajo kadib baahinta? Ka noqo baahinta, kadibna mar kale baahi si PDF-ku u cusboonaado."
   },
   "yearEnd": {
     "title": "Xiritaanka sannadka dugsiga",
