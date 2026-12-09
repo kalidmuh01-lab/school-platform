@@ -81,6 +81,8 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | 4 | `ui/loading-state` (a top bar; `loading.tsx` broke 404 status codes) | https://github.com/kalidmuh01-lab/school-platform/pull/16 |
 | 5 | `ui/tap-targets` | https://github.com/kalidmuh01-lab/school-platform/pull/17 |
 | 6 | `ui/mfa-no-menu` | https://github.com/kalidmuh01-lab/school-platform/pull/18 |
+| WhatsApp note | `ui/whatsapp-note-brand` | https://github.com/kalidmuh01-lab/school-platform/pull/19 |
+| 21 | `ui/parent-no-children` | https://github.com/kalidmuh01-lab/school-platform/pull/20 |
 
 ## Somali strings that need a native check
 | Key | Somali | English |
@@ -88,6 +90,7 @@ Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
 | `nav.more` | Wax kale | More |
 | `classes.noOwnClasses` | Weli fasal laguuma qoondeyn. Maamulaha dugsiga ayaa ku siinaya fasalladaada. | You have no classes yet. Your school admin gives you your classes. |
 | `marketing.whatsapp.soon` | Dhowaan | Coming soon |
+| `dashboard.noChildrenLinked` | Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan. | No children are linked to your account yet. Ask your school to link your child. |
 | `app.loading` | Waa la soo rarayaa… | Loading… |
 
 ## Requests to builder
