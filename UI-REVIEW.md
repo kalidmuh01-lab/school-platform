@@ -52,6 +52,26 @@ Priority 3 is polish.
 | 19 | Dashboard, Shortcuts, phone | Descriptions are cut off with "…". | Allow two lines (`line-clamp-2`). |
 | 20 | Bottom menu | Labels are 12 px. | Use 13 px once item 1 has reduced the number of items. |
 
+## Round 2 (2026-12-09, all six PRs combined, phone 360 px and desktop)
+axe: no violations on any page. No horizontal scroll. 404 still returns 404.
+
+| # | Page | What is wrong | Fix | Priority |
+|---|---|---|---|---|
+| 21 | Parent home, no children linked | The card says only "Nothing here yet." and still shows "See all". A parent does not know what to do. | Say "No children are linked to your account yet. Ask your school to link them." Hide "See all" when the list is empty. | P1 |
+| 22 | Parent menu | The tab is called "Students", which is the admin word. | Call it "My children" for parents. | P2 |
+| 23 | Parent home, child card | The card shows no class. | Show the class name ("Grade 4 East") under the child's name. | P2 |
+| 24 | Buttons on settings, import "Next", year-end preview, export, "Link parent" | Still 40 px high (`btn` class). | Raise `btn` to 44 px (`min-h-11`), so it applies everywhere at once. | P2 |
+| 25 | Report cards list (`/report-cards`), dashboard class table | Class links are text only and 22-27 px high. | Make each class a full-width row link, at least 44 px. Together with item 13. | P2 |
+| 26 | Student page | The report card buttons look different: the first is filled, the rest outlined, though both mean the same thing. | Use one style for all, newest first. | P3 |
+| 27 | Student page, attendance | A green 60% next to 3 absent and 3 late days reads as good. | Use a neutral colour for the number; keep colour only in the day squares. | P3 |
+| 28 | Grades, desktop | "New assessment" appears twice: the header button and the open form below it. | Keep one: the header button scrolls to or opens the form. | P3 |
+| 29 | Grades and report cards, term select | Options show only "3", not "Term 3". Term 3 is preselected though all data is in Term 1. | Show "Term 3", and preselect the current term by date. | P2 |
+| 30 | Dashboard, admin | "Classes not marked" appears twice: as a stat card and under "Needs you". | Keep it under "Needs you" and use the stat card for something else, or drop it. | P3 |
+| 31 | Desktop side menu | The menu background stops at the screen height on long pages. | Make the rail sticky at full height (`sticky top-0 h-dvh`). | P3 |
+| 32 | Assessment, phone | The sticky "Save results" bar covers part of the first card while scrolling. | Add bottom padding to the list equal to the bar height. | P3 |
+
+Suggested order: 21, 7+23, 13+25, 24, 29, then 8-12 and 14-17, then P3.
+
 ## Progress
 | # | Branch | PR |
 |---|---|---|
