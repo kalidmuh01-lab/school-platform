@@ -7,7 +7,7 @@ import { Icon, type IconName } from "@/components/Icon";
 
 export type NavItem = { href: string; label: string; icon: IconName };
 
-const TAB = "flex min-h-12 min-w-16 flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900";
+const TAB = "flex min-h-12 min-w-16 flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900";
 const ACTIVE = "aria-[current=page]:bg-primary-tint aria-[current=page]:font-bold aria-[current=page]:text-primary-dark";
 
 function isActive(path: string, href: string) {
