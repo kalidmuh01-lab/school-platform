@@ -749,6 +749,7 @@
     "saveAttendance": "Save attendance",
     "attendanceSaved": "Saved for this day",
     "attendanceNotSaved": "Not saved yet for this day. The marks below are not recorded until you press Save attendance.",
+    "attendanceNone": "No attendance saved for this day.",
     "offlineSaved": "No signal. The attendance is saved on this phone and will be sent when the signal comes back.",
     "offlineWaiting": "({n} saves are waiting.)",
     "offlineSent": "Attendance saved on this phone has been sent.",
