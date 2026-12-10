@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 import type { ReactNode } from "react";
 import { FIELD, PILL_PRIMARY_SM } from "@/components/Teaching";
 
@@ -131,8 +132,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </ul>
         <form action={addYear} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <label className="flex flex-col gap-1.5 text-sm font-bold">{s.yearName}<input name="name" required maxLength={50} placeholder={nextYear} className={input} /></label>
-          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.start}<input type="date" name="starts_on" required className={input} /></label>
-          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.end}<input type="date" name="ends_on" required className={input} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.start}<DateField name="starts_on" required words={t.dates} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.end}<DateField name="ends_on" required words={t.dates} /></label>
           <SubmitButton className={btn}>{s.addYear}</SubmitButton>
         </form>
         {activeYears.length > 0 && (
@@ -141,8 +142,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <select name="academicYearId" required className={input}>{activeYears.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select>
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-bold">{t.reportCards.term}<input type="number" name="number" min={1} max={6} required className={`${input} w-20`} /></label>
-            <label className="flex flex-col gap-1.5 text-sm font-bold">{s.start}<input type="date" name="starts_on" required className={input} /></label>
-            <label className="flex flex-col gap-1.5 text-sm font-bold">{s.end}<input type="date" name="ends_on" required className={input} /></label>
+            <label className="flex flex-col gap-1.5 text-sm font-bold">{s.start}<DateField name="starts_on" required words={t.dates} /></label>
+            <label className="flex flex-col gap-1.5 text-sm font-bold">{s.end}<DateField name="ends_on" required words={t.dates} /></label>
             <SubmitButton className={btn}>{s.addTerm}</SubmitButton>
           </form>
         )}

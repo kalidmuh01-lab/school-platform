@@ -59,8 +59,18 @@ test.describe("students", () => {
       await page.getByLabel("Admission number").fill("C777");
       await page.getByLabel("First name").fill("Fake");
       await page.getByLabel("Last name").fill("Pupil");
+      // Date of birth is optional: it reads day, month, year, can be cleared, and is sent as ISO.
+      const dob = page.getByLabel("Date of birth");
+      await expect(page.getByTestId("date-date_of_birth")).toHaveText("Choose a date");
+      await dob.fill("2015-03-07");
+      await expect(page.getByTestId("date-date_of_birth")).toHaveText("07 Mar 2015");
+      await page.getByRole("button", { name: "Clear date" }).click();
+      await expect(dob).toHaveValue("");
+      await expect(page.getByTestId("date-date_of_birth")).toHaveText("Choose a date");
+      await dob.fill("2015-03-07");
       await page.getByRole("button", { name: "Save" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fake Pupil");
+      await expect(page.locator("dd").filter({ hasText: "07 Mar 2015" })).toHaveCount(1);
       await page.goto(at("charlie.localhost", "/students?q=C777"));
       await expect(page.getByRole("listitem")).toHaveCount(1);
 

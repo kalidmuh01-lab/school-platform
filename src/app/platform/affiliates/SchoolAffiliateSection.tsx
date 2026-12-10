@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n";
 import { CURRENCIES, formatMinor } from "@/lib/money";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { Notice, pick } from "../ui";
+import { DateField } from "@/components/DateField";
 import {
   endSchoolReferral, recordSchoolPayment, removeSchoolReferral, reverseSchoolPayment, setSchoolReferral,
 } from "./actions";
@@ -83,8 +84,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
           </label>
           <label className={label}>
             {s.referredOn}
-            <input name="referred_on" type="date" required defaultValue={referral?.referred_on ?? today} max={today}
-              aria-describedby="referred-help" className={field} />
+            <DateField name="referred_on" required defaultValue={referral?.referred_on ?? today} max={today} describedBy="referred-help" words={t.dates} />
           </label>
           <button type="submit" className={referral ? secondary : primary}>{referral ? s.changeReferral : s.setReferral}</button>
         </form>
@@ -96,8 +96,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
               <input type="hidden" name="schoolId" value={schoolId} />
               <label className={label}>
                 {s.endOn}
-                <input name="ended_on" type="date" required defaultValue={referral.ended_on ?? today} min={referral.referred_on}
-                  aria-describedby="end-help" className={field} />
+                <DateField name="ended_on" required defaultValue={referral.ended_on ?? today} min={referral.referred_on} describedBy="end-help" words={t.dates} />
                 <span id="end-help" className="font-normal text-slate-600">{s.endHelp}</span>
               </label>
               <button type="submit" className={secondary}>{s.endReferral}</button>
@@ -131,7 +130,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
           </label>
           <label className={label}>
             {s.paidOn}
-            <input name="paid_on" type="date" required defaultValue={today} max={today} min="2020-01-01" className={field} />
+            <DateField name="paid_on" required defaultValue={today} max={today} min="2020-01-01" words={t.dates} />
           </label>
           <label className={`${label} sm:col-span-2`}>
             {s.period}

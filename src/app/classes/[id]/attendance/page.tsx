@@ -10,6 +10,7 @@ import { AllPresentButton } from "./all-present";
 import { AttendanceForm } from "./attendance-form";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
@@ -62,7 +63,7 @@ export default async function AttendancePage({ params, searchParams }: {
       {sp.saved && <p role="status" className="rounded-2xl bg-green-50 p-3 font-semibold text-green-800">{t.classes.saved}</p>}
       <form className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-semibold">{t.classes.date}
-          <input type="date" name="date" defaultValue={day} className="border-2 border-slate-200 px-3 font-normal" />
+          <DateField name="date" defaultValue={day} clearable={false} words={t.dates} className="min-w-44" />
         </label>
         <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</SubmitButton>
       </form>

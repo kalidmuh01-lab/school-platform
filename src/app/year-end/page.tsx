@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { parseYearEnd } from "@/lib/year-end";
 import { closeYear } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DateField } from "@/components/DateField";
 import { FIELD, PILL_DANGER_SM, PILL_OUTLINE_SM } from "@/components/Teaching";
 
 const ERRORS = ["invalid_input", "no_active_year", "duplicate", "failed"] as const;
@@ -15,7 +16,9 @@ export default async function YearEndPage({ searchParams }: {
 }) {
   const { supabase, tenant, roles } = await requireAccess();
   if (tenant.kind !== "school" || !roles.includes("school_admin")) redirect("/dashboard");
-  const t = getDictionary(tenantLocale(tenant)).yearEnd;
+  const dict = getDictionary(tenantLocale(tenant));
+  const t = dict.yearEnd;
+  const dates = dict.dates;
   const sp = await searchParams;
   const error = ERRORS.find((e) => e === sp.error);
   const { data: year } = await supabase.from("academic_years").select("id, name")
@@ -43,9 +46,9 @@ export default async function YearEndPage({ searchParams }: {
           <label className="flex flex-col gap-1.5 text-sm font-bold">{t.newName}
             <input name="name" required maxLength={50} defaultValue={sp.name ?? ""} className={field} /></label>
           <label className="flex flex-col gap-1.5 text-sm font-bold">{t.startsOn}
-            <input name="startsOn" type="date" required defaultValue={sp.startsOn ?? ""} className={field} /></label>
+            <DateField name="startsOn" required defaultValue={sp.startsOn ?? ""} words={dates} /></label>
           <label className="flex flex-col gap-1.5 text-sm font-bold">{t.endsOn}
-            <input name="endsOn" type="date" required defaultValue={sp.endsOn ?? ""} className={field} /></label>
+            <DateField name="endsOn" required defaultValue={sp.endsOn ?? ""} words={dates} /></label>
           <SubmitButton className={`${PILL_OUTLINE_SM} self-start`}>{t.preview}</SubmitButton>
         </form>
       )}
