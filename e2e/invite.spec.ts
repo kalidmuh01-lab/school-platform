@@ -31,6 +31,17 @@ test.describe("invitations", () => {
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
+    // Admin home: no duplicate "Classes not marked" tile (it is under "Needs you"), counts use the
+    // right singular/plural, and "Present today" is a percentage only once a class is marked.
+    const glance = page.getByRole("region", { name: "At a glance" });
+    await expect(glance.getByText("Classes", { exact: true })).toBeVisible();
+    await expect(glance.getByText("Classes not marked", { exact: true })).toHaveCount(0);
+    for (const label of await page.getByRole("complementary").getByRole("link").allTextContents()) {
+      expect(label).not.toMatch(/^1 (invitations|classes) /);
+    }
+    const present = (await glance.getByText("Present today", { exact: true }).locator("..").innerText());
+    expect(present).toMatch(/–|\d+%/);
+
     await page.getByRole("navigation").getByRole("link", { name: "People" }).click();
     const email = `new.teacher.${Date.now()}@example.test`;
     await page.getByLabel("Email").fill(email);

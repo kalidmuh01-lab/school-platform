@@ -251,7 +251,6 @@
     "presentToday": "Jooga maanta",
     "presentOf": "{n} ka mid ah {total}",
     "notMarked": "Fasallo aan xaadiris laga qaadin",
-    "classesCount": "{n} fasal",
     "parentsCount": "{n} waalid",
     "attendanceToday": "Xaadiriska maanta",
     "colClass": "Fasal",
@@ -281,12 +280,21 @@
       "enrollments": "Liiska fasalka",
       "student_guardians": "Xiriirka waalidka",
       "teacher_assignments": "Qoondaynta macallinka",
+      "programs": "Barnaamij",
+      "academic_years": "Sannad-dugsiyeed",
+      "terms": "Xilli-dugsiyeed",
+      "grade_levels": "Heer",
+      "subjects": "Maaddo",
+      "grading_scales": "Miisaanka darajooyinka",
+      "grading_levels": "Darajo",
       "other": "Diiwaan"
     },
     "takeAttendance": "Qaad xaadiriska",
     "todayLabel": "Maanta",
     "notMarkedYet": "weli lama qaadin",
-    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan."
+    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan.",
+    "invitesPendingOne": "1 casuumaad weli lama aqbalin",
+    "classesNotMarkedOne": "1 fasal maanta xaadiris lagama qaadin"
   },
   "roles": {
     "school_admin": "Maamulaha dugsiga",

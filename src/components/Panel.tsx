@@ -52,7 +52,7 @@ export function LinkRow({ href, label, hint, icon }: { href: string; label: stri
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-slate-900">{label}</span>
-        {hint && <span className="truncate text-sm text-slate-600">{hint}</span>}
+        {hint && <span className="line-clamp-2 text-sm text-slate-600">{hint}</span>}
       </span>
       <span aria-hidden className="text-lg text-slate-400 group-hover:text-slate-700">›</span>
     </Link>
