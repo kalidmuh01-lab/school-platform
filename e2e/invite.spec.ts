@@ -42,6 +42,17 @@ test.describe("invitations", () => {
     const present = (await glance.getByText("Present today", { exact: true }).locator("..").innerText());
     expect(present).toMatch(/–|\d+%/);
 
+    // Phone width: today's attendance is a list of rows, nothing scrolls sideways.
+    await page.setViewportSize({ width: 360, height: 740 });
+    const rows = page.getByTestId("attendance-today-list").getByRole("link");
+    expect(await rows.count()).toBeGreaterThan(0);
+    await expect(rows.first()).toBeVisible();
+    await expect(page.locator("main table")).toBeHidden();
+    expect(await page.getByTestId("attendance-today-list").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByTestId("attendance-today-list")).toBeHidden();
+
     await page.getByRole("navigation").getByRole("link", { name: "People" }).click();
     const email = `new.teacher.${Date.now()}@example.test`;
     await page.getByLabel("Email").fill(email);
