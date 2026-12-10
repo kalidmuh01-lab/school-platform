@@ -48,7 +48,8 @@ export async function AppNav() {
   const onlyParent = roles.length === 1 && roles[0] === "parent";
   const items: NavItem[] = [
     { href: "/dashboard", label: t.nav.home, icon: "home" },
-    { href: "/students", label: t.nav.students, icon: "students" },
+    // A parent only sees their own children, so the tab says so.
+    { href: "/students", label: onlyParent ? t.dashboard.myChildren : t.nav.students, icon: "students" },
     ...(!onlyParent ? [{ href: "/classes", label: t.nav.classes, icon: "classes" } as NavItem] : []),
     ...(isAdmin ? ([
       { href: "/members", label: t.nav.members, icon: "people" },
@@ -107,7 +108,7 @@ function Rail({ label, homeName, signOut, more, items, lang }: {
         {collapse && <MoreMenu items={items.slice(PHONE_TABS)} label={more} signOut={signOut} />}
         {lang && <LangSwitch current={lang.current} label={lang.label} className="mt-auto mb-2 hidden self-start lg:inline-flex" />}
         <form action="/logout" method="post" className={`shrink-0 ${collapse ? "hidden lg:block " : ""}${lang ? "" : "lg:mt-auto "}lg:border-t lg:border-slate-200 lg:pt-3`}>
-          <button type="submit" className="flex h-full min-h-12 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]">
+          <button type="submit" className="flex h-full min-h-12 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px]">
             <Icon name="signOut" className="size-[22px] shrink-0" />
             <span>{signOut}</span>
           </button>

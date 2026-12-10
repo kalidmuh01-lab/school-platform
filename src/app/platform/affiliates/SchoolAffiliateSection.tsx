@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dictionary } from "@/i18n";
 import { CURRENCIES, formatMinor } from "@/lib/money";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { Notice, pick } from "../ui";
+import { DateField } from "@/components/DateField";
 import {
   endSchoolReferral, recordSchoolPayment, removeSchoolReferral, reverseSchoolPayment, setSchoolReferral,
 } from "./actions";
@@ -83,10 +85,9 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
           </label>
           <label className={label}>
             {s.referredOn}
-            <input name="referred_on" type="date" required defaultValue={referral?.referred_on ?? today} max={today}
-              aria-describedby="referred-help" className={field} />
+            <DateField name="referred_on" required defaultValue={referral?.referred_on ?? today} max={today} describedBy="referred-help" words={t.dates} />
           </label>
-          <button type="submit" className={referral ? secondary : primary}>{referral ? s.changeReferral : s.setReferral}</button>
+          <SubmitButton className={referral ? secondary : primary}>{referral ? s.changeReferral : s.setReferral}</SubmitButton>
         </form>
         <p id="referred-help" className="text-sm text-slate-600">{s.referredHelp}</p>
 
@@ -96,11 +97,10 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
               <input type="hidden" name="schoolId" value={schoolId} />
               <label className={label}>
                 {s.endOn}
-                <input name="ended_on" type="date" required defaultValue={referral.ended_on ?? today} min={referral.referred_on}
-                  aria-describedby="end-help" className={field} />
+                <DateField name="ended_on" required defaultValue={referral.ended_on ?? today} min={referral.referred_on} describedBy="end-help" words={t.dates} />
                 <span id="end-help" className="font-normal text-slate-600">{s.endHelp}</span>
               </label>
-              <button type="submit" className={secondary}>{s.endReferral}</button>
+              <SubmitButton className={secondary}>{s.endReferral}</SubmitButton>
             </form>
             <form action={removeSchoolReferral} className="flex flex-col gap-2">
               <input type="hidden" name="schoolId" value={schoolId} />
@@ -108,7 +108,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="confirm" value="yes" required /> {s.removeConfirm}
               </label>
-              <button type="submit" className="self-start rounded border border-red-300 bg-red-50 px-4 py-2 font-medium text-red-800">{s.removeButton}</button>
+              <SubmitButton className="self-start rounded border border-red-300 bg-red-50 px-4 py-2 font-medium text-red-800">{s.removeButton}</SubmitButton>
             </form>
           </div>
         )}
@@ -131,7 +131,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
           </label>
           <label className={label}>
             {s.paidOn}
-            <input name="paid_on" type="date" required defaultValue={today} max={today} min="2020-01-01" className={field} />
+            <DateField name="paid_on" required defaultValue={today} max={today} min="2020-01-01" words={t.dates} />
           </label>
           <label className={`${label} sm:col-span-2`}>
             {s.period}
@@ -141,7 +141,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
             {s.reference}
             <input name="reference" maxLength={120} className={field} />
           </label>
-          <button type="submit" className={`${primary} sm:col-span-3 sm:justify-self-start`}>{s.record}</button>
+          <SubmitButton className={`${primary} sm:col-span-3 sm:justify-self-start`}>{s.record}</SubmitButton>
         </form>
       </div>
 
@@ -179,7 +179,7 @@ export async function SchoolAffiliateSection({ supabase, t, schoolId, query }: {
                               <label className="flex items-center gap-2 text-sm">
                                 <input type="checkbox" name="confirm" value="yes" required /> {s.reverseConfirm}
                               </label>
-                              <button type="submit" className="self-start rounded border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-800">{s.reverse}</button>
+                              <SubmitButton className="self-start rounded border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-800">{s.reverse}</SubmitButton>
                             </form>
                           </details>
                         )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { createSchool } from "../../actions";
 import { FAILS, Notice, pick, requirePlatformPage } from "../../ui";
 
@@ -53,7 +54,7 @@ export default async function NewSchoolPage({ searchParams }: { searchParams: Pr
           <span id="referral-help" className="text-sm font-normal text-slate-600">{t.affiliates.createSchool.codeHelp}</span>
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="rounded bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark">{c.submit}</button>
+          <SubmitButton className="rounded bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark">{c.submit}</SubmitButton>
           <Link href="/platform/schools" className="rounded border border-slate-300 px-5 py-2.5">{c.cancel}</Link>
         </div>
       </form>

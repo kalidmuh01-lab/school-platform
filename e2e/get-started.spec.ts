@@ -33,7 +33,10 @@ test.describe("new school admin", () => {
     await card.getByRole("link", { name: "2. Import students" }).click();
     await expect(page).toHaveURL(/\/import$/);
     const csv = "Admission number,First name,Last name\nF001,Tumaini,Newschool\n";
+    // Our own translated file button and text, not the browser's "Choose File / No file chosen".
+    await expect(page.getByTestId("file-name")).toHaveText("No file chosen");
     await page.getByLabel("File (.csv or .xlsx)").setInputFiles({ name: "s.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.getByTestId("file-name")).toHaveText("s.csv");
     await page.getByRole("button", { name: "Next" }).click();
     await page.getByRole("button", { name: "Check the file" }).click();
     await page.getByRole("button", { name: "Import 1 students" }).click();
@@ -75,6 +78,43 @@ test.describe("new school admin", () => {
     for (const name of ["Home", "Students", "Classes", "People", "Import", "Export data", "Settings"]) await expect(nav.getByRole("link", { name })).toBeVisible();
     await expect(nav.getByRole("button", { name: "Sign out" })).toBeVisible();
     await expect(more).toBeHidden();
+
+    // Every button on the admin's form pages is at least 44 px high (WCAG 2.5.5), phone width.
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(at("foxtrot.localhost", "/students"));
+    await page.getByRole("link", { name: /Newschool/ }).click();
+    await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
+    for (const path of [null, "/settings", "/export", "/year-end", "/import"]) {
+      if (path) await page.goto(at("foxtrot.localhost", path));
+      const heights = await page.locator("main button:visible").evaluateAll((bs) =>
+        bs.map((b) => [b.textContent?.trim() ?? "", Math.round(b.getBoundingClientRect().height)] as const));
+      // A new school has no year to close yet, so the year-end page may have no button.
+      if (path !== "/year-end") expect(heights.length, `buttons on ${path ?? "student page"}`).toBeGreaterThan(0);
+      for (const [name, h] of heights) expect(h, `"${name}" on ${path ?? "student page"}`).toBeGreaterThanOrEqual(44);
+    }
+
+    // Settings: empty steps are open; a step with entries folds away and shows a count.
+    await page.goto(at("foxtrot.localhost", "/settings"));
+    const steps = page.locator("main details");
+    await expect(steps).toHaveCount(5);
+    for (const d of await steps.all()) {
+      const hasEntries = /added/.test(await d.locator("summary").innerText());
+      if (hasEntries) await expect(d).not.toHaveAttribute("open", "");
+      else await expect(d).toHaveAttribute("open", "");
+    }
+    await expect(page.locator("details#programs")).toHaveAttribute("open", "");
+    await expect(page.locator("main input[placeholder]:not([type=search])")).toHaveCount(1); // only the year, a number
+    const programs = page.locator("details#programs");
+    await programs.getByLabel("Name").fill("Day school");
+    await programs.getByRole("button", { name: "Add" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect(programs).toHaveAttribute("open", "");
+    await expect(programs.locator("summary")).toContainText("1 added");
+    await page.goto(at("foxtrot.localhost", "/settings"));
+    await expect(programs).not.toHaveAttribute("open", "");
+    await programs.locator("summary").click();
+    await expect(programs.getByText("Day school")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { pageCount, pageRange, pageParam } from "@/lib/paging";
 import { searchTerm } from "@/lib/validate";
 import { FAILS, Notice, pick, requirePlatformPage, StatusBadge } from "../ui";
@@ -35,7 +36,7 @@ export default async function SchoolsPage({ searchParams }: { searchParams: Prom
         <label className="sr-only" htmlFor="q">{p.schools.search}</label>
         <input id="q" name="q" defaultValue={q ?? ""} placeholder={p.schools.search} maxLength={50}
           className="min-w-0 flex-1 rounded border border-slate-400 p-2 text-base" />
-        <button type="submit" className="rounded border border-slate-400 bg-white px-4">{p.schools.searchButton}</button>
+        <SubmitButton className="rounded border border-slate-400 bg-white px-4">{p.schools.searchButton}</SubmitButton>
       </form>
 
       {rows.length === 0 ? <p className="text-slate-600">{p.schools.empty}</p> : (

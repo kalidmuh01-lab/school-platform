@@ -11,7 +11,7 @@ export function Panel({ title, action, children, testId }: {
     <section data-testid={testId} aria-labelledby={id} className="flex flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 id={id} className="font-display text-xl font-extrabold text-slate-900">{title}</h2>
-        {action && <Link href={action.href} className="-my-2 -mr-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-bold text-primary-dark hover:underline">{action.label}</Link>}
+        {action && <Link href={action.href} className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-full whitespace-nowrap px-2 text-sm font-bold text-primary-dark hover:underline">{action.label}</Link>}
       </div>
       <div>{children}</div>
     </section>
@@ -52,7 +52,7 @@ export function LinkRow({ href, label, hint, icon }: { href: string; label: stri
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-slate-900">{label}</span>
-        {hint && <span className="truncate text-sm text-slate-600">{hint}</span>}
+        {hint && <span className="line-clamp-2 text-sm text-slate-600">{hint}</span>}
       </span>
       <span aria-hidden className="text-lg text-slate-400 group-hover:text-slate-700">›</span>
     </Link>

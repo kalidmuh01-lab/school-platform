@@ -251,7 +251,6 @@
     "presentToday": "Jooga maanta",
     "presentOf": "{n} ka mid ah {total}",
     "notMarked": "Fasallo aan xaadiris laga qaadin",
-    "classesCount": "{n} fasal",
     "parentsCount": "{n} waalid",
     "attendanceToday": "Xaadiriska maanta",
     "colClass": "Fasal",
@@ -281,12 +280,21 @@
       "enrollments": "Liiska fasalka",
       "student_guardians": "Xiriirka waalidka",
       "teacher_assignments": "Qoondaynta macallinka",
+      "programs": "Barnaamij",
+      "academic_years": "Sannad-dugsiyeed",
+      "terms": "Xilli-dugsiyeed",
+      "grade_levels": "Heer",
+      "subjects": "Maaddo",
+      "grading_scales": "Miisaanka darajooyinka",
+      "grading_levels": "Darajo",
       "other": "Diiwaan"
     },
     "takeAttendance": "Qaad xaadiriska",
     "todayLabel": "Maanta",
     "notMarkedYet": "weli lama qaadin",
-    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan."
+    "noChildrenLinked": "Weli carruur laguma xirin akoonkaaga. Ka codso dugsiga inay ilmahaaga kugu xiraan.",
+    "invitesPendingOne": "1 casuumaad weli lama aqbalin",
+    "classesNotMarkedOne": "1 fasal maanta xaadiris lagama qaadin"
   },
   "roles": {
     "school_admin": "Maamulaha dugsiga",
@@ -661,7 +669,8 @@
     "errors": {
       "invalid_input": "Faalladu aad bay u dheer tahay (ugu badnaan 1000 xaraf).",
       "forbidden": "Laguuma oggola inaad tan samayso."
-    }
+    },
+    "republishHint": "Ma beddeshay darajo kadib baahinta? Ka noqo baahinta, kadibna mar kale baahi si PDF-ku u cusboonaado."
   },
   "yearEnd": {
     "title": "Xiritaanka sannadka dugsiga",
@@ -738,6 +747,9 @@
     "pages": "Bogagga",
     "allPresent": "Dhammaan way joogaan",
     "saveAttendance": "Kaydi xaadiriska",
+    "attendanceSaved": "Maalintan waa la kaydiyay",
+    "attendanceNotSaved": "Maalintan weli lama kaydin. Calaamadaha hoose lama diiwaangelin ilaa aad riixdo Kaydi xaadiriska.",
+    "attendanceNone": "Maalintan xaadiris lama kaydin.",
     "offlineSaved": "Ma jiro shabakad. Xaadiriska waxaa lagu kaydiyay taleefankan, waxaana la diri doonaa marka shabakaddu soo noqoto.",
     "offlineWaiting": "({n} kayd ayaa sugaya.)",
     "offlineSent": "Xaadiriskii taleefanka lagu kaydiyay waa la diray.",
@@ -801,7 +813,8 @@
     "template": "Qaab diyaarsan",
     "templateKenya": "Kenya CBC (PP1 - Heerka 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Heerka 1-6, Qur'aan, Carabi, Fiqhi, A-E)",
-    "applyTemplate": "Abuur"
+    "applyTemplate": "Abuur",
+    "itemsCount": "{n} lagu daray"
   },
   "dataExport": {
     "title": "Soo dejiso xogta dugsiga",
@@ -873,7 +886,9 @@
     "rowUnknownChild": "lambarka diiwaangelinta lagama helin dugsigan",
     "rowInviteFailed": "casuumaadda lama diri karin",
     "rowLinkFailed": "carruurta lama xiri karin",
-    "toMembers": "U gudub xubnaha"
+    "toMembers": "U gudub xubnaha",
+    "chooseFile": "Dooro fayl",
+    "noFile": "Fayl lama dooran"
   },
   "getStarted": {
     "title": "Bilow",
@@ -1314,5 +1329,21 @@
     "tooShort": "Fadlan isticmaal ugu yaraan {min} xaraf.",
     "tooLong": "Fadlan isticmaal ugu badnaan {max} xaraf.",
     "invalid": "Fadlan hubi qiimahan."
+  },
+  "dates": {
+    "m01": "Jan",
+    "m02": "Feb",
+    "m03": "Mar",
+    "m04": "Apr",
+    "m05": "May",
+    "m06": "Jun",
+    "m07": "Jul",
+    "m08": "Aug",
+    "m09": "Sep",
+    "m10": "Oct",
+    "m11": "Nov",
+    "m12": "Dec",
+    "choose": "Dooro taariikh",
+    "clear": "Tirtir taariikhda"
   }
 }

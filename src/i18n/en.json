@@ -251,7 +251,6 @@
     "presentToday": "Present today",
     "presentOf": "{n} of {total}",
     "notMarked": "Classes not marked",
-    "classesCount": "{n} classes",
     "parentsCount": "{n} parents",
     "attendanceToday": "Attendance today",
     "colClass": "Class",
@@ -281,12 +280,21 @@
       "enrollments": "Class list",
       "student_guardians": "Parent link",
       "teacher_assignments": "Teacher assignment",
+      "programs": "Program",
+      "academic_years": "School year",
+      "terms": "Term",
+      "grade_levels": "Grade level",
+      "subjects": "Subject",
+      "grading_scales": "Grading scale",
+      "grading_levels": "Grading level",
       "other": "Record"
     },
     "takeAttendance": "Take attendance",
     "todayLabel": "Today",
     "notMarkedYet": "not marked yet",
-    "noChildrenLinked": "No children are linked to your account yet. Ask your school to link your child."
+    "noChildrenLinked": "No children are linked to your account yet. Ask your school to link your child.",
+    "invitesPendingOne": "1 invitation not accepted yet",
+    "classesNotMarkedOne": "1 class has no attendance today"
   },
   "roles": {
     "school_admin": "School admin",
@@ -661,7 +669,8 @@
     "errors": {
       "invalid_input": "The comment is too long (1000 characters at most).",
       "forbidden": "You are not allowed to do this."
-    }
+    },
+    "republishHint": "Changed a grade after publishing? Unpublish, then publish again to update the PDF."
   },
   "yearEnd": {
     "title": "Close the school year",
@@ -738,6 +747,9 @@
     "pages": "Pages",
     "allPresent": "All present",
     "saveAttendance": "Save attendance",
+    "attendanceSaved": "Saved for this day",
+    "attendanceNotSaved": "Not saved yet for this day. The marks below are not recorded until you press Save attendance.",
+    "attendanceNone": "No attendance saved for this day.",
     "offlineSaved": "No signal. The attendance is saved on this phone and will be sent when the signal comes back.",
     "offlineWaiting": "({n} saves are waiting.)",
     "offlineSent": "Attendance saved on this phone has been sent.",
@@ -801,7 +813,8 @@
     "template": "Template",
     "templateKenya": "Kenya CBC (PP1 - Grade 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Level 1-6, Quran, Arabic, Fiqh, A-E)",
-    "applyTemplate": "Create"
+    "applyTemplate": "Create",
+    "itemsCount": "{n} added"
   },
   "dataExport": {
     "title": "Export school data",
@@ -873,7 +886,9 @@
     "rowUnknownChild": "admission number not found in this school",
     "rowInviteFailed": "the invitation could not be sent",
     "rowLinkFailed": "the children could not be linked",
-    "toMembers": "Go to people"
+    "toMembers": "Go to people",
+    "chooseFile": "Choose file",
+    "noFile": "No file chosen"
   },
   "getStarted": {
     "title": "Get started",
@@ -1314,5 +1329,21 @@
     "tooShort": "Please use at least {min} characters.",
     "tooLong": "Please use at most {max} characters.",
     "invalid": "Please check this value."
+  },
+  "dates": {
+    "m01": "Jan",
+    "m02": "Feb",
+    "m03": "Mar",
+    "m04": "Apr",
+    "m05": "May",
+    "m06": "Jun",
+    "m07": "Jul",
+    "m08": "Aug",
+    "m09": "Sep",
+    "m10": "Oct",
+    "m11": "Nov",
+    "m12": "Dec",
+    "choose": "Choose a date",
+    "clear": "Clear date"
   }
 }

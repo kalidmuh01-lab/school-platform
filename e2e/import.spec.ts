@@ -71,7 +71,7 @@ test.describe("admin import", () => {
     await page.goto(at("charlie.localhost", `/students?q=I${stamp}1`));
     await page.getByRole("link", { name: new RegExp(`I${stamp}1`) }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Amina Renamed");
-    await expect(page.getByText("2015-03-04", { exact: true })).toBeVisible();
+    await expect(page.getByText("04 Mar 2015", { exact: true })).toBeVisible();
     await expect(page.getByText("Female", { exact: true })).toBeVisible();
 
     // Import PR B: teachers and parents as invitations. B001 is a Bravo student: never linked from Charlie.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { pageParam, pageRange } from "@/lib/paging";
 import { SLUG } from "@/lib/platform";
 import { requirePlatformPage } from "../ui";
@@ -44,7 +45,7 @@ export default async function ErrorLogPage({ searchParams }: { searchParams: Pro
             className="rounded border border-slate-400 p-2 text-base" />
           <datalist id="error-filters"><option value="platform">{e.platform}</option></datalist>
         </label>
-        <button type="submit" className="rounded border border-slate-400 bg-white px-4 py-2">{t.platform.schools.searchButton}</button>
+        <SubmitButton className="rounded border border-slate-400 bg-white px-4 py-2">{t.platform.schools.searchButton}</SubmitButton>
       </form>
 
       {rows.length === 0 ? <p className="text-slate-600">{e.empty}</p> : (

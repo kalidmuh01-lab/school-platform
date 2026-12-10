@@ -10,6 +10,12 @@ export const PILL_PRIMARY = "bg-primary inline-flex min-h-12 items-center justif
 /** Quiet outline pill for secondary actions. */
 export const PILL_OUTLINE = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-slate-200 bg-white px-5 font-bold text-slate-900 hover:border-slate-300";
 
+/** Smaller pills for dense forms (settings, export, year end); still 44 px high to tap. */
+export const PILL_PRIMARY_SM = "bg-primary inline-flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-white";
+export const PILL_OUTLINE_SM = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-slate-200 bg-white px-5 text-sm font-bold text-slate-900 hover:border-slate-300";
+/** For actions that cannot be undone. */
+export const PILL_DANGER_SM = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-red-800 px-5 text-sm font-bold text-white hover:bg-red-900";
+
 const PILL_TONES = {
   good: "bg-green-50 text-green-800",
   warn: "bg-amber-50 text-amber-900",

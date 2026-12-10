@@ -10,6 +10,8 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PILL_PRIMARY_SM } from "@/components/Teaching";
+import { formatIsoDate } from "@/lib/date-label";
 
 export default async function StudentPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -87,7 +89,7 @@ export default async function StudentPage({ params, searchParams }: {
       <section aria-labelledby="att-h" className="flex flex-col gap-3 rounded-3xl bg-slate-50 p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="att-h" className="font-display text-lg font-extrabold">{sv.attendanceTerm}</h2>
-          <span className="font-display text-3xl font-black text-green-800">{pct === null ? "–" : `${pct}%`}</span>
+          <span className="font-display text-3xl font-black text-slate-900">{pct === null ? "–" : `${pct}%`}</span>
         </div>
         {last10.length > 0 && (
           <>
@@ -131,11 +133,13 @@ export default async function StudentPage({ params, searchParams }: {
         <h2 id="rc-h" className="font-display text-lg font-extrabold">{t.reportCards.list}</h2>
         {cards.length ? (
           <ul className="flex flex-col gap-2">
-            {cards.map((c, i) => (
+            {/* Newest first, all alike: each row is the same kind of link. */}
+            {[...cards].sort((a, b) => b.yearName.localeCompare(a.yearName, undefined, { numeric: true }) || b.termNumber - a.termNumber).map((c) => (
               <li key={c.id}>
                 <Link href={`/report-cards/${c.id}`}
-                  className={i === 0 ? "bg-primary flex min-h-12 items-center font-bold text-white" : "flex min-h-12 items-center rounded-full border-2 border-slate-200 bg-white px-5 font-bold text-slate-900 hover:border-slate-300"}>
-                  {c.yearName} · {t.reportCards.term} {c.termNumber} · {t.reportCards.statuses[c.status]}
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-white px-4 font-bold text-slate-900 hover:border-slate-300">
+                  <span>{c.yearName} · {t.reportCards.term} {c.termNumber}<span className="sr-only"> · </span></span>
+                  <span className={`shrink-0 rounded-full px-3 py-0.5 text-sm ${c.status === "published" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>{t.reportCards.statuses[c.status]}</span>
                 </Link>
               </li>
             ))}
@@ -145,7 +149,7 @@ export default async function StudentPage({ params, searchParams }: {
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-3xl bg-slate-50 p-5 text-sm">
         <dt className="font-semibold">{t.students.admissionNumber}</dt><dd>{s.admission_number}</dd>
-        <dt className="font-semibold">{t.students.dateOfBirth}</dt><dd>{s.date_of_birth ?? "-"}</dd>
+        <dt className="font-semibold">{t.students.dateOfBirth}</dt><dd>{formatIsoDate(s.date_of_birth, t.dates) ?? "-"}</dd>
         <dt className="font-semibold">{t.students.gender}</dt><dd>{s.gender ? t.students.genders[s.gender as "female" | "male"] : "-"}</dd>
         <dt className="font-semibold">{t.students.status}</dt><dd>{t.students.statuses[s.status as "active" | "graduated" | "left"]}</dd>
       </dl>
@@ -174,7 +178,7 @@ export default async function StudentPage({ params, searchParams }: {
               <select name="relationship" className="border-2 border-slate-200 px-3 text-base">
                 {(["mother", "father", "guardian", "other"] as const).map((r) => <option key={r} value={r}>{t.students.relationships[r]}</option>)}
               </select></label>
-            <SubmitButton className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.link}</SubmitButton>
+            <SubmitButton className={PILL_PRIMARY_SM}>{t.students.link}</SubmitButton>
           </form>
         </section>
       )}

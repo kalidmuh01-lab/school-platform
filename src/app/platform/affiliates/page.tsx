@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { formatRate } from "@/lib/money";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { searchTerm } from "@/lib/validate";
@@ -45,7 +46,7 @@ export default async function AffiliatesPage({ searchParams }: { searchParams: P
         <label className="sr-only" htmlFor="q">{a.list.search}</label>
         <input id="q" name="q" defaultValue={q ?? ""} placeholder={a.list.search} maxLength={50}
           className="min-w-0 flex-1 rounded border border-slate-400 p-2 text-base" />
-        <button type="submit" className="rounded border border-slate-400 bg-white px-4">{a.list.searchButton}</button>
+        <SubmitButton className="rounded border border-slate-400 bg-white px-4">{a.list.searchButton}</SubmitButton>
       </form>
 
       {rows.length === 0 ? <p className="text-slate-600">{a.list.empty}</p> : (

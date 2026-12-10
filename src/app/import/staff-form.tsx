@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useTransition } from "react";
+import { FilePicker } from "@/components/FilePicker";
 import type { Dictionary } from "@/i18n";
 import { STAFF_FIELDS, type StaffField } from "@/lib/import/staff";
 import { staffStep, type StaffState } from "./staff-actions";
+import { FIELD, PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
 
 type T = Dictionary["import"];
 const msg = (t: T, key?: string) => (key ? (t as Record<string, unknown>)[key.replace(/^import\./, "")] as string ?? key : "");
@@ -13,7 +15,7 @@ export function StaffForm({ t }: { t: T }) {
   const [state, run] = useActionState<StaffState, FormData>(staffStep, { step: "upload" });
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
-  const field = "rounded border border-slate-400 p-2 text-base";
+  const field = `${FIELD} min-h-11`;
   const names: Record<StaffField, string> = { email: t.fieldEmail, role: t.fieldRole, full_name: t.fieldFullName, children: t.fieldChildren };
 
   // Submit without React's form reset, so the chosen file stays for the next step.
@@ -30,21 +32,19 @@ export function StaffForm({ t }: { t: T }) {
   return (
     <form ref={form} onSubmit={(e) => { e.preventDefault(); send("preview", false); }} className="flex flex-col gap-4">
       <p className="text-sm font-medium" aria-live="polite">{t.stepOf.replace("{n}", String(stepNo))}</p>
-      {state.error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{msg(t, state.error)}</p>}
+      {state.error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{msg(t, state.error)}</p>}
 
-      <label className="flex flex-col gap-1 text-sm font-medium">{t.file}
-        <input name="file" type="file" required accept=".csv,.xlsx" className={field}
-          onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
-      </label>
+      <FilePicker label={t.file} choose={t.chooseFile} none={t.noFile} name="file" required accept=".csv,.xlsx"
+        onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
       {state.step === "upload" && (
-        <button type="submit" disabled={pending} className="rounded bg-primary p-2 font-medium text-white">{t.next}</button>
+        <button type="submit" disabled={pending} className={PILL_PRIMARY}>{t.next}</button>
       )}
 
       {(state.step === "map" || state.step === "preview") && state.headers && (
         <fieldset className="flex flex-col gap-3">
           <legend className="text-lg font-semibold">{t.mapTitle}</legend>
           {STAFF_FIELDS.map((f) => (
-            <label key={f} className="flex flex-col gap-1 text-sm font-medium">{names[f]}
+            <label key={f} className="flex flex-col gap-1.5 text-sm font-bold">{names[f]}
               <select name={`map_${f}`} className={field} defaultValue={state.mapping?.[f] ?? ""}
                 key={`${f}-${state.mapping?.[f] ?? ""}-${state.headers!.join("|")}`}>
                 <option value="">{t.notInFile}</option>
@@ -53,7 +53,7 @@ export function StaffForm({ t }: { t: T }) {
             </label>
           ))}
           <button type="button" disabled={pending} onClick={() => send("preview", true)}
-            className="rounded border border-slate-900 p-2 font-medium">{t.check}</button>
+            className={PILL_OUTLINE}>{t.check}</button>
         </fieldset>
       )}
 
@@ -68,7 +68,7 @@ export function StaffForm({ t }: { t: T }) {
           )}
           {state.preview.valid > 0 && (
             <button type="button" disabled={pending} onClick={() => send("confirm", true)}
-              className="rounded bg-primary p-2 font-medium text-white">{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
+              className={PILL_PRIMARY}>{t.staffConfirm.replace("{n}", String(state.preview.valid))}</button>
           )}
         </section>
       )}

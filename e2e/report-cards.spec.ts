@@ -89,6 +89,8 @@ test.describe("report cards: changes", () => {
     await page.getByRole("button", { name: "Baahi oo samee PDF" }).click();
     await expect(page.getByRole("status")).toContainText("Waa la baahiyay");
     await expect(page.getByTestId("card-status")).toHaveText("La baahiyay");
+    // The admin is told how to update the PDF after a grade change; the parent is not.
+    await expect(page.getByTestId("republish-hint")).toBeVisible();
 
     const ctx = await browser.newContext();
     const parent = await ctx.newPage();
@@ -96,6 +98,7 @@ test.describe("report cards: changes", () => {
     await expect(parent).toHaveURL(/\/dashboard$/);
     await parent.goto(cardUrl);
     await expect(parent.getByTestId("card-status")).toHaveText("La baahiyay");
+    await expect(parent.getByTestId("republish-hint")).toHaveCount(0);
     const res = await parent.request.get(`${cardUrl}/pdf`, { maxRedirects: 0 });
     expect(res.status()).toBe(303);
     const pdf = await parent.request.get(res.headers()["location"]!);
@@ -103,4 +106,16 @@ test.describe("report cards: changes", () => {
     expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
     await ctx.close();
   });
+});
+
+test("report card results: on a phone the assessment title is not squeezed beside the level", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await login(page, "alpha.localhost", "parent.many");
+  await page.goto(at("alpha.localhost", "/students?q=A0001"));
+  await page.getByRole("link", { name: /A0001/ }).click();
+  await page.getByRole("link", { name: /Term 1 · Published/ }).first().click();
+  const title = page.getByRole("region", { name: "Results" }).locator("li li > span").first();
+  // One line of text, not one word per line.
+  const box = await title.boundingBox();
+  expect(box?.height ?? 0).toBeLessThan(32);
 });

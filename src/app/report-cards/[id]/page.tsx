@@ -99,8 +99,8 @@ export default async function ReportCardPage({ params, searchParams }: {
                   <span className="font-bold sm:w-40 sm:shrink-0">{subject}</span>
                   <ul className="flex flex-1 flex-col gap-2">
                     {rows.map((x) => (
-                      <li key={x.id} className="flex items-center justify-between gap-3">
-                        <span className="text-slate-700">{x.assessments?.title ?? "-"}</span>
+                      <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                        <span className="min-w-32 flex-1 text-slate-700">{x.assessments?.title ?? "-"}</span>
                         {x.grading_levels
                           ? <LevelPill code={x.grading_levels.code} label={label(x.grading_levels)} index={x.grading_levels.sort_order - 1} />
                           : <Pill>–</Pill>}
@@ -129,7 +129,7 @@ export default async function ReportCardPage({ params, searchParams }: {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {published && card.pdf_path && (
-          <a href={`/report-cards/${card.id}/pdf`} className={PILL_PRIMARY}><Icon name="import" className="size-5" />{r.download}</a>
+          <a href={`/report-cards/${card.id}/pdf`} download className={PILL_PRIMARY}><Icon name="import" className="size-5" />{r.download}</a>
         )}
         {isAdmin && !archived && card.status === "draft" && (
           <form action={publishCard}><input type="hidden" name="cardId" value={card.id} />
@@ -140,6 +140,7 @@ export default async function ReportCardPage({ params, searchParams }: {
             <SubmitButton className={`${PILL_OUTLINE} w-full sm:w-auto`}>{r.unpublish}</SubmitButton></form>
         )}
       </div>
+      {isAdmin && !archived && published && <p data-testid="republish-hint" className="text-sm text-slate-600">{r.republishHint}</p>}
     </main>
   );
 }

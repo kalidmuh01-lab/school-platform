@@ -96,7 +96,7 @@ export default async function DashboardPage() {
                 {setup.steps.map((s, i) => (
                   <li key={s.key} data-testid={`step-${s.key}`} data-done={s.done ? "true" : "false"} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
                     <Link href={s.href} className="font-semibold underline underline-offset-2">{i + 1}. {t.getStarted[s.key]}</Link>
-                    <span className={s.done ? "rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900"}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold whitespace-nowrap ${s.done ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>{s.done ? t.getStarted.done : t.getStarted.todo}</span>
                   </li>
                 ))}
               </ol>
@@ -132,8 +132,8 @@ function NoChildren({ text }: { text: string }) {
 
 function StatusChip({ done, t }: { done: boolean; t: Dict }) {
   return done
-    ? <span className="rounded-full bg-green-50 px-3 py-1 text-sm font-bold text-green-800">{t.dashboard.statusDone}</span>
-    : <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-900">{t.dashboard.statusNotMarked}</span>;
+    ? <span className="shrink-0 rounded-full bg-green-50 px-3 py-1 text-sm font-bold whitespace-nowrap text-green-800">{t.dashboard.statusDone}</span>
+    : <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-sm font-bold whitespace-nowrap text-amber-900">{t.dashboard.statusNotMarked}</span>;
 }
 
 /** School admin: today's attendance for every class of the active year, what needs doing, latest changes. */
@@ -170,9 +170,11 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
 
   const tiles = (
     <>
-      <Stat label={d.statStudents} value={students} href="/students" hint={fill(d.classesCount, { n: classes.length })} />
-      <Stat label={d.presentToday} value={totalEnrolled ? `${pct}%` : "–"} tone="good" hint={fill(d.presentOf, { n: totalPresent, total: totalEnrolled })} />
-      <Stat label={d.notMarked} value={notMarked.length} tone={notMarked.length ? "warn" : "good"} />
+      <Stat label={d.statStudents} value={students} href="/students" />
+      {/* No mark yet today: a neutral dash, not a green 0%. */}
+      <Stat label={d.presentToday} value={marked.size ? `${pct}%` : "–"} tone={marked.size ? "good" : undefined} hint={fill(d.presentOf, { n: totalPresent, total: totalEnrolled })} />
+      {/* Unmarked classes are listed under "Needs you"; this tile counts the year's classes. */}
+      <Stat label={d.statClasses} value={classes.length} href="/classes" />
       <Stat label={d.statTeachers} value={teachers} href="/members" hint={fill(d.parentsCount, { n: parents })} />
     </>
   );
@@ -180,7 +182,22 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
   const work = (
     <Panel title={d.attendanceToday} action={{ href: "/classes", label: d.seeAll }}>
       {withStudents.length === 0 ? <p className="py-2 text-slate-600">{d.nothingYet}</p> : (
-        <div className="overflow-x-auto">
+        <>
+        {/* Phones: one row per class, nothing to scroll sideways. */}
+        <ul className="flex flex-col gap-2 sm:hidden" data-testid="attendance-today-list">
+          {withStudents.map((c) => (
+            <li key={c.id}>
+              <Link href={`/classes/${c.id}/attendance`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-2.5 hover:bg-primary-tint">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-semibold">{classLabel(c.name, c.grade_levels)}</span>
+                  <span className="text-sm text-slate-600 tabular-nums">{d.colPresent}: {marked.has(c.id) ? `${present.get(c.id) ?? 0} / ${size.get(c.id) ?? 0}` : "–"}</span>
+                </span>
+                <StatusChip done={marked.has(c.id)} t={t} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="min-w-[24rem]">
             <thead><tr><th>{d.colClass}</th><th>{d.colPresent}</th><th>{d.colStatus}</th></tr></thead>
             <tbody>
@@ -194,14 +211,15 @@ async function AdminHome({ supabase, t, school, day }: HomeArgs): Promise<HomePa
             </tbody>
           </table>
         </div>
+        </>
       )}
       {listCut && <p role="status" className="mt-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{t.classes.listCut}</p>}
     </Panel>
   );
 
   const todo: { href: string; label: string }[] = [
-    ...(invited ? [{ href: "/members", label: fill(d.invitesPending, { n: invited }) }] : []),
-    ...(notMarked.length ? [{ href: "/classes", label: fill(d.classesNotMarked, { n: notMarked.length }) }] : []),
+    ...(invited ? [{ href: "/members", label: invited === 1 ? d.invitesPendingOne : fill(d.invitesPending, { n: invited }) }] : []),
+    ...(notMarked.length ? [{ href: "/classes", label: notMarked.length === 1 ? d.classesNotMarkedOne : fill(d.classesNotMarked, { n: notMarked.length }) }] : []),
   ];
   const tables = d.tables as Record<string, string>;
   const acts = d.activity as Record<string, string>;
