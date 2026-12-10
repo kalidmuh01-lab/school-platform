@@ -462,7 +462,7 @@
         },
         "acceptable-use": {
           "title": "Isticmaalka la oggol yahay",
-          "body": "Markaad isticmaalayso Darilmi, waa inaadan:\n\n- isku dayin inaad aragto xog aan laguu oggolayn, oo ay ku jirto xogta dugsi kale\n- isku dayin inaad jebiso, tijaabiso ama ka gudubto ammaanka madasha adigoon haysan oggolaanshahayaga qoran\n- soo gelin fayras ama kood waxyeello leh\n- u isticmaalin madasha wax sharci-darro ah, waxyeello leh ama xadgudub ah\n- si ballaaran ugu koobiyeyn madasha qalab toos ah (automated), ama saarin culays aan macquul ahayn\n- la wadaagin akoonkaaga ama u oggolaan qof kale inuu isticmaalo\n- gelin Darilmi xog aadan xaq u lahayn inaad wadaagto\n\nHaddii aad hesho cillad ammaan, fadlan noogu sheeg {legalEmail}. Ha isticmaalin, hana la wadaagin."
+          "body": "Darilmi u isticmaal oo keliya shaqada dugsigaaga. Akoonkaaga adiga u gaar ka dhig, ku dar oo keliya xog aad xaq u leedahay inaad wadaagto, oo fur oo keliya xogta doorkaagu kuu oggol yahay. Si khaldan u isticmaalka waxay keeni kartaa in akoonkaaga la xiro.\n\nHaddii aad aragto wax u eg inay khaldan yihiin, fadlan noogu sheeg {legalEmail}."
         },
         "data": {
           "title": "Xogta dugsiga",

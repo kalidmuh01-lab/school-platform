@@ -462,7 +462,7 @@
         },
         "acceptable-use": {
           "title": "Acceptable use",
-          "body": "When you use Darilmi, you must not:\n\n- try to see information you are not allowed to see, including another school's information\n- try to break, test or get around the platform's security without our written permission\n- upload viruses or harmful code\n- use the platform for anything illegal, harmful or abusive\n- copy the platform in bulk with automated tools, or put an unreasonable load on it\n- share your account or let someone else use it\n- put information into Darilmi that you have no right to share\n\nIf you find a security problem, please tell us at {legalEmail}. Do not use it and do not share it."
+          "body": "Use Darilmi only for your school's work. Keep your account to yourself, only add information you have the right to share, and only open information your role gives you access to. Misuse can lead to your account being closed.\n\nIf you notice something that looks wrong, please tell us at {legalEmail}."
         },
         "data": {
           "title": "The school's data",
