@@ -747,6 +747,8 @@
     "pages": "Bogagga",
     "allPresent": "Dhammaan way joogaan",
     "saveAttendance": "Kaydi xaadiriska",
+    "attendanceSaved": "Maalintan waa la kaydiyay",
+    "attendanceNotSaved": "Maalintan weli lama kaydin. Calaamadaha hoose lama diiwaangelin ilaa aad riixdo Kaydi xaadiriska.",
     "offlineSaved": "Ma jiro shabakad. Xaadiriska waxaa lagu kaydiyay taleefankan, waxaana la diri doonaa marka shabakaddu soo noqoto.",
     "offlineWaiting": "({n} kayd ayaa sugaya.)",
     "offlineSent": "Xaadiriskii taleefanka lagu kaydiyay waa la diray.",

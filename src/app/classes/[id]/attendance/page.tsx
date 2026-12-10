@@ -11,6 +11,7 @@ import { AttendanceForm } from "./attendance-form";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
+import { Notice, Pill } from "@/components/Teaching";
 
 const STATUSES = ["present", "absent", "late", "excused"] as const;
 
@@ -33,6 +34,8 @@ export default async function AttendancePage({ params, searchParams }: {
     fetchAll((from, to) => supabase.from("attendance_records").select("student_id, status").eq("school_id", tenant.schoolId).eq("class_id", id).eq("date", day).order("student_id").range(from, to)),
   ]);
   const cut = cutA || cutB;
+  // Nothing stored for this day yet: the form below only shows defaults, so say so plainly.
+  const saved = records.length > 0;
   const current = new Map(records.map((r) => [r.student_id, r.status]));
   const students = enrolled.flatMap((e) => { const s = one(e.students); return s ? [s] : []; })
     .sort((a, b) => a.last_name.localeCompare(b.last_name));
@@ -53,20 +56,24 @@ export default async function AttendancePage({ params, searchParams }: {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-3xl font-black">{classLabel(cls.name, cls.grade_levels)}</h1>
-            <p className="text-slate-600">{t.classes.attendance} · {dateLabel}</p>
+            <p className="flex flex-wrap items-center gap-2 text-slate-600">
+              <span>{t.classes.attendance} · {dateLabel}</span>
+              {saved && <Pill tone="good" testId="attendance-saved">{t.classes.attendanceSaved}</Pill>}
+            </p>
           </div>
           {students.length > 0 && <AllPresentButton label={t.classes.allPresent} formId="attendance-form" />}
         </div>
       </header>
-      {sp.error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-800">{t.classes.error}</p>}
-      {cut && <p role="status" className="rounded-2xl bg-amber-50 p-3 text-amber-900">{t.classes.listCut}</p>}
-      {sp.saved && <p role="status" className="rounded-2xl bg-green-50 p-3 font-semibold text-green-800">{t.classes.saved}</p>}
+      {sp.error && <Notice tone="bad" role="alert">{t.classes.error}</Notice>}
+      {cut && <Notice tone="warn" role="status">{t.classes.listCut}</Notice>}
+      {sp.saved && <Notice tone="good" role="status">{t.classes.saved}</Notice>}
       <form className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-semibold">{t.classes.date}
           <DateField name="date" defaultValue={day} clearable={false} words={t.dates} className="min-w-44" />
         </label>
         <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-slate-300">{t.classes.show}</SubmitButton>
       </form>
+      {!saved && students.length > 0 && <Notice tone="warn">{t.classes.attendanceNotSaved}</Notice>}
       {students.length === 0 ? <p className="text-slate-600">{t.classes.noStudents}</p> : (
         <AttendanceForm id="attendance-form" classId={id} day={day} userId={userId} texts={{
           offlineSaved: t.classes.offlineSaved, offlineWaiting: t.classes.offlineWaiting,
