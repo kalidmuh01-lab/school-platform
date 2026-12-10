@@ -5,6 +5,7 @@ import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { createExport } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PILL_PRIMARY_SM } from "@/components/Teaching";
 
 const EXPORT_LIMIT = 20;
 
@@ -24,7 +25,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
       {sp.done && <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900">{t.done}</p>}
       {sp.error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.failed}</p>}
       <form action={createExport}>
-        <SubmitButton className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.create}</SubmitButton>
+        <SubmitButton className={`${PILL_PRIMARY_SM} self-start`}>{t.create}</SubmitButton>
       </form>
       <ul className="flex flex-col gap-2 text-sm" data-testid="exports">
         {rows.map((r) => (

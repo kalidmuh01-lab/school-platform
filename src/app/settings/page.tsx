@@ -5,10 +5,11 @@ import { tenantLocale } from "@/lib/tenant";
 import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PILL_PRIMARY_SM } from "@/components/Teaching";
 
 const box = "flex flex-col gap-3 rounded border border-slate-300 p-3";
 const input = "rounded border border-slate-400 p-2 text-base";
-const btn = "rounded bg-primary px-3 py-2 text-sm font-medium text-white";
+const btn = PILL_PRIMARY_SM;
 const row = "flex items-center justify-between gap-3 py-2";
 
 function Remove({ table, id, section, label }: { table: string; id: string; section: string; label: string }) {
@@ -17,7 +18,7 @@ function Remove({ table, id, section, label }: { table: string; id: string; sect
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="section" value={section} />
-      <SubmitButton className="text-sm text-red-700 underline">{label}</SubmitButton>
+      <SubmitButton className="-mx-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-bold text-red-700 underline hover:bg-red-50">{label}</SubmitButton>
     </form>
   );
 }

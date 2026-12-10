@@ -10,6 +10,7 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PILL_PRIMARY_SM } from "@/components/Teaching";
 
 export default async function StudentPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -174,7 +175,7 @@ export default async function StudentPage({ params, searchParams }: {
               <select name="relationship" className="border-2 border-slate-200 px-3 text-base">
                 {(["mother", "father", "guardian", "other"] as const).map((r) => <option key={r} value={r}>{t.students.relationships[r]}</option>)}
               </select></label>
-            <SubmitButton className="rounded bg-primary px-3 py-2 text-sm font-medium text-white">{t.students.link}</SubmitButton>
+            <SubmitButton className={PILL_PRIMARY_SM}>{t.students.link}</SubmitButton>
           </form>
         </section>
       )}

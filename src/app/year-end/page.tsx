@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { parseYearEnd } from "@/lib/year-end";
 import { closeYear } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PILL_DANGER_SM, PILL_OUTLINE_SM } from "@/components/Teaching";
 
 const ERRORS = ["invalid_input", "no_active_year", "duplicate", "failed"] as const;
 type Preview = { promote: number; graduate: number; classes: number };
@@ -45,7 +46,7 @@ export default async function YearEndPage({ searchParams }: {
             <input name="startsOn" type="date" required defaultValue={sp.startsOn ?? ""} className={field} /></label>
           <label className="flex flex-col gap-1 text-sm font-medium">{t.endsOn}
             <input name="endsOn" type="date" required defaultValue={sp.endsOn ?? ""} className={field} /></label>
-          <SubmitButton className="self-start rounded border border-slate-400 px-3 py-2 text-sm">{t.preview}</SubmitButton>
+          <SubmitButton className={`${PILL_OUTLINE_SM} self-start`}>{t.preview}</SubmitButton>
         </form>
       )}
       {input && preview && (
@@ -61,7 +62,7 @@ export default async function YearEndPage({ searchParams }: {
             <input type="hidden" name="name" value={input.name} />
             <input type="hidden" name="startsOn" value={input.startsOn} />
             <input type="hidden" name="endsOn" value={input.endsOn} />
-            <SubmitButton className="rounded bg-red-800 px-3 py-2 text-sm font-medium text-white">{t.confirm}</SubmitButton>
+            <SubmitButton className={PILL_DANGER_SM}>{t.confirm}</SubmitButton>
           </form>
         </section>
       )}
