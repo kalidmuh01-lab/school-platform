@@ -48,7 +48,8 @@ export async function AppNav() {
   const onlyParent = roles.length === 1 && roles[0] === "parent";
   const items: NavItem[] = [
     { href: "/dashboard", label: t.nav.home, icon: "home" },
-    { href: "/students", label: t.nav.students, icon: "students" },
+    // A parent only sees their own children, so the tab says so.
+    { href: "/students", label: onlyParent ? t.dashboard.myChildren : t.nav.students, icon: "students" },
     ...(!onlyParent ? [{ href: "/classes", label: t.nav.classes, icon: "classes" } as NavItem] : []),
     ...(isAdmin ? ([
       { href: "/members", label: t.nav.members, icon: "people" },
