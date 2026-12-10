@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { Notice, pick, requirePlatformPage } from "../../ui";
 import { createAffiliate } from "../actions";
 import { AffiliateFields } from "../fields";
@@ -20,7 +21,7 @@ export default async function NewAffiliatePage({ searchParams }: { searchParams:
       <form action={createAffiliate} className="flex flex-col gap-5">
         <AffiliateFields t={t} withStatus={false} />
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className={primary}>{a.form.create}</button>
+          <SubmitButton className={primary}>{a.form.create}</SubmitButton>
           <Link href="/platform/affiliates" className="rounded border border-slate-300 px-5 py-2.5">{a.form.cancel}</Link>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { formatMinor, monthOf, monthRange } from "@/lib/money";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { requirePlatformPage } from "../../ui";
@@ -40,7 +41,7 @@ export default async function AffiliateReportPage({ searchParams }: { searchPara
             {r.month}
             <input type="month" name="month" defaultValue={month} min="2020-01" className={field} />
           </label>
-          <button type="submit" className={secondary}>{r.show}</button>
+          <SubmitButton className={secondary}>{r.show}</SubmitButton>
         </form>
         <a href={`/platform/affiliates/report/csv?month=${month}`} className={secondary} download>{r.csv}</a>
       </div>

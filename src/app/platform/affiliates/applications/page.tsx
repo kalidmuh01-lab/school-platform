@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { Notice, pick, requirePlatformPage } from "../../ui";
 import { approveApplication, rejectApplication } from "../portal-actions";
 import { primary, secondary } from "../shared";
@@ -59,11 +60,11 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                 <div className="flex flex-wrap gap-2 pt-1">
                   <form action={approveApplication}>
                     <input type="hidden" name="applicationId" value={r.id} />
-                    <button type="submit" className={primary}>{a.approve}</button>
+                    <SubmitButton className={primary}>{a.approve}</SubmitButton>
                   </form>
                   <form action={rejectApplication}>
                     <input type="hidden" name="applicationId" value={r.id} />
-                    <button type="submit" className={secondary}>{a.reject}</button>
+                    <SubmitButton className={secondary}>{a.reject}</SubmitButton>
                   </form>
                 </div>
               )}

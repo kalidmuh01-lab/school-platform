@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { LEAD_STATUSES, isLeadStatus } from "@/lib/affiliate-portal";
 import { Notice, pick, requirePlatformPage } from "../../ui";
 import { updateLead } from "../portal-actions";
@@ -74,7 +75,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 <label className="flex min-w-60 flex-1 flex-col gap-1 text-sm font-medium">{l.note}
                   <input name="admin_note" defaultValue={r.admin_note ?? ""} maxLength={1000} className={field} />
                 </label>
-                <button type="submit" className={primary}>{l.save}</button>
+                <SubmitButton className={primary}>{l.save}</SubmitButton>
               </form>
             </li>
           ))}

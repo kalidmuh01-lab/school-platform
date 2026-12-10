@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
 import { formatMinor, formatRate, monthOf, monthRange } from "@/lib/money";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
@@ -107,7 +108,7 @@ export default async function AffiliatePage({ params, searchParams }: {
             {d.month}
             <input type="month" name="month" defaultValue={month} min="2020-01" className={field} />
           </label>
-          <button type="submit" className={secondary}>{d.show}</button>
+          <SubmitButton className={secondary}>{d.show}</SubmitButton>
         </form>
         {lineRows.length === 0 ? <p className="text-slate-600">{d.noLines}</p> : (
           <div className="overflow-x-auto">
@@ -159,7 +160,7 @@ export default async function AffiliatePage({ params, searchParams }: {
                   {d.payoutReference}
                   <input name="payout_reference" required maxLength={120} className={field} />
                 </label>
-                <button type="submit" className={primary}>{d.markPaid}</button>
+                <SubmitButton className={primary}>{d.markPaid}</SubmitButton>
               </div>
             </form>
           )}
@@ -192,7 +193,7 @@ export default async function AffiliatePage({ params, searchParams }: {
             full_name: aff.full_name, email: aff.email, phone: aff.phone, ratePercent: percent,
             status: aff.status, payout_details: aff.payout_details,
           }} />
-          <button type="submit" className={`${primary} self-start`}>{a.form.save}</button>
+          <SubmitButton className={`${primary} self-start`}>{a.form.save}</SubmitButton>
         </form>
       </details>
     </main>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
 import { inviteRedirect } from "@/lib/platform";
 import { UUID } from "@/lib/validate";
@@ -72,7 +73,7 @@ export default async function SchoolPage({ params, searchParams }: {
               {s.email}
               <input name="email" type="email" required maxLength={320} className="rounded border border-slate-400 p-2 text-base" />
             </label>
-            <button type="submit" className="rounded bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-dark">{s.invite}</button>
+            <SubmitButton className="rounded bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-dark">{s.invite}</SubmitButton>
           </form>
         ) : <p className="text-sm text-slate-600">{s.adminLimit}</p>}
       </section>
@@ -86,7 +87,7 @@ export default async function SchoolPage({ params, searchParams }: {
             <input type="hidden" name="schoolId" value={school.id} />
             <input type="hidden" name="action" value="suspend" />
             <p className="text-sm text-slate-600">{s.suspendHelp}</p>
-            <button type="submit" className="self-start rounded border border-amber-900/40 bg-amber-50 px-4 py-2 font-medium text-amber-900">{s.suspend}</button>
+            <SubmitButton className="self-start rounded border border-amber-900/40 bg-amber-50 px-4 py-2 font-medium text-amber-900">{s.suspend}</SubmitButton>
           </form>
         )}
         {(school.status === "suspended" || school.status === "leaving") && (
@@ -94,7 +95,7 @@ export default async function SchoolPage({ params, searchParams }: {
             <input type="hidden" name="schoolId" value={school.id} />
             <input type="hidden" name="action" value="reactivate" />
             <p className="text-sm text-slate-600">{s.reactivateHelp}</p>
-            <button type="submit" className="self-start rounded bg-primary px-4 py-2 font-medium text-white">{s.reactivate}</button>
+            <SubmitButton className="self-start rounded bg-primary px-4 py-2 font-medium text-white">{s.reactivate}</SubmitButton>
           </form>
         )}
         {(school.status === "active" || school.status === "suspended") && (
@@ -106,7 +107,7 @@ export default async function SchoolPage({ params, searchParams }: {
               {s.confirmDeletion.replace("{slug}", school.slug)}
               <input name="confirm" required autoComplete="off" className="rounded border border-slate-400 p-2 text-base sm:max-w-xs" />
             </label>
-            <button type="submit" className="self-start rounded border border-red-300 bg-red-50 px-4 py-2 font-medium text-red-800">{s.requestDeletion}</button>
+            <SubmitButton className="self-start rounded border border-red-300 bg-red-50 px-4 py-2 font-medium text-red-800">{s.requestDeletion}</SubmitButton>
           </form>
         )}
       </section>
