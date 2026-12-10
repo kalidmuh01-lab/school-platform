@@ -881,7 +881,9 @@
     "rowUnknownChild": "lambarka diiwaangelinta lagama helin dugsigan",
     "rowInviteFailed": "casuumaadda lama diri karin",
     "rowLinkFailed": "carruurta lama xiri karin",
-    "toMembers": "U gudub xubnaha"
+    "toMembers": "U gudub xubnaha",
+    "chooseFile": "Dooro fayl",
+    "noFile": "Fayl lama dooran"
   },
   "getStarted": {
     "title": "Bilow",

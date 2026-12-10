@@ -881,7 +881,9 @@
     "rowUnknownChild": "admission number not found in this school",
     "rowInviteFailed": "the invitation could not be sent",
     "rowLinkFailed": "the children could not be linked",
-    "toMembers": "Go to people"
+    "toMembers": "Go to people",
+    "chooseFile": "Choose file",
+    "noFile": "No file chosen"
   },
   "getStarted": {
     "title": "Get started",

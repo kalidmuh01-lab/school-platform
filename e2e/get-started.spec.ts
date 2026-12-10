@@ -33,7 +33,10 @@ test.describe("new school admin", () => {
     await card.getByRole("link", { name: "2. Import students" }).click();
     await expect(page).toHaveURL(/\/import$/);
     const csv = "Admission number,First name,Last name\nF001,Tumaini,Newschool\n";
+    // Our own translated file button and text, not the browser's "Choose File / No file chosen".
+    await expect(page.getByTestId("file-name")).toHaveText("No file chosen");
     await page.getByLabel("File (.csv or .xlsx)").setInputFiles({ name: "s.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.getByTestId("file-name")).toHaveText("s.csv");
     await page.getByRole("button", { name: "Next" }).click();
     await page.getByRole("button", { name: "Check the file" }).click();
     await page.getByRole("button", { name: "Import 1 students" }).click();
