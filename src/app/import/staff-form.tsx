@@ -6,7 +6,7 @@ import { FilePicker } from "@/components/FilePicker";
 import type { Dictionary } from "@/i18n";
 import { STAFF_FIELDS, type StaffField } from "@/lib/import/staff";
 import { staffStep, type StaffState } from "./staff-actions";
-import { PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
+import { FIELD, PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
 
 type T = Dictionary["import"];
 const msg = (t: T, key?: string) => (key ? (t as Record<string, unknown>)[key.replace(/^import\./, "")] as string ?? key : "");
@@ -15,7 +15,7 @@ export function StaffForm({ t }: { t: T }) {
   const [state, run] = useActionState<StaffState, FormData>(staffStep, { step: "upload" });
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
-  const field = "rounded border border-slate-400 p-2 text-base";
+  const field = `${FIELD} min-h-11`;
   const names: Record<StaffField, string> = { email: t.fieldEmail, role: t.fieldRole, full_name: t.fieldFullName, children: t.fieldChildren };
 
   // Submit without React's form reset, so the chosen file stays for the next step.
@@ -32,7 +32,7 @@ export function StaffForm({ t }: { t: T }) {
   return (
     <form ref={form} onSubmit={(e) => { e.preventDefault(); send("preview", false); }} className="flex flex-col gap-4">
       <p className="text-sm font-medium" aria-live="polite">{t.stepOf.replace("{n}", String(stepNo))}</p>
-      {state.error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{msg(t, state.error)}</p>}
+      {state.error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{msg(t, state.error)}</p>}
 
       <FilePicker label={t.file} choose={t.chooseFile} none={t.noFile} name="file" required accept=".csv,.xlsx"
         onChange={() => state.step !== "upload" && send("preview", false)} disabled={state.step === "result"} />
@@ -44,7 +44,7 @@ export function StaffForm({ t }: { t: T }) {
         <fieldset className="flex flex-col gap-3">
           <legend className="text-lg font-semibold">{t.mapTitle}</legend>
           {STAFF_FIELDS.map((f) => (
-            <label key={f} className="flex flex-col gap-1 text-sm font-medium">{names[f]}
+            <label key={f} className="flex flex-col gap-1.5 text-sm font-bold">{names[f]}
               <select name={`map_${f}`} className={field} defaultValue={state.mapping?.[f] ?? ""}
                 key={`${f}-${state.mapping?.[f] ?? ""}-${state.headers!.join("|")}`}>
                 <option value="">{t.notInFile}</option>

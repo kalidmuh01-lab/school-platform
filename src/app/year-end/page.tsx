@@ -5,7 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { parseYearEnd } from "@/lib/year-end";
 import { closeYear } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
-import { PILL_DANGER_SM, PILL_OUTLINE_SM } from "@/components/Teaching";
+import { FIELD, PILL_DANGER_SM, PILL_OUTLINE_SM } from "@/components/Teaching";
 
 const ERRORS = ["invalid_input", "no_active_year", "duplicate", "failed"] as const;
 type Preview = { promote: number; graduate: number; classes: number };
@@ -30,21 +30,21 @@ export default async function YearEndPage({ searchParams }: {
     });
     preview = (data as Preview | null) ?? null;
   }
-  const field = "rounded border border-slate-400 p-2 text-base";
+  const field = `${FIELD} min-h-11`;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-4 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold">{t.title}</h1>
-      {sp.done && <p role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900">{t.done}</p>}
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t.errors[error]}</p>}
+      <h1 className="font-display text-3xl font-black">{t.title}</h1>
+      {sp.done && <p role="status" className="rounded-2xl bg-green-50 p-3 text-sm text-green-900">{t.done}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t.errors[error]}</p>}
       {year ? <p>{t.current}: <strong>{year.name}</strong></p> : <p>{t.errors.no_active_year}</p>}
       {year && (
         <form method="get" className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium">{t.newName}
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{t.newName}
             <input name="name" required maxLength={50} defaultValue={sp.name ?? ""} className={field} /></label>
-          <label className="flex flex-col gap-1 text-sm font-medium">{t.startsOn}
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{t.startsOn}
             <input name="startsOn" type="date" required defaultValue={sp.startsOn ?? ""} className={field} /></label>
-          <label className="flex flex-col gap-1 text-sm font-medium">{t.endsOn}
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{t.endsOn}
             <input name="endsOn" type="date" required defaultValue={sp.endsOn ?? ""} className={field} /></label>
           <SubmitButton className={`${PILL_OUTLINE_SM} self-start`}>{t.preview}</SubmitButton>
         </form>
