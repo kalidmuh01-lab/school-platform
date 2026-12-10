@@ -129,7 +129,7 @@ export default async function ReportCardPage({ params, searchParams }: {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {published && card.pdf_path && (
-          <a href={`/report-cards/${card.id}/pdf`} className={PILL_PRIMARY}><Icon name="import" className="size-5" />{r.download}</a>
+          <a href={`/report-cards/${card.id}/pdf`} download className={PILL_PRIMARY}><Icon name="import" className="size-5" />{r.download}</a>
         )}
         {isAdmin && !archived && card.status === "draft" && (
           <form action={publishCard}><input type="hidden" name="cardId" value={card.id} />

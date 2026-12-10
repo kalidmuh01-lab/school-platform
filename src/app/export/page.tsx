@@ -31,7 +31,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3">
             <span>{new Date(r.created_at).toISOString().slice(0, 16).replace("T", " ")} · {t.statuses[r.status as "pending" | "ready" | "failed" | "expired"]}</span>
-            {r.status === "ready" && <a href={`/export/${r.id}`} className="underline">{t.download}</a>}
+            {r.status === "ready" && <a href={`/export/${r.id}`} download className="underline">{t.download}</a>}
           </li>
         ))}
       </ul>
