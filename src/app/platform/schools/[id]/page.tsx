@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Confirm } from "@/components/Confirm";
 import { notFound } from "next/navigation";
 import { inviteRedirect } from "@/lib/platform";
 import { UUID } from "@/lib/validate";
@@ -83,12 +84,13 @@ export default async function SchoolPage({ params, searchParams }: {
       <section className={box} aria-labelledby="status-title">
         <h2 id="status-title">{s.actions}</h2>
         {school.status === "active" && (
-          <form action={changeSchoolStatus} className="flex flex-col gap-2">
-            <input type="hidden" name="schoolId" value={school.id} />
-            <input type="hidden" name="action" value="suspend" />
+          <div className="flex flex-col gap-2">
             <p className="text-sm text-slate-600">{s.suspendHelp}</p>
-            <SubmitButton className="self-start rounded border border-amber-900/40 bg-amber-50 px-4 py-2 font-medium text-amber-900">{s.suspend}</SubmitButton>
-          </form>
+            <Confirm action={changeSchoolStatus} label={s.suspend} question={t.app.areYouSure} className="inline-flex self-start rounded border border-amber-900/40 bg-amber-50 px-4 py-2 font-medium text-amber-900">
+              <input type="hidden" name="schoolId" value={school.id} />
+              <input type="hidden" name="action" value="suspend" />
+            </Confirm>
+          </div>
         )}
         {(school.status === "suspended" || school.status === "leaving") && (
           <form action={changeSchoolStatus} className="flex flex-col gap-2">

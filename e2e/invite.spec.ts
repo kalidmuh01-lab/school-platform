@@ -98,6 +98,10 @@ test.describe("invitations", () => {
     // The admin disables the new teacher; the teacher loses access.
     await page.reload();
     const row = page.getByRole("row").filter({ hasText: "Active" }).filter({ hasText: "Teacher" }).last();
+    // Disabling asks first (UI-REVIEW-2 item 8): no button until the admin opens the step.
+    await expect(row.getByRole("button", { name: "Disable" })).toHaveCount(0);
+    await row.locator("summary", { hasText: "Disable" }).click();
+    await expect(row.getByText("Are you sure?")).toBeVisible();
     await row.getByRole("button", { name: "Disable" }).click();
     await expect(page.getByRole("status")).toHaveText("Access removed.");
     await p2.goto(at("alpha.localhost", "/dashboard"));

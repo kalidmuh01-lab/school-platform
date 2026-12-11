@@ -50,6 +50,31 @@ test.describe("class page", () => {
       // Once enrolled, the same search offers nobody.
       await page.goto(`${classUrl}?sq=Newpupil`);
       await expect(page.getByText("Ma jiraan arday ku habboon oo lagu dari karo.")).toBeVisible();
+
+      // UI-REVIEW-2 item 8: removing a teacher, a guardian link or a setting asks first. One tap
+      // only opens the question; nothing is removed until "Ka saar" inside it is pressed.
+      const asksFirst = async (scope: import("@playwright/test").Locator) => {
+        await expect(scope.getByRole("button", { name: "Ka saar" })).toHaveCount(0);
+        await scope.locator("summary", { hasText: "Ka saar" }).first().click();
+        await expect(scope.getByText("Ma hubtaa?").first()).toBeVisible();
+        await expect(scope.getByRole("button", { name: "Ka saar" }).first()).toBeVisible();
+      };
+      await page.goto(classUrl);
+      const teacherRow = page.locator("main li").filter({ has: page.locator("summary") });
+      const teachers = await teacherRow.count();
+      expect(teachers).toBeGreaterThan(0);
+      await asksFirst(teacherRow.first());
+      await page.reload();
+      await expect(teacherRow).toHaveCount(teachers);
+
+      await page.goto(at("bravo.localhost", "/students?q=B001"));
+      await page.getByRole("link", { name: /B001/ }).click();
+      await asksFirst(page.locator("main li").filter({ has: page.locator("summary") }).first());
+
+      await page.goto(at("bravo.localhost", "/settings#subjects"));
+      const subjects = page.locator("#subjects");
+      if ((await subjects.getAttribute("open")) === null) await subjects.locator(":scope > summary").click();
+      await asksFirst(subjects.locator("li").first());
     });
   });
 });

@@ -13,6 +13,7 @@ import { canEdit, myAssignments } from "@/lib/class-access";
 import { assignTeacher, enrollStudent, removeTeacher } from "../actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Confirm } from "@/components/Confirm";
 
 const PAGE_SIZE = 50;
 const SEARCH_SIZE = 25;
@@ -143,11 +144,10 @@ export default async function ClassPage({ params, searchParams }: {
                 <span className="ml-auto flex items-center gap-2">
                   <Pill tone={a.access === "view" ? "plain" : "info"}>{a.access === "view" ? c.accessView : c.accessEdit}</Pill>
                   {isAdmin && !archived && (
-                    <form action={removeTeacher}>
+                    <Confirm action={removeTeacher} label={c.removeTeacher} question={t.app.areYouSure} className="inline-flex min-h-11 items-center rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">
                       <input type="hidden" name="classId" value={id} />
                       <input type="hidden" name="assignmentId" value={a.id} />
-                      <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold hover:border-red-300 hover:text-red-800">{c.removeTeacher}</SubmitButton>
-                    </form>
+                    </Confirm>
                   )}
                 </span>
               </li>

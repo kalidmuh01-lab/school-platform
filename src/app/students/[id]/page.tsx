@@ -10,6 +10,7 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Confirm } from "@/components/Confirm";
 import { PILL_PRIMARY_SM } from "@/components/Teaching";
 import { formatIsoDate } from "@/lib/date-label";
 
@@ -160,11 +161,10 @@ export default async function StudentPage({ params, searchParams }: {
             {(links ?? []).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 text-sm">
                 <span>{nameByMembership.get(l.parent_membership_id) ?? "-"} ({t.students.relationships[l.relationship as "mother" | "father" | "guardian" | "other"]})</span>
-                <form action={unlinkGuardian}>
+                <Confirm action={unlinkGuardian} label={t.students.unlink} question={t.app.areYouSure} className="inline-flex min-h-11 items-center rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-red-300 hover:text-red-800">
                   <input type="hidden" name="studentId" value={s.id} />
                   <input type="hidden" name="linkId" value={l.id} />
-                  <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 font-bold hover:border-slate-300">{t.students.unlink}</SubmitButton>
-                </form>
+                </Confirm>
               </li>
             ))}
           </ul>
