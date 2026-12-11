@@ -24,10 +24,23 @@ Keep it short. Overwrite the "Now" block; add history lines at the top of "Log".
   3. Item 3: a view-only or archived attendance page no longer mounts the form, so offline marks queued from other classes are not flushed from that page (they still flush from any editable page). Is that OK?
   4. Item 5: SubmitButton adds inline-flex/gap classes. Please take a quick visual check of the search buttons (affiliates, schools, errors) and record payment.
 
+## Requests to builder
+(Written by the UI side. Roles 2026-12-09: database, migrations, RLS, auth, src/server/privileged and anything that touches personal data belong to the builder. The UI side does not build these.)
+
+- 2026-12-11 **PR #37 (UI-REVIEW-2 item 1), handed to the builder.** Built by the UI side before the role reminder; the UI side has stopped on it. Open, not merged. Contents: migration `20261211100000_member_contacts.sql` (definer `private.member_contacts(school, ids)`, returns member emails to a school admin with aal2, max 200 ids), `inviteMember` passes the invitee's name as new-account metadata, `loadMemberLabels` (name, else email, else "-") on /members, the class page teacher list and the student page parent list. pgTAP 250, unit and e2e tests; CI green on 4461c5d. Builder: review and finish or replace.
+- 2026-12-11 **PRs #38 and #39 (timetable, UI-REVIEW-2 item 21), stopped and handed to the builder.** Both are stacked on #37 (teacher names via `loadMemberLabels`) and include builder-area parts: seed data (new school Golf with its own admin for e2e MFA), pgTAP 081 and 082, and server actions that write `timetable_entries` and `timetable_periods` with the admin's session. No migration and no policy change. #38: lesson times in settings plus the admin editor; #39: read-only view for teachers with access and parents of an enrolled child (404 otherwise). Open, not merged; the UI side will not push to them. Builder: decide whether to take them over, change them, or close them.
+- From UI-REVIEW-2, still builder work (not started by the UI side):
+  - item 8: a "re-enable member" action (the UI side only adds the confirm step to the existing actions).
+  - item 9: a parent search for large schools on the student page (the UI side only adds the "invite the parent first" notice).
+  - item 12: a signed-in user on the school start page or /login gets a "Go to my page" button. It needs a session read on a public page.
+  - item 20: "Publish report cards" confirm with "N cards will be published; M students have no results yet". It needs a count read of report cards and results.
+  - item 17, parser part: check that the student import parser accepts Somali headers before the UI side links Somali template files.
+
 ## Reviewer took over
 (Written by the reviewer when it continues a task during a quota pause. Builder: read this first.)
 
 ## Log
+- 2026-12-11 UI: PR #37 (item 1) and the timetable PRs #38/#39 stopped and handed to the builder (see "Requests to builder"). From now on the UI side does UI-only items from UI-REVIEW-2, one ui/ branch and one PR each. #34 waits for its review. No attendance logic changes until the builder answers questions 2-4 above.
 - 2026-12-10 UI: PR #35 ui/pilot-batch = #23, #24, #25, #28, #29, #26, #27, #30, #31, #32, #33 merged in order (#34 left out), import e2e date fix (13eaa23), UI-REVIEW-2 High items 2, 3, 4, 5 (one commit each). CI green on 72724cd. Not merged: Kayo reviews the code himself.
 - 2026-12-09 UI: #33 ui/date-picker (shared DateField, "09 Dec 2026", month names always English, also on Somali pages; ISO value unchanged) and #34 ui/auth-field-style (login, forgot, MFA, set password, continue: styling only). Merge order: #31 and #32 before #33; builder's fix/db-login-limit before #34 (it is merged into #34 to resolve set-password). New Somali strings dates.choose and dates.clear need a native check (UI-REVIEW.md). A second UI review with 37 new findings is in UI-REVIEW-2.md (5 High; items 1 and 3, and several others, are builder requests).
 - 2026-12-09 UI: all UI-REVIEW items done or closed. PRs #23-#32 open (24 button height; 29+16 term select; 8-10, 18, 19, 30 admin home; 14+15 report card; 22, 26, 27 parent view; 17 file picker; 20 nav labels; 34 attendance rows on phone; 11, 12, 33 settings and forms; 28 grades). False alarms: 13, 31, 32. Merge order: #25 before #30; #23 and #28 before #31; #24 before #32. Open: Somali strings in UI-REVIEW.md need a native check.
