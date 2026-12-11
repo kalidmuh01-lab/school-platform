@@ -2,6 +2,7 @@
   "app": {
     "title": "Darilmi",
     "tagline": "Madasha waa la diyaarinayaa.",
+    "areYouSure": "Ma hubtaa?",
     "loading": "Waa la soo rarayaa…"
   },
   "marketing": {

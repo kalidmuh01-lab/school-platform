@@ -62,6 +62,10 @@ test.describe("super admin console", () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // Suspend: the school's domain refuses sign-in. Reactivate again.
+    // Suspending asks first (UI-REVIEW-2 item 8).
+    await expect(page.getByRole("button", { name: "Suspend school" })).toHaveCount(0);
+    await page.locator("summary", { hasText: "Suspend school" }).click();
+    await expect(page.locator("main").getByText("Are you sure?")).toBeVisible();
     await page.getByRole("button", { name: "Suspend school" }).click();
     await expect(page.locator("main").getByRole("status")).toHaveText("School suspended.");
     await expect(page.locator("main").getByText("Suspended", { exact: true })).toBeVisible();

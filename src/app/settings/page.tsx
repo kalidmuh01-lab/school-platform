@@ -5,6 +5,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Confirm } from "@/components/Confirm";
 import { DateField } from "@/components/DateField";
 import type { ReactNode } from "react";
 import { FIELD, PILL_PRIMARY_SM } from "@/components/Teaching";
@@ -14,14 +15,13 @@ const input = `${FIELD} min-h-11`;
 const btn = PILL_PRIMARY_SM;
 const row = "flex items-center justify-between gap-3 py-2";
 
-function Remove({ table, id, section, label }: { table: string; id: string; section: string; label: string }) {
+function Remove({ table, id, section, label, question }: { table: string; id: string; section: string; label: string; question: string }) {
   return (
-    <form action={removeSetting}>
+    <Confirm action={removeSetting} label={label} question={question} className="-mx-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-bold text-red-700 underline hover:bg-red-50">
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="section" value={section} />
-      <SubmitButton className="-mx-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-bold text-red-700 underline hover:bg-red-50">{label}</SubmitButton>
-    </form>
+    </Confirm>
   );
 }
 
@@ -111,7 +111,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <Step id="programs" title={`1. ${s.programs}`} count={(programs ?? []).length} countLabel={s.itemsCount} open={open("programs", (programs ?? []).length)}>
         <p className="text-sm text-slate-600">{s.programsHelp}</p>
         <ul className="divide-y divide-slate-200">
-          {(programs ?? []).map((p) => <li key={p.id} className={row}><span>{p.name}</span><Remove table="programs" id={p.id} section="programs" label={s.remove} /></li>)}
+          {(programs ?? []).map((p) => <li key={p.id} className={row}><span>{p.name}</span><Remove table="programs" id={p.id} section="programs" label={s.remove} question={t.app.areYouSure} /></li>)}
         </ul>
         <form action={addProgram} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <label className="flex flex-1 flex-col gap-1.5 text-sm font-bold">{s.name}<input name="name" required maxLength={50} className={input} /></label>
@@ -151,7 +151,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <Step id="levels" title={`3. ${s.levels}`} count={(levels ?? []).length} countLabel={s.itemsCount} open={open("levels", (levels ?? []).length)}>
         <ul className="divide-y divide-slate-200">
-          {(levels ?? []).map((l) => <li key={l.id} className={row}><span>{l.name} <span className="text-sm text-slate-600">· {pn(l.program_id)} · #{l.sort_order}</span></span><Remove table="grade_levels" id={l.id} section="levels" label={s.remove} /></li>)}
+          {(levels ?? []).map((l) => <li key={l.id} className={row}><span>{l.name} <span className="text-sm text-slate-600">· {pn(l.program_id)} · #{l.sort_order}</span></span><Remove table="grade_levels" id={l.id} section="levels" label={s.remove} question={t.app.areYouSure} /></li>)}
         </ul>
         <form action={addGradeLevel} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
@@ -163,7 +163,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <Step id="subjects" title={`4. ${s.subjects}`} count={(subjects ?? []).length} countLabel={s.itemsCount} open={open("subjects", (subjects ?? []).length)}>
         <ul className="divide-y divide-slate-200">
-          {(subjects ?? []).map((x) => <li key={x.id} className={row}><span>{x.name} <span className="text-sm text-slate-600">· {x.code} · {pn(x.program_id)}</span></span><Remove table="subjects" id={x.id} section="subjects" label={s.remove} /></li>)}
+          {(subjects ?? []).map((x) => <li key={x.id} className={row}><span>{x.name} <span className="text-sm text-slate-600">· {x.code} · {pn(x.program_id)}</span></span><Remove table="subjects" id={x.id} section="subjects" label={s.remove} question={t.app.areYouSure} /></li>)}
         </ul>
         <form action={addSubject} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <ProgramSelect programs={programs ?? []} label={s.program} wholeSchool={s.wholeSchool} />
@@ -180,7 +180,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <p className="font-medium">{sc.name} <span className="text-sm font-normal text-slate-600">· {sc.is_default ? s.defaultScale : pn(sc.program_id)}</span></p>
             <ul className="divide-y divide-slate-200 text-sm">
               {(glevels ?? []).filter((g) => g.scale_id === sc.id).map((g) => (
-                <li key={g.id} className={row}><span>{g.code} {so ? g.label_so : g.label_en}{g.min_score !== null ? ` · ≥ ${g.min_score}%` : ""}</span><Remove table="grading_levels" id={g.id} section="grading" label={s.remove} /></li>
+                <li key={g.id} className={row}><span>{g.code} {so ? g.label_so : g.label_en}{g.min_score !== null ? ` · ≥ ${g.min_score}%` : ""}</span><Remove table="grading_levels" id={g.id} section="grading" label={s.remove} question={t.app.areYouSure} /></li>
               ))}
             </ul>
             <form action={addGradingLevel} className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">

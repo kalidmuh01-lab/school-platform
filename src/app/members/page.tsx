@@ -9,6 +9,7 @@ import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { disable, invite } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Confirm } from "@/components/Confirm";
 
 const PAGE_SIZE = 50;
 const ERRORS = ["invalid_input", "forbidden", "already_member", "failed"] as const;
@@ -92,10 +93,9 @@ export default async function MembersPage({
                       <td role="cell" className={CELL}><Pill tone={STATUS_TONE[status] ?? "muted"}>{m.statuses[status]}</Pill></td>
                       <td role="cell" className={`${CELL} ml-auto sm:rounded-r-2xl sm:text-right`}>
                         {row.role !== "school_admin" && row.status !== "disabled" && (
-                          <form action={disable}>
+                          <Confirm action={disable} label={m.disable} question={t.app.areYouSure} className="inline-flex min-h-11 items-center rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">
                             <input type="hidden" name="membershipId" value={row.id} />
-                            <SubmitButton className="min-h-11 rounded-full border-2 border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 hover:border-red-300 hover:text-red-800">{m.disable}</SubmitButton>
-                          </form>
+                          </Confirm>
                         )}
                       </td>
                     </tr>

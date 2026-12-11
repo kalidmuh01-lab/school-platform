@@ -2,6 +2,7 @@
   "app": {
     "title": "Darilmi",
     "tagline": "The platform is being set up.",
+    "areYouSure": "Are you sure?",
     "loading": "Loading…"
   },
   "marketing": {
