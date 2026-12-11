@@ -318,10 +318,12 @@
     "password": "New password (at least 10 characters)",
     "confirm": "Repeat the password",
     "submit": "Save password",
+    "newLink": "Get a new link",
     "errors": {
       "short": "The password must have at least 10 characters.",
       "mismatch": "The two passwords are not the same.",
-      "failed": "The password could not be saved. Please try again."
+      "failed": "The password could not be saved. Please try again.",
+      "expired": "This link is no longer valid. For your safety a password can only be set right after you open an invitation or reset link."
     }
   },
   "members": {

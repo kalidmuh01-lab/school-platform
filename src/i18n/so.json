@@ -318,10 +318,12 @@
     "password": "Erayga sirta ah ee cusub (ugu yaraan 10 xaraf)",
     "confirm": "Ku celi erayga sirta ah",
     "submit": "Kaydi erayga sirta ah",
+    "newLink": "Hel xiriir cusub",
     "errors": {
       "short": "Erayga sirta ah waa inuu ka koobnaadaa ugu yaraan 10 xaraf.",
       "mismatch": "Labada eray ee sirta ah isma laha.",
-      "failed": "Erayga sirta ah lama kaydin karin. Fadlan isku day mar kale."
+      "failed": "Erayga sirta ah lama kaydin karin. Fadlan isku day mar kale.",
+      "expired": "Xiriirkani hadda ma shaqeynayo. Amni darteed, erayga sirta ah waxaa la dejin karaa oo keliya marka aad furto xiriirka casuumaadda ama dib-u-dejinta."
     }
   },
   "members": {
