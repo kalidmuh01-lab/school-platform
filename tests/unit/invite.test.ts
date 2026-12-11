@@ -118,4 +118,22 @@ describe("inviteMember", () => {
     expect(r).toEqual({ ok: false, error: "already_member" });
     expect(priv.deleteUser).not.toHaveBeenCalled();
   });
+  it("stores the invitee's name in the new account's metadata (UI-REVIEW-2 item 1)", async () => {
+    await inviteMember(caller(), { ...input, fullName: "  Grace   Wanjiru " });
+    expect(priv.invite).toHaveBeenCalledWith("teacher@example.test", expect.objectContaining({
+      redirectTo: input.redirectTo, data: { full_name: "Grace Wanjiru" },
+    }));
+  });
+
+  it("sends no name metadata when no name is given", async () => {
+    await inviteMember(caller(), input);
+    const opts = priv.invite.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(opts).not.toHaveProperty("data");
+  });
+
+  it("refuses a name over 100 characters, before any privileged call", async () => {
+    const r = await inviteMember(caller(), { ...input, fullName: "x".repeat(101) });
+    expect(r).toEqual({ ok: false, error: "invalid_input" });
+    expect(priv.invite).not.toHaveBeenCalled();
+  });
 });

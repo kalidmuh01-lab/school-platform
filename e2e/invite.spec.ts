@@ -55,12 +55,17 @@ test.describe("invitations", () => {
 
     await page.getByRole("navigation").getByRole("link", { name: "People" }).click();
     const email = `new.teacher.${Date.now()}@example.test`;
+    await page.getByLabel("Name", { exact: true }).fill("Nuru Newteacher");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Role").selectOption("teacher");
     await page.getByRole("button", { name: "Send invitation" }).click();
     await expect(page.getByRole("status")).toHaveText("Invitation sent.");
+    // UI-REVIEW-2 item 1: the invited person shows with the typed name and the email, never "-".
+    const newRow = page.getByRole("row").filter({ hasText: "Nuru Newteacher" });
+    await expect(newRow).toContainText(email);
 
     // Inviting the same person again is refused.
+    await page.getByLabel("Name", { exact: true }).fill("Nuru Newteacher");
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Send invitation" }).click();
     await expect(page.locator("main").getByRole("alert")).toContainText("already has this role");
