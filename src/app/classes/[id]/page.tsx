@@ -6,6 +6,7 @@ import { LinkRow, Stat } from "@/components/Panel";
 import { FIELD, Initials, Notice, Pager, Pill, PILL_OUTLINE, PILL_PRIMARY } from "@/components/Teaching";
 import { requireAccess } from "@/lib/session";
 import { one } from "@/lib/rel";
+import { loadMemberLabels, memberLabel } from "@/lib/member-labels";
 import { tenantLocale } from "@/lib/tenant";
 import { pageCount, pageParam, pageRange } from "@/lib/paging";
 import { searchTerm, UUID } from "@/lib/validate";
@@ -87,12 +88,9 @@ export default async function ClassPage({ params, searchParams }: {
   const { data: tms } = memberIds.size
     ? await supabase.from("memberships").select("id, user_id").in("id", [...memberIds])
     : { data: [] as { id: string; user_id: string }[] };
-  const userIds = [...new Set((tms ?? []).map((m) => m.user_id))];
-  const { data: profiles } = userIds.length
-    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds)
-    : { data: [] as { user_id: string; full_name: string }[] };
-  const nameByUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || "-"]));
-  const teacherName = new Map((tms ?? []).map((m) => [m.id, nameByUser.get(m.user_id) ?? "-"]));
+  // Name, else the invite email (UI-REVIEW-2 item 1). Emails only reach a school admin with MFA.
+  const labels = await loadMemberLabels(supabase, tenant.schoolId, tms ?? [], { emails: isAdmin });
+  const teacherName = new Map((tms ?? []).map((m) => [m.id, memberLabel(labels.get(m.id))]));
 
   // Display only: which buttons to show. RLS still decides every read and write.
   const mine = roles.includes("teacher") ? await myAssignments(supabase, tenant.schoolId, userId, [id]) : [];
