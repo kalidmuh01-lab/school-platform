@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { InviteResult, InviteRole } from "@/server/privileged/invite";
 import { MAX_INVITES, type StaffInput } from "@/lib/import/staff";
 
-export type InviteFn = (input: { schoolId: string; email: string; role: InviteRole; redirectTo: string }) => Promise<InviteResult>;
+export type InviteFn = (input: { schoolId: string; email: string; role: InviteRole; redirectTo: string; fullName?: string }) => Promise<InviteResult>;
 export type StaffError = { index: number; reason: string; detail?: string };
 export type StaffResult = { invited: number; alreadyInvited: number; linked: number; errors: StaffError[] };
 
@@ -32,7 +32,7 @@ export async function saveStaff(
       res.errors.push({ index, reason: "import.rowUnknownChild", detail: unknown.join(";") });
       continue;
     }
-    const out = await invite({ schoolId, email: r.email, role: r.role, redirectTo });
+    const out = await invite({ schoolId, email: r.email, role: r.role, redirectTo, fullName: r.full_name });
     if (!out.ok) {
       if (out.error === "already_member") res.alreadyInvited++;
       else res.errors.push({ index, reason: "import.rowInviteFailed", detail: out.error });

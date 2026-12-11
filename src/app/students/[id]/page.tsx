@@ -1,10 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { loadMemberLabels, memberLabel } from "@/lib/member-labels";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { LinkRow } from "@/components/Panel";
 import { cardsForStudent } from "@/lib/report-cards";
 import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
@@ -32,15 +34,18 @@ export default async function StudentPage({ params, searchParams }: {
 
   const cards = await cardsForStudent(supabase, tenant.schoolId, s.id);
   const today = new Date().toISOString().slice(0, 10);
-  type EnrollRow = { classes: { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null } | { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null }[] | null };
+  type EnrollClass = { id: string; name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null };
+  type EnrollRow = { classes: EnrollClass | EnrollClass[] | null };
   type ResultRow = { id: string; grading_levels: { code: string } | { code: string }[] | null; assessments: { title: string; subjects: { name: string } | { name: string }[] | null } | { title: string; subjects: { name: string } | { name: string }[] | null }[] | null };
   const [{ data: enrollRows }, { data: marks }, { data: results }] = await Promise.all([
-    supabase.from("enrollments").select("classes(name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
+    supabase.from("enrollments").select("classes(id, name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
     supabase.from("attendance_records").select("date, status").eq("school_id", tenant.schoolId).eq("student_id", s.id).lte("date", today).order("date", { ascending: false }).limit(200),
     supabase.from("assessment_results").select("id, grading_levels(code), assessments(title, subjects(name))").eq("school_id", tenant.schoolId).eq("student_id", s.id).order("created_at", { ascending: false }).limit(5),
   ]);
-  const activeClass = ((enrollRows ?? []) as unknown as EnrollRow[]).map((e) => one(e.classes))
-    .find((c) => one(c?.academic_years)?.status === "active") ?? null;
+  // One class per program per year, so a child can be in a school class and a madrasa class.
+  const activeClasses = ((enrollRows ?? []) as unknown as EnrollRow[]).map((e) => one(e.classes))
+    .filter((c): c is EnrollClass => one(c?.academic_years)?.status === "active");
+  const activeClass = activeClasses[0] ?? null;
   const { data: term } = await supabase.from("terms").select("starts_on, ends_on")
     .eq("school_id", tenant.schoolId).lte("starts_on", today).gte("ends_on", today).maybeSingle();
   const termMarks = (marks ?? []).filter((m) => !term || m.date >= term.starts_on);
@@ -61,12 +66,9 @@ export default async function StudentPage({ params, searchParams }: {
   const { data: parents } = isAdmin
     ? await supabase.from("memberships").select("id, user_id").eq("school_id", tenant.schoolId).eq("role", "parent").neq("status", "disabled").limit(200)
     : { data: [] as { id: string; user_id: string }[] };
-  const userIds = (parents ?? []).map((p) => p.user_id);
-  const { data: profiles } = userIds.length
-    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds)
-    : { data: [] as { user_id: string; full_name: string }[] };
-  const nameByUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || "-"]));
-  const nameByMembership = new Map((parents ?? []).map((p) => [p.id, nameByUser.get(p.user_id) ?? "-"]));
+  // Name, else the invite email (UI-REVIEW-2 item 1). Emails only reach a school admin with MFA.
+  const labels = await loadMemberLabels(supabase, tenant.schoolId, parents ?? []);
+  const nameByMembership = new Map((parents ?? []).map((p) => [p.id, memberLabel(labels.get(p.id))]));
 
   const statusTone = todayMark === "present" ? "bg-green-50 text-green-800" : todayMark === "late" ? "bg-amber-50 text-amber-900"
     : todayMark ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700";
@@ -78,6 +80,16 @@ export default async function StudentPage({ params, searchParams }: {
         <p className="text-slate-600">{activeClass?.name ? `${classLabel(activeClass.name, activeClass.grade_levels)} · ` : ""}{s.admission_number}</p>
       </header>
       {hasError && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t.students.errors.forbidden}</p>}
+
+      {activeClasses.length > 0 && (
+        <nav aria-label={t.timetable.title} className="flex flex-col rounded-3xl bg-slate-50 px-5 py-2">
+          {activeClasses.map((c) => (
+            <LinkRow key={c.id} href={`/classes/${c.id}/timetable`} icon="timetable"
+              label={activeClasses.length > 1 ? `${t.timetable.title} · ${classLabel(c.name, c.grade_levels)}` : t.timetable.title}
+              hint={t.timetable.hint} />
+          ))}
+        </nav>
+      )}
 
       <div className={`flex items-center gap-3 rounded-3xl px-5 py-4 ${statusTone}`}>
         <Icon name="check" className="size-7 shrink-0" />
@@ -172,7 +184,7 @@ export default async function StudentPage({ params, searchParams }: {
             <input type="hidden" name="studentId" value={s.id} />
             <label className="flex flex-1 flex-col gap-1 text-sm font-medium">{t.roles.parent}
               <select name="membershipId" required className="border-2 border-slate-200 px-3 text-base">
-                {(parents ?? []).map((p) => <option key={p.id} value={p.id}>{nameByUser.get(p.user_id) ?? "-"}</option>)}
+                {(parents ?? []).map((p) => <option key={p.id} value={p.id}>{nameByMembership.get(p.id)}</option>)}
               </select></label>
             <label className="flex flex-col gap-1 text-sm font-medium">{t.students.relationship}
               <select name="relationship" className="border-2 border-slate-200 px-3 text-base">

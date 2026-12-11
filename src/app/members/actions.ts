@@ -22,6 +22,7 @@ export async function invite(formData: FormData): Promise<void> {
   const result = await inviteMember(supabase, {
     schoolId: tenant.schoolId,
     email: String(formData.get("email") ?? ""),
+    fullName: String(formData.get("fullName") ?? ""),
     role: role as InviteRole,
     redirectTo,
   });

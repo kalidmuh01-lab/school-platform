@@ -27,10 +27,11 @@ function adminClient(): SupabaseClient {
  */
 export async function inviteMember(
   caller: SupabaseClient,
-  input: { schoolId: string; email: string; role: InviteRole; redirectTo: string },
+  input: { schoolId: string; email: string; role: InviteRole; redirectTo: string; fullName?: string },
 ): Promise<InviteResult> {
   const email = input.email.trim().toLowerCase();
-  if (!EMAIL.test(email) || !["school_admin", "teacher", "parent"].includes(input.role)) {
+  const fullName = (input.fullName ?? "").trim().replace(/\s+/g, " ");
+  if (!EMAIL.test(email) || !["school_admin", "teacher", "parent"].includes(input.role) || fullName.length > 100) {
     return { ok: false, error: "invalid_input" };
   }
 
@@ -53,10 +54,14 @@ export async function inviteMember(
   }
 
   // 2. Smallest privileged step: find or create the auth user (sends the invite email).
+  // A new account gets the name the admin typed; the profile trigger copies it, and the person can
+  // change it later. An existing account keeps its own name: one school never renames a person.
   const admin = adminClient();
   let userId: string | undefined;
   let createdHere = false;
-  const invited = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: input.redirectTo });
+  const invited = await admin.auth.admin.inviteUserByEmail(
+    email, fullName ? { redirectTo: input.redirectTo, data: { full_name: fullName } } : { redirectTo: input.redirectTo },
+  );
   if (invited.data.user) {
     userId = invited.data.user.id;
     createdHere = true;

@@ -249,3 +249,51 @@ from public.students s
 join public.academic_years y on y.school_id = s.school_id and y.name = '2026'
 join public.terms t on t.academic_year_id = y.id and t.number = 1
 where s.admission_number = 'B001';
+
+-- Golf: a small English school for the timetable editor e2e test (its own admin, so the MFA
+-- enrollment there does not clash with other specs). No lesson times: the test adds them.
+insert into public.schools (id, name, slug, status, default_locale) values
+  ('5c000000-0000-0000-0000-000000000007', 'Golf Timetable School', 'golf', 'active', 'en');
+insert into public.school_domains (school_id, hostname, kind) values
+  ('5c000000-0000-0000-0000-000000000007', 'golf.localhost', 'subdomain');
+with u(id, email, name) as (values
+  ('11111111-0000-0000-0000-000000000070'::uuid, 'admin.golf@example.test', 'Gita Admin'),
+  ('11111111-0000-0000-0000-000000000071', 'teacher.golf@example.test', 'Tomas Teacher'),
+  ('11111111-0000-0000-0000-000000000072', 'teacher2.golf@example.test', 'Uma Teacher')
+), ins as (
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
+  select '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
+         extensions.crypt('Fake-password-123', extensions.gen_salt('bf')), now(),
+         '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', name),
+         now(), now(), '', '', '', ''
+  from u returning id, email
+)
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at, last_sign_in_at)
+select gen_random_uuid(), id, id::text, 'email',
+       jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), now(), now(), now()
+from ins;
+insert into public.memberships (school_id, user_id, role, status) values
+  ('5c000000-0000-0000-0000-000000000007', '11111111-0000-0000-0000-000000000070', 'school_admin', 'active'),
+  ('5c000000-0000-0000-0000-000000000007', '11111111-0000-0000-0000-000000000071', 'teacher', 'active'),
+  ('5c000000-0000-0000-0000-000000000007', '11111111-0000-0000-0000-000000000072', 'teacher', 'active');
+insert into public.academic_years (school_id, name, starts_on, ends_on, status) values
+  ('5c000000-0000-0000-0000-000000000007', '2026', date '2026-01-05', date '2026-12-31', 'active'),
+  ('5c000000-0000-0000-0000-000000000007', '2025', date '2025-01-06', date '2025-11-28', 'archived');
+insert into public.terms (school_id, academic_year_id, number, starts_on, ends_on)
+select y.school_id, y.id, t.n, make_date(extract(year from y.starts_on)::int, t.sm, t.sd),
+       make_date(extract(year from y.starts_on)::int, t.em, t.ed)
+from public.academic_years y
+cross join (values (1, 1, 6, 4, 4), (2, 4, 28, 8, 1), (3, 8, 25, 12, 31)) t(n, sm, sd, em, ed)
+where y.school_id = '5c000000-0000-0000-0000-000000000007';
+insert into public.grade_levels (school_id, name, sort_order) values
+  ('5c000000-0000-0000-0000-000000000007', 'Grade 6', 7);
+insert into public.subjects (school_id, name, code) values
+  ('5c000000-0000-0000-0000-000000000007', 'Mathematics', 'MATH'),
+  ('5c000000-0000-0000-0000-000000000007', 'English', 'ENG');
+insert into public.classes (school_id, academic_year_id, grade_level_id, name)
+select y.school_id, y.id, g.id, c.name
+from (values ('2026', 'North'), ('2026', 'South'), ('2025', 'Old')) c(yr, name)
+join public.academic_years y on y.school_id = '5c000000-0000-0000-0000-000000000007' and y.name = c.yr
+join public.grade_levels g on g.school_id = y.school_id and g.name = 'Grade 6';

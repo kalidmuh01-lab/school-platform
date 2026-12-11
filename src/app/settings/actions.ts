@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/session";
 import { UUID } from "@/lib/validate";
+import { parsePeriod } from "@/lib/timetable";
 
 // School admins only. school_id always comes from the domain's school; RLS checks admin + MFA switch.
 async function adminCtx() {
@@ -40,7 +41,7 @@ function done(section: string, error: { code?: string } | null): never {
 }
 const bad = (section: string): never => redirect(`/settings?error=invalid_input#${section}`);
 
-const TABLES = ["programs", "grade_levels", "subjects", "grading_levels", "grading_scales"] as const;
+const TABLES = ["programs", "grade_levels", "subjects", "grading_levels", "grading_scales", "timetable_periods"] as const;
 
 export async function addProgram(f: FormData): Promise<void> {
   const { supabase, tenant } = await adminCtx();
@@ -111,6 +112,15 @@ export async function addGradingLevel(f: FormData): Promise<void> {
     school_id: tenant.schoolId, scale_id: scale, code, label_en: label, label_so: labelSo, sort_order: order, min_score: min,
   });
   done("grading", error);
+}
+
+/** Step 3.4: one lesson time of the school day (the same for every class). */
+export async function addPeriod(f: FormData): Promise<void> {
+  const { supabase, tenant } = await adminCtx();
+  const period = parsePeriod(f);
+  if (!period) bad("periods");
+  const { error } = await supabase.from("timetable_periods").insert({ school_id: tenant.schoolId, ...period });
+  done("periods", error);
 }
 
 /** Deletes an unused settings row. Rows in use are protected by foreign keys (shown as "in use"). */
