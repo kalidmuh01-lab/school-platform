@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
-import { addGradeLevel, addGradingLevel, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
+import { addGradeLevel, addGradingLevel, addPeriod, addProgram, addScale, addSubject, addTerm, addYear, applyTemplate, removeSetting } from "./actions";
+import { hhmm } from "@/lib/timetable";
 import { BackLink } from "@/components/BackLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DateField } from "@/components/DateField";
@@ -67,7 +68,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const sid = tenant.schoolId;
 
-  const [{ data: programs }, { data: levels }, { data: subjects }, { data: years }, { data: terms }, { data: scales }, { data: glevels }] = await Promise.all([
+  const [{ data: programs }, { data: levels }, { data: subjects }, { data: years }, { data: terms }, { data: scales }, { data: glevels }, { data: periods }] = await Promise.all([
     supabase.from("programs").select("id, name").eq("school_id", sid).order("sort_order").order("name"),
     supabase.from("grade_levels").select("id, name, sort_order, program_id").eq("school_id", sid).order("sort_order"),
     supabase.from("subjects").select("id, name, code, program_id").eq("school_id", sid).order("name"),
@@ -75,6 +76,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     supabase.from("terms").select("id, number, starts_on, ends_on, academic_year_id").eq("school_id", sid).order("number"),
     supabase.from("grading_scales").select("id, name, program_id, is_default").eq("school_id", sid).order("name"),
     supabase.from("grading_levels").select("id, scale_id, code, label_en, label_so, sort_order, min_score").eq("school_id", sid).order("sort_order"),
+    supabase.from("timetable_periods").select("id, name, starts_at, ends_at, sort_order").eq("school_id", sid).order("sort_order").limit(60),
   ]);
   const progName = new Map((programs ?? []).map((p) => [p.id, p.name]));
   const pn = (id: string | null) => (id ? progName.get(id) ?? "-" : s.wholeSchool);
@@ -200,6 +202,25 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <SubmitButton className={btn}>{s.addScale}</SubmitButton>
           </form>
         )}
+      </Step>
+
+      <Step id="periods" title={`6. ${s.periods}`} count={(periods ?? []).length} countLabel={s.itemsCount} open={open("periods", (periods ?? []).length)}>
+        <p className="text-sm text-slate-600">{s.periodsHelp}</p>
+        <ul className="divide-y divide-slate-200">
+          {(periods ?? []).map((p) => (
+            <li key={p.id} className={row}>
+              <span>{p.name} <span className="text-sm text-slate-600 tabular-nums">{hhmm(p.starts_at)}–{hhmm(p.ends_at)}</span></span>
+              <Remove table="timetable_periods" id={p.id} section="periods" label={s.remove} />
+            </li>
+          ))}
+        </ul>
+        <form action={addPeriod} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+          <label className="flex flex-1 flex-col gap-1.5 text-sm font-bold">{s.name}<input name="name" required maxLength={50} className={input} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.start}<input type="time" name="starts_at" required className={input} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.end}<input type="time" name="ends_at" required className={input} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-bold">{s.order}<input type="number" name="sort_order" min={0} max={50} required className={`${input} w-20`} /></label>
+          <SubmitButton className={btn}>{t.classes.add}</SubmitButton>
+        </form>
       </Step>
     </main>
   );

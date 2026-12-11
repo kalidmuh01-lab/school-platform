@@ -6,6 +6,7 @@ import { Panel } from "@/components/Panel";
 import { getDictionary } from "@/i18n";
 import type { Role } from "@/lib/access";
 import { requireAccess } from "@/lib/session";
+import { loadMemberLabels, memberLabel } from "@/lib/member-labels";
 import { tenantLocale } from "@/lib/tenant";
 import { disable, invite } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -40,11 +41,8 @@ export default async function MembersPage({
     .eq("school_id", tenant.schoolId)
     .order("created_at", { ascending: true })
     .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
-  const ids = (members ?? []).map((m) => m.user_id);
-  const { data: profiles } = ids.length
-    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ids)
-    : { data: [] as { user_id: string; full_name: string }[] };
-  const nameOf = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name]));
+  // Name, else the invite email: invited people often have no name yet (UI-REVIEW-2 item 1).
+  const labels = await loadMemberLabels(supabase, tenant.schoolId, members ?? []);
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const m = t.members;
   const field = "rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-base font-normal focus:border-primary focus:bg-white";
@@ -78,14 +76,18 @@ export default async function MembersPage({
               </thead>
               <tbody role="rowgroup" className="flex flex-col gap-2 sm:table-row-group">
                 {(members ?? []).map((row) => {
-                  const name = nameOf.get(row.user_id) || "";
+                  const who = labels.get(row.id);
+                  const name = who?.name.trim() ?? "";
                   const status = row.status as Status;
                   return (
                     <tr key={row.id} role="row" className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-slate-50 p-3 sm:table-row sm:bg-transparent sm:p-0">
                       <td role="cell" className={`${CELL} w-full sm:w-auto sm:rounded-l-2xl`}>
                         <span className="flex items-center gap-3">
                           <Avatar names={name.split(/\s+/).filter(Boolean).slice(0, 2)} />
-                          <span className="min-w-0 truncate font-bold text-slate-900">{name || "-"}</span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate font-bold text-slate-900">{memberLabel(who)}</span>
+                            {name && who?.email && <span className="truncate text-sm text-slate-600">{who.email}</span>}
+                          </span>
                         </span>
                       </td>
                       <td role="cell" className={CELL}><Pill tone="info">{t.roles[row.role as Role]}</Pill></td>
@@ -111,6 +113,10 @@ export default async function MembersPage({
           <Panel title={m.inviteTitle}>
             <form action={invite} className="flex flex-col gap-4">
               <p className="text-sm text-slate-600">{m.inviteHint}</p>
+              <label className="flex flex-col gap-1.5 text-sm font-bold">
+                {m.name}
+                <input name="fullName" type="text" required maxLength={100} autoComplete="off" className={field} />
+              </label>
               <label className="flex flex-col gap-1.5 text-sm font-bold">
                 {m.email}
                 <input name="email" type="email" required maxLength={320} className={field} />

@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { requireAccess } from "@/lib/session";
+import { loadMemberLabels, memberLabel } from "@/lib/member-labels";
 import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import Link from "next/link";
@@ -61,12 +62,9 @@ export default async function StudentPage({ params, searchParams }: {
   const { data: parents } = isAdmin
     ? await supabase.from("memberships").select("id, user_id").eq("school_id", tenant.schoolId).eq("role", "parent").neq("status", "disabled").limit(200)
     : { data: [] as { id: string; user_id: string }[] };
-  const userIds = (parents ?? []).map((p) => p.user_id);
-  const { data: profiles } = userIds.length
-    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds)
-    : { data: [] as { user_id: string; full_name: string }[] };
-  const nameByUser = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name || "-"]));
-  const nameByMembership = new Map((parents ?? []).map((p) => [p.id, nameByUser.get(p.user_id) ?? "-"]));
+  // Name, else the invite email (UI-REVIEW-2 item 1). Emails only reach a school admin with MFA.
+  const labels = await loadMemberLabels(supabase, tenant.schoolId, parents ?? []);
+  const nameByMembership = new Map((parents ?? []).map((p) => [p.id, memberLabel(labels.get(p.id))]));
 
   const statusTone = todayMark === "present" ? "bg-green-50 text-green-800" : todayMark === "late" ? "bg-amber-50 text-amber-900"
     : todayMark ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700";
@@ -172,7 +170,7 @@ export default async function StudentPage({ params, searchParams }: {
             <input type="hidden" name="studentId" value={s.id} />
             <label className="flex flex-1 flex-col gap-1 text-sm font-medium">{t.roles.parent}
               <select name="membershipId" required className="border-2 border-slate-200 px-3 text-base">
-                {(parents ?? []).map((p) => <option key={p.id} value={p.id}>{nameByUser.get(p.user_id) ?? "-"}</option>)}
+                {(parents ?? []).map((p) => <option key={p.id} value={p.id}>{nameByMembership.get(p.id)}</option>)}
               </select></label>
             <label className="flex flex-col gap-1 text-sm font-medium">{t.students.relationship}
               <select name="relationship" className="border-2 border-slate-200 px-3 text-base">

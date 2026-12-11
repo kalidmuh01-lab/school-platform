@@ -81,6 +81,15 @@ describe("saveStaff", () => {
     expect(res.errors).toEqual([{ index: 0, reason: "import.rowUnknownChild", detail: "B9" }]);
   });
 
+  it("passes each row's full name to the invite (UI-REVIEW-2 item 1)", async () => {
+    const db = fakeDb();
+    const names: (string | undefined)[] = [];
+    const fn: InviteFn = async (input) => { names.push(input.fullName); return { ok: true, membershipId: "m" }; };
+    const rows = [{ ...t("t@x.io"), full_name: "Grace Wanjiru" }, { ...p("p@x.io", ["A1"]), full_name: "Kemi Otieno" }];
+    await saveStaff(db.client as never, "school-1", rows, fn, "r");
+    expect(names).toEqual(["Grace Wanjiru", "Kemi Otieno"]);
+  });
+
   it("an unknown child is checked before the invite: nobody is invited for a bad row", async () => {
     const db = fakeDb();
     const inv = fakeInvite({});

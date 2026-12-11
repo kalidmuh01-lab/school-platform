@@ -96,7 +96,7 @@ test.describe("new school admin", () => {
     // Settings: empty steps are open; a step with entries folds away and shows a count.
     await page.goto(at("foxtrot.localhost", "/settings"));
     const steps = page.locator("main details");
-    await expect(steps).toHaveCount(5);
+    await expect(steps).toHaveCount(6); // programs, years and terms, levels, subjects, grading, lesson times
     for (const d of await steps.all()) {
       const hasEntries = /added/.test(await d.locator("summary").innerText());
       if (hasEntries) await expect(d).not.toHaveAttribute("open", "");
