@@ -365,7 +365,8 @@
     "yearEnd": "Xiritaanka sannadka",
     "dataExport": "Soo dejiso xogta",
     "language": "Luqadda",
-    "more": "Wax kale"
+    "more": "Wax kale",
+    "timetable": "Jadwalka"
   },
   "legal": {
     "common": {
@@ -814,7 +815,9 @@
     "templateKenya": "Kenya CBC (PP1 - Heerka 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Heerka 1-6, Qur'aan, Carabi, Fiqhi, A-E)",
     "applyTemplate": "Abuur",
-    "itemsCount": "{n} lagu daray"
+    "itemsCount": "{n} lagu daray",
+    "periods": "Waqtiyada casharrada",
+    "periodsHelp": "Waqtiyada maalinta dugsiga, tusaale ahaan Cashar 1 laga bilaabo 08:00 ilaa 08:40. Waa isku mid fasal kasta."
   },
   "dataExport": {
     "title": "Soo dejiso xogta dugsiga",
@@ -1345,5 +1348,44 @@
     "m12": "Dec",
     "choose": "Dooro taariikh",
     "clear": "Tirtir taariikhda"
+  },
+  "timetable": {
+    "title": "Jadwalka",
+    "hint": "Casharrada maalin iyo waqti ahaan",
+    "show": "Muuji",
+    "days": {
+      "d1": "Isniin",
+      "d2": "Talaado",
+      "d3": "Arbaco",
+      "d4": "Khamiis",
+      "d5": "Jimce",
+      "d6": "Sabti",
+      "d7": "Axad"
+    },
+    "empty": "Xilli-dugsiyeedkan weli casharro kuma jiraan.",
+    "dayEmpty": "Casharro ma jiraan",
+    "addTitle": "Ku dar cashar",
+    "day": "Maalinta",
+    "period": "Waqtiga casharka",
+    "subject": "Maaddo",
+    "teacher": "Macallin",
+    "noTeacher": "Macallin la'aan",
+    "room": "Qolka",
+    "add": "Ku dar casharka",
+    "remove": "Ka saar",
+    "removeLabel": "Ka saar {subject}, {day}, {period}",
+    "noPeriods": "Dugsigu weli ma laha waqtiyada casharrada.",
+    "noPeriodsLink": "Ku dar waqtiyada casharrada",
+    "noTerms": "Sannad-dugsiyeedkan weli ma laha xilli-dugsiyeedyo.",
+    "noTermsLink": "Ku dar xilli-dugsiyeedyo",
+    "noSubjects": "Dugsigu weli ma laha maaddooyin.",
+    "noSubjectsLink": "Ku dar maaddooyin",
+    "errors": {
+      "slot_taken": "Fasalkan waqtigaas mar hore cashar ayuu leeyahay. Marka hore ka saar.",
+      "teacher_busy": "Macallinkan waqtigaas cashar ayuu ku leeyahay fasal kale.",
+      "archived": "Sannad-dugsiyeedkan waa kaydsan yahay, akhris keliya.",
+      "forbidden": "Taasi ma shaqayn. Hubi oggolaanshahaaga.",
+      "invalid_input": "Hubi meelaha la buuxiyo kadibna isku day mar kale."
+    }
   }
 }

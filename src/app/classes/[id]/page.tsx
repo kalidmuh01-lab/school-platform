@@ -119,6 +119,7 @@ export default async function ClassPage({ params, searchParams }: {
         {edit && <LinkRow href={`/classes/${id}/attendance`} label={c.attendance} hint={c.attendanceHint} icon="attendance" />}
         <LinkRow href={`/classes/${id}/grades`} label={c.grades} hint={edit ? c.gradesHint : c.gradesViewHint} icon="grades" />
         <LinkRow href={`/report-cards?class=${id}`} label={t.reportCards.list} hint={c.reportCardsHint} icon="reportCards" />
+        {isAdmin && <LinkRow href={`/classes/${id}/timetable`} label={t.timetable.title} hint={t.timetable.hint} icon="timetable" />}
       </div>
     </section>
   );

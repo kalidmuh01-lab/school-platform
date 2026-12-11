@@ -365,7 +365,8 @@
     "yearEnd": "Close year",
     "dataExport": "Export data",
     "language": "Language",
-    "more": "More"
+    "more": "More",
+    "timetable": "Timetable"
   },
   "legal": {
     "common": {
@@ -814,7 +815,9 @@
     "templateKenya": "Kenya CBC (PP1 - Grade 9, EE/ME/AE/BE)",
     "templateMadrasa": "Madrasa (Level 1-6, Quran, Arabic, Fiqh, A-E)",
     "applyTemplate": "Create",
-    "itemsCount": "{n} added"
+    "itemsCount": "{n} added",
+    "periods": "Lesson times",
+    "periodsHelp": "The times of the school day, for example Lesson 1 from 08:00 to 08:40. They are the same for every class."
   },
   "dataExport": {
     "title": "Export school data",
@@ -1345,5 +1348,44 @@
     "m12": "Dec",
     "choose": "Choose a date",
     "clear": "Clear date"
+  },
+  "timetable": {
+    "title": "Timetable",
+    "hint": "Lessons by day and time",
+    "show": "Show",
+    "days": {
+      "d1": "Monday",
+      "d2": "Tuesday",
+      "d3": "Wednesday",
+      "d4": "Thursday",
+      "d5": "Friday",
+      "d6": "Saturday",
+      "d7": "Sunday"
+    },
+    "empty": "No lessons in this term yet.",
+    "dayEmpty": "No lessons",
+    "addTitle": "Add a lesson",
+    "day": "Day",
+    "period": "Lesson time",
+    "subject": "Subject",
+    "teacher": "Teacher",
+    "noTeacher": "No teacher",
+    "room": "Room",
+    "add": "Add lesson",
+    "remove": "Remove",
+    "removeLabel": "Remove {subject}, {day}, {period}",
+    "noPeriods": "The school has no lesson times yet.",
+    "noPeriodsLink": "Add lesson times",
+    "noTerms": "This school year has no terms yet.",
+    "noTermsLink": "Add terms",
+    "noSubjects": "The school has no subjects yet.",
+    "noSubjectsLink": "Add subjects",
+    "errors": {
+      "slot_taken": "This class already has a lesson at that time. Remove it first.",
+      "teacher_busy": "This teacher already has a lesson in another class at that time.",
+      "archived": "This school year is archived and read only.",
+      "forbidden": "That did not work. Check your access.",
+      "invalid_input": "Check the fields and try again."
+    }
   }
 }
