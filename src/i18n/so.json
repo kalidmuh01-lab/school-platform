@@ -616,6 +616,8 @@
     "guardians": "Waalidiinta iyo mas'uuliyiinta",
     "relationship": "Xiriirka",
     "link": "Ku xir waalid",
+    "noParents": "Weli waalid lama casuumin. Marka hore casuun waalidka, kadibna halkan ku xidh.",
+    "inviteParent": "Casuun waalid",
     "unlink": "Ka saar",
     "relationships": {
       "mother": "Hooyo",

@@ -616,6 +616,8 @@
     "guardians": "Parents and guardians",
     "relationship": "Relationship",
     "link": "Link parent",
+    "noParents": "No parents are invited yet. Invite the parent first, then link them here.",
+    "inviteParent": "Invite a parent",
     "unlink": "Remove",
     "relationships": {
       "mother": "Mother",

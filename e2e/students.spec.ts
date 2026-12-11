@@ -71,6 +71,11 @@ test.describe("students", () => {
       await page.getByRole("button", { name: "Save" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fake Pupil");
       await expect(page.locator("dd").filter({ hasText: "07 Mar 2015" })).toHaveCount(1);
+      // UI-REVIEW-2 item 9: Charlie has no parents yet, so instead of a form that cannot be sent the
+      // admin is told to invite the parent first, with a link to People.
+      await expect(page.getByRole("button", { name: "Link parent" })).toHaveCount(0);
+      await expect(page.getByText("No parents are invited yet. Invite the parent first, then link them here.")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Invite a parent" })).toHaveAttribute("href", "/members");
       await page.goto(at("charlie.localhost", "/students?q=C777"));
       await expect(page.getByRole("listitem")).toHaveCount(1);
 
