@@ -10,7 +10,7 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
-import { PILL_PRIMARY_SM } from "@/components/Teaching";
+import { Notice, PILL_PRIMARY_SM } from "@/components/Teaching";
 import { formatIsoDate } from "@/lib/date-label";
 
 export default async function StudentPage({ params, searchParams }: {
@@ -168,6 +168,13 @@ export default async function StudentPage({ params, searchParams }: {
               </li>
             ))}
           </ul>
+          {/* UI-REVIEW-2 item 9: with no parents the required select is empty and the form cannot be sent. */}
+          {(parents ?? []).length === 0 ? (
+            <div className="flex flex-col items-start gap-3">
+              <Notice tone="warn">{t.students.noParents}</Notice>
+              <Link href="/members" className={PILL_PRIMARY_SM}>{t.students.inviteParent}</Link>
+            </div>
+          ) : (
           <form action={linkGuardian} className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <input type="hidden" name="studentId" value={s.id} />
             <label className="flex flex-1 flex-col gap-1 text-sm font-medium">{t.roles.parent}
@@ -180,6 +187,7 @@ export default async function StudentPage({ params, searchParams }: {
               </select></label>
             <SubmitButton className={PILL_PRIMARY_SM}>{t.students.link}</SubmitButton>
           </form>
+          )}
         </section>
       )}
     </main>
