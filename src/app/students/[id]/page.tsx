@@ -10,7 +10,7 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
-import { PILL_PRIMARY_SM } from "@/components/Teaching";
+import { LevelPill, Pill, PILL_PRIMARY_SM } from "@/components/Teaching";
 import { formatIsoDate } from "@/lib/date-label";
 
 export default async function StudentPage({ params, searchParams }: {
@@ -33,11 +33,11 @@ export default async function StudentPage({ params, searchParams }: {
   const cards = await cardsForStudent(supabase, tenant.schoolId, s.id);
   const today = new Date().toISOString().slice(0, 10);
   type EnrollRow = { classes: { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null } | { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null }[] | null };
-  type ResultRow = { id: string; grading_levels: { code: string } | { code: string }[] | null; assessments: { title: string; subjects: { name: string } | { name: string }[] | null } | { title: string; subjects: { name: string } | { name: string }[] | null }[] | null };
+  type ResultRow = { id: string; grading_levels: { code: string; sort_order: number } | { code: string; sort_order: number }[] | null; assessments: { title: string; subjects: { name: string } | { name: string }[] | null } | { title: string; subjects: { name: string } | { name: string }[] | null }[] | null };
   const [{ data: enrollRows }, { data: marks }, { data: results }] = await Promise.all([
     supabase.from("enrollments").select("classes(name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
     supabase.from("attendance_records").select("date, status").eq("school_id", tenant.schoolId).eq("student_id", s.id).lte("date", today).order("date", { ascending: false }).limit(200),
-    supabase.from("assessment_results").select("id, grading_levels(code), assessments(title, subjects(name))").eq("school_id", tenant.schoolId).eq("student_id", s.id).order("created_at", { ascending: false }).limit(5),
+    supabase.from("assessment_results").select("id, grading_levels(code, sort_order), assessments(title, subjects(name))").eq("school_id", tenant.schoolId).eq("student_id", s.id).order("created_at", { ascending: false }).limit(5),
   ]);
   const activeClass = ((enrollRows ?? []) as unknown as EnrollRow[]).map((e) => one(e.classes))
     .find((c) => one(c?.academic_years)?.status === "active") ?? null;
@@ -116,11 +116,12 @@ export default async function StudentPage({ params, searchParams }: {
           <ul className="flex flex-col gap-2">
             {shownResults.map((r) => {
               const a = one(r.assessments);
-              const code = one(r.grading_levels)?.code ?? "–";
+              const level = one(r.grading_levels);
               return (
                 <li key={r.id} className="flex items-center justify-between gap-3">
                   <span>{one(a?.subjects)?.name ?? ""}{a?.title ? ` · ${a.title}` : ""}</span>
-                  <span className={`rounded-full px-3 py-0.5 text-sm font-bold ${code === "EE" ? "bg-green-50 text-green-800" : "bg-white text-slate-900"}`}>{code}</span>
+                  {/* UI-REVIEW-2 item 7: every level in its own colour, as on the grades and report card pages. */}
+                  {level ? <LevelPill code={level.code} index={level.sort_order - 1} /> : <Pill>–</Pill>}
                 </li>
               );
             })}
