@@ -10,6 +10,9 @@ import { requireAccess } from "@/lib/session";
 import { tenantLocale } from "@/lib/tenant";
 import { ALL_DAYS, gridKey, hhmm, pickTerm, visibleDays, type LessonError } from "@/lib/timetable";
 import { UUID } from "@/lib/validate";
+import { myAssignments } from "@/lib/class-access";
+import type { Role } from "@/lib/access";
+import type { createClient } from "@/lib/supabase/server";
 import { addLesson, removeLesson } from "../../timetable-actions";
 
 const ERRORS: readonly LessonError[] = ["slot_taken", "teacher_busy", "archived", "forbidden", "invalid_input"];
@@ -21,7 +24,7 @@ type Entry = { id: string; weekday: number; period_id: string; room: string | nu
 export default async function TimetablePage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ term?: string; error?: string; ok?: string }>;
 }) {
-  const { supabase, tenant, roles } = await requireAccess();
+  const { supabase, tenant, roles, userId } = await requireAccess();
   if (tenant.kind !== "school") redirect("/dashboard");
   const t = getDictionary(tenantLocale(tenant));
   const tt = t.timetable;
@@ -35,8 +38,13 @@ export default async function TimetablePage({ params, searchParams }: {
     .eq("school_id", tenant.schoolId).eq("id", id).maybeSingle();
   if (!cls) notFound();
   const isAdmin = roles.includes("school_admin");
-  // Step 3.4: the editor is for school admins. Teachers and parents get a read view in step 3.5.
-  if (!isAdmin) notFound();
+  // Who may open the page (display only: RLS on timetable_entries decides the rows):
+  // school admins, teachers with access to this class, and parents of a child enrolled in it.
+  // Everyone else gets "not found", never an empty timetable of a class they have nothing to do with.
+  const access = isAdmin ? "admin" : await teacherOrParentOf(supabase, tenant.schoolId, userId, id, roles);
+  if (!access) notFound();
+  // A parent comes from their child's page, so "back" goes to their children, not to the class.
+  const back = access === "parent" ? { href: "/students", label: t.dashboard.myChildren } : { href: `/classes/${id}`, label: t.classes.back };
   const archived = one(cls.academic_years)?.status !== "active";
   const program = one(cls.grade_levels)?.program_id ?? null;
   const level = one(cls.grade_levels)?.name ?? "";
@@ -55,14 +63,19 @@ export default async function TimetablePage({ params, searchParams }: {
       ? supabase.from("timetable_entries").select("id, weekday, period_id, room, teacher_membership_id, subjects(name)")
         .eq("school_id", tenant.schoolId).eq("class_id", id).eq("term_id", term.id).limit(MAX_LESSONS)
       : Promise.resolve({ data: [] as Entry[] }),
-    supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name").limit(200),
-    supabase.from("memberships").select("id, user_id, status").eq("school_id", tenant.schoolId).eq("role", "teacher").limit(300),
+    // The form and teacher names are for admins only (others cannot read other people's profiles).
+    isAdmin
+      ? supabase.from("subjects").select("id, name, program_id").eq("school_id", tenant.schoolId).order("name").limit(200)
+      : Promise.resolve({ data: [] as { id: string; name: string; program_id: string | null }[] }),
+    isAdmin
+      ? supabase.from("memberships").select("id, user_id, status").eq("school_id", tenant.schoolId).eq("role", "teacher").limit(300)
+      : Promise.resolve({ data: [] as { id: string; user_id: string; status: string }[] }),
   ]);
   const entries = (entryRows ?? []) as Entry[];
   const subjects = (subjectRows ?? []).filter((x) => x.program_id === null || x.program_id === program);
   const teachers = teacherRows ?? [];
   const labels = await loadMemberLabels(supabase, tenant.schoolId, teachers);
-  const teacherName = (mid: string | null) => (mid ? memberLabel(labels.get(mid)) : null);
+  const teacherName = (mid: string | null) => (isAdmin && mid ? memberLabel(labels.get(mid)) : null);
 
   const cells = new Map(entries.map((e) => [gridKey(e.weekday, e.period_id), e]));
   const days = visibleDays(entries);
@@ -91,14 +104,14 @@ export default async function TimetablePage({ params, searchParams }: {
     <span className="flex flex-col">
       <span className="font-bold text-slate-900">{subjectOf(e)}</span>
       {e.room && <span className="text-sm text-slate-600">{e.room}</span>}
-      {e.teacher_membership_id && <span className="text-sm text-slate-600">{teacherName(e.teacher_membership_id)}</span>}
+      {teacherName(e.teacher_membership_id) && <span className="text-sm text-slate-600">{teacherName(e.teacher_membership_id)}</span>}
     </span>
   );
 
   return (
     <main className="board mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-3">
-        <BackLink href={`/classes/${id}`}>{t.classes.back}</BackLink>
+        <BackLink href={back.href}>{back.label}</BackLink>
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl font-black sm:text-4xl">{level ? `${level} ${cls.name}` : cls.name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-slate-600">
@@ -113,7 +126,8 @@ export default async function TimetablePage({ params, searchParams }: {
 
       {(terms ?? []).length === 0 ? (
         <Notice tone="warn">
-          {tt.noTerms} <Link href="/settings#terms" className="font-bold underline">{tt.noTermsLink}</Link>
+          {tt.noTerms}{" "}
+          {isAdmin && <Link href="/settings#terms" className="font-bold underline">{tt.noTermsLink}</Link>}
         </Notice>
       ) : (
         <form className="flex flex-wrap items-end gap-3" action={`/classes/${id}/timetable`}>
@@ -241,4 +255,18 @@ export default async function TimetablePage({ params, searchParams }: {
       )}
     </main>
   );
+}
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+/** A teacher with any access to the class, or a parent with a child enrolled in it (both read with RLS). */
+async function teacherOrParentOf(
+  supabase: Client, schoolId: string, userId: string, classId: string, roles: readonly Role[],
+): Promise<"teacher" | "parent" | null> {
+  if (roles.includes("teacher") && (await myAssignments(supabase, schoolId, userId, [classId])).length > 0) return "teacher";
+  if (!roles.includes("parent")) return null;
+  // RLS returns only the parent's own children's enrollments.
+  const { count } = await supabase.from("enrollments").select("student_id", { count: "exact", head: true })
+    .eq("school_id", schoolId).eq("class_id", classId);
+  return (count ?? 0) > 0 ? "parent" : null;
 }

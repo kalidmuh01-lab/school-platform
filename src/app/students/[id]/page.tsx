@@ -6,6 +6,7 @@ import { tenantLocale } from "@/lib/tenant";
 import { UUID } from "@/lib/validate";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { LinkRow } from "@/components/Panel";
 import { cardsForStudent } from "@/lib/report-cards";
 import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
@@ -33,15 +34,18 @@ export default async function StudentPage({ params, searchParams }: {
 
   const cards = await cardsForStudent(supabase, tenant.schoolId, s.id);
   const today = new Date().toISOString().slice(0, 10);
-  type EnrollRow = { classes: { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null } | { name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null }[] | null };
+  type EnrollClass = { id: string; name: string; grade_levels?: { name: string } | { name: string }[] | null; academic_years: { id: string; status: string } | { id: string; status: string }[] | null };
+  type EnrollRow = { classes: EnrollClass | EnrollClass[] | null };
   type ResultRow = { id: string; grading_levels: { code: string } | { code: string }[] | null; assessments: { title: string; subjects: { name: string } | { name: string }[] | null } | { title: string; subjects: { name: string } | { name: string }[] | null }[] | null };
   const [{ data: enrollRows }, { data: marks }, { data: results }] = await Promise.all([
-    supabase.from("enrollments").select("classes(name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
+    supabase.from("enrollments").select("classes(id, name, grade_levels(name), academic_years(id, status))").eq("school_id", tenant.schoolId).eq("student_id", s.id).limit(10),
     supabase.from("attendance_records").select("date, status").eq("school_id", tenant.schoolId).eq("student_id", s.id).lte("date", today).order("date", { ascending: false }).limit(200),
     supabase.from("assessment_results").select("id, grading_levels(code), assessments(title, subjects(name))").eq("school_id", tenant.schoolId).eq("student_id", s.id).order("created_at", { ascending: false }).limit(5),
   ]);
-  const activeClass = ((enrollRows ?? []) as unknown as EnrollRow[]).map((e) => one(e.classes))
-    .find((c) => one(c?.academic_years)?.status === "active") ?? null;
+  // One class per program per year, so a child can be in a school class and a madrasa class.
+  const activeClasses = ((enrollRows ?? []) as unknown as EnrollRow[]).map((e) => one(e.classes))
+    .filter((c): c is EnrollClass => one(c?.academic_years)?.status === "active");
+  const activeClass = activeClasses[0] ?? null;
   const { data: term } = await supabase.from("terms").select("starts_on, ends_on")
     .eq("school_id", tenant.schoolId).lte("starts_on", today).gte("ends_on", today).maybeSingle();
   const termMarks = (marks ?? []).filter((m) => !term || m.date >= term.starts_on);
@@ -76,6 +80,16 @@ export default async function StudentPage({ params, searchParams }: {
         <p className="text-slate-600">{activeClass?.name ? `${classLabel(activeClass.name, activeClass.grade_levels)} · ` : ""}{s.admission_number}</p>
       </header>
       {hasError && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t.students.errors.forbidden}</p>}
+
+      {activeClasses.length > 0 && (
+        <nav aria-label={t.timetable.title} className="flex flex-col rounded-3xl bg-slate-50 px-5 py-2">
+          {activeClasses.map((c) => (
+            <LinkRow key={c.id} href={`/classes/${c.id}/timetable`} icon="timetable"
+              label={activeClasses.length > 1 ? `${t.timetable.title} · ${classLabel(c.name, c.grade_levels)}` : t.timetable.title}
+              hint={t.timetable.hint} />
+          ))}
+        </nav>
+      )}
 
       <div className={`flex items-center gap-3 rounded-3xl px-5 py-4 ${statusTone}`}>
         <Icon name="check" className="size-7 shrink-0" />
