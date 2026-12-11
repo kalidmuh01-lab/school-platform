@@ -22,9 +22,20 @@ test("a parent's menu and list say My children; report cards newest first", asyn
   expect([...years].sort().reverse()).toEqual(years);
   const classes = await cards.evaluateAll((as) => as.map((a) => a.className));
   expect(new Set(classes).size).toBe(1);
+
+  // UI-REVIEW-2 item 6: a back link to the parent's own list.
+  await page.locator("main").getByRole("link", { name: "My children" }).click();
+  await expect(page).toHaveURL(/\/students$/);
 });
 
 test("a teacher's menu still says Students", async ({ page }) => {
   await login(page, "alpha.localhost", "teacher.multi");
   await expect(page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Students" })).toBeVisible();
+
+  // UI-REVIEW-2 item 6: the student page links back to Students.
+  await page.goto(at("alpha.localhost", "/students?q=A0001"));
+  await page.getByRole("link", { name: /A0001/ }).click();
+  await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
+  await page.locator("main").getByRole("link", { name: "Students" }).click();
+  await expect(page).toHaveURL(/\/students$/);
 });
