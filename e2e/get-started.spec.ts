@@ -84,9 +84,16 @@ test.describe("new school admin", () => {
     await page.goto(at("foxtrot.localhost", "/students"));
     await page.getByRole("link", { name: /Newschool/ }).click();
     await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
+    // UI-REVIEW-2 item 9: a new school has no parents, so instead of a Link parent form that cannot
+    // be sent the admin is told to invite the parent first, with a link to People.
+    await expect(page.getByRole("button", { name: "Link parent" })).toHaveCount(0);
+    await expect(page.getByText("No parents are invited yet. Invite the parent first, then link them here.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Invite a parent" })).toHaveAttribute("href", "/members");
     for (const path of [null, "/settings", "/export", "/year-end", "/import"]) {
       if (path) await page.goto(at("foxtrot.localhost", path));
-      const heights = await page.locator("main button:visible").evaluateAll((bs) =>
+      // On the student page the "Invite a parent" pill stands where the Link parent button was.
+      const targets = path ? "main button:visible" : "main button:visible, main a[href='/members']:visible";
+      const heights = await page.locator(targets).evaluateAll((bs) =>
         bs.map((b) => [b.textContent?.trim() ?? "", Math.round(b.getBoundingClientRect().height)] as const));
       // A new school has no year to close yet, so the year-end page may have no button.
       if (path !== "/year-end") expect(heights.length, `buttons on ${path ?? "student page"}`).toBeGreaterThan(0);
