@@ -10,6 +10,7 @@ import { classLabel } from "@/lib/class-label";
 import { one } from "@/lib/rel";
 import { linkGuardian, unlinkGuardian } from "../actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { BackLink } from "@/components/BackLink";
 import { PILL_PRIMARY_SM } from "@/components/Teaching";
 import { formatIsoDate } from "@/lib/date-label";
 
@@ -74,6 +75,8 @@ export default async function StudentPage({ params, searchParams }: {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-col gap-1">
+        {/* UI-REVIEW-2 item 6: back to the list. A parent's list is "My children", as in the menu. */}
+        <BackLink href="/students">{roles.length === 1 && roles[0] === "parent" ? t.dashboard.myChildren : t.nav.students}</BackLink>
         <h1 className="font-display text-3xl font-black">{s.first_name} {s.last_name}</h1>
         <p className="text-slate-600">{activeClass?.name ? `${classLabel(activeClass.name, activeClass.grade_levels)} · ` : ""}{s.admission_number}</p>
       </header>
