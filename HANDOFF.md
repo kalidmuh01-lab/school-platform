@@ -102,3 +102,8 @@ Read this and CLAUDE.md at the start of every session. Updated 2026-12-02.
   Somali translation draft (made by the owner with Gemini): docs/translations/so.draft.json. Checked by the reviewer: same 404 keys as en.json on mvp a67fe8b, all placeholders and codes intact. Still open before use: "Setting" is English in nav.settings, settings.title and getStarted.settings (owner to choose the Somali word); "server-ka" in platform.home.errorsHint and platform.errors.intro (keep or replace); platform.create.sw becomes key "so" with "Soomaali". A native Somali reader should check the wording before schools see it.
   Task for the builder when the owner says go (one PR, tests first): update CLAUDE.md (English + Somali), replace src/i18n/sw.json with so.json from the draft, rename grading label_sw to label_so with a migration, switch the Swahili e2e school to Somali, keep the EN/SO key parity test.
 - 2026-12-04: Kayo: production branch is `main` (mvp renamed), docs branch is `handoff`. New clean Supabase DB for production; every feature tested in staging before main.
+- 2026-12-12 Owner decisions (Kayo):
+  - Focus on Darilmi for the first customer. Markets: Somalia, Somaliland, Djibouti (Kenya stays).
+  - A public school waitlist ("Get early access") on darilmi.com, for a TikTok video. The page shows the offer: a free call, the setup done by us, and a free school website. Only the owner sees the list.
+  - Built by Claude on the owner's PC and handed to the builder, who commits it, opens the PR and takes it to production. Details are in STATUS.md, "Requests to builder", 2026-12-12.
+  - Real testing before real children's data: both an internal test (`docs/handoff/2026-12-12-security-test-plan.md`) and an external human tester (CLAUDE.md section 14).

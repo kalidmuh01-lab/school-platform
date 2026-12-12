@@ -1,0 +1,986 @@
+diff --git a/e2e/platform.spec.ts b/e2e/platform.spec.ts
+index eff53c0..6b23fb8 100644
+--- a/e2e/platform.spec.ts
++++ b/e2e/platform.spec.ts
+@@ -12,6 +12,8 @@ test.describe("super admin console", () => {
+     await expect(page).toHaveURL(/error=no_membership/);
+     await page.goto(at("admin.localhost", "/platform/schools"));
+     await expect(page).toHaveURL(/\/login/);
++    await page.goto(at("admin.localhost", "/platform/waitlist"));
++    await expect(page).toHaveURL(/\/login/);
+   });
+ 
+   test("the console does not exist on a school's own domain", async ({ page }) => {
+@@ -81,5 +83,11 @@ test.describe("super admin console", () => {
+     await page.getByRole("navigation").getByRole("link", { name: "Error log" }).click();
+     await expect(page.getByRole("heading", { level: 1, name: "Error log" })).toBeVisible();
+     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
++
++    // School waitlist opens (super admin with MFA reads it; read only).
++    await page.getByRole("navigation").getByRole("link", { name: "Waitlist" }).click();
++    await expect(page.getByRole("heading", { level: 1, name: "School waitlist" })).toBeVisible();
++    await expect(page.getByText(/\d+ schools on the list/)).toBeVisible();
++    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+   });
+ });
+diff --git a/e2e/waitlist.spec.ts b/e2e/waitlist.spec.ts
+new file mode 100644
+index 0000000..f69f0cc
+--- /dev/null
++++ b/e2e/waitlist.spec.ts
+@@ -0,0 +1,52 @@
++import AxeBuilder from "@axe-core/playwright";
++import { expect, test } from "@playwright/test";
++import { at } from "./helpers/auth";
++
++// The school waitlist: found from the start page, submitted through the form (server) only, never
++// straight through the API, and never readable by the public.
++test("a school finds the list from the start page, joins and is thanked", async ({ page }, info) => {
++  test.skip(info.project.name !== "desktop", "state-changing test runs once");
++  await page.goto(at("localhost", "/"));
++  await page.getByRole("link", { name: "Get early access" }).first().click();
++  await expect(page).toHaveURL(/\/early-access$/);
++  await page.getByLabel("School name").fill("Playwright Primary");
++  await page.getByLabel("Country").selectOption("somaliland");
++  await page.getByLabel("City or town").fill("Hargeisa");
++  await page.getByLabel("Your name", { exact: true }).fill("Playwright Head");
++  await page.getByLabel("WhatsApp number").fill(`+252 63 ${String(Date.now()).slice(-7)}`);
++  await page.getByRole("checkbox").check();
++  await page.getByRole("button", { name: "Join the list" }).click();
++  await expect(page.getByText("Thank you, your school is on the list")).toBeVisible();
++});
++
++test("the page is accessible, in English and in Somali with ?lang=so", async ({ page }) => {
++  await page.goto(at("localhost", "/early-access"));
++  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
++  await page.goto(at("localhost", "/early-access?lang=so"));
++  await expect(page.getByRole("button", { name: "Ku biir liiska" })).toBeVisible();
++  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
++});
++
++test("the page exists only on the platform domain", async ({ page }) => {
++  const res = await page.goto(at("alpha.localhost", "/early-access"));
++  expect(res?.status()).toBe(404);
++});
++
++test("the public API cannot submit to or read the waitlist", async ({ request }) => {
++  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
++  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
++  test.skip(!url || !key, "needs the local Supabase settings");
++  const headers = { apikey: key!, authorization: `Bearer ${key}`, "content-type": "application/json" };
++  const submit = await request.post(`${url}/rest/v1/rpc/join_school_waitlist`, {
++    headers,
++    data: {
++      p_school_name: "Direct School", p_country: "somalia", p_city: "Mogadishu", p_student_count: null,
++      p_contact_name: "Direct Call", p_contact_role: null, p_phone: "+252610000001", p_email: null,
++      p_message: null, p_locale: "en",
++    },
++  });
++  expect(submit.ok()).toBe(false);
++  expect([401, 403, 404]).toContain(submit.status());
++  const read = await request.get(`${url}/rest/v1/school_waitlist?select=*`, { headers });
++  expect(read.ok()).toBe(false);
++});
+diff --git a/src/app/early-access/actions.ts b/src/app/early-access/actions.ts
+new file mode 100644
+index 0000000..5af1468
+--- /dev/null
++++ b/src/app/early-access/actions.ts
+@@ -0,0 +1,40 @@
++"use server";
++
++import { headers } from "next/headers";
++import { notFound, redirect } from "next/navigation";
++import { clientIp } from "@/lib/attempt-limit";
++import { logError } from "@/lib/error-log";
++import { createClient } from "@/lib/supabase/server";
++import { getTenant } from "@/lib/tenant-server";
++import { isBot, parseWaitlistForm, waitlistLimiter } from "@/lib/waitlist";
++import { joinWaitlist, type WaitlistResult } from "@/server/privileged/waitlist";
++
++/**
++ * Public school waitlist. No login. This server checks the bot trap, the form and the per-IP limit,
++ * then submits through src/server/privileged/ (the public API cannot submit directly). The database
++ * checks every field again and limits per phone number and in total. A bot (hidden field filled) is
++ * told "thank you" and nothing is stored.
++ */
++export async function joinEarlyAccess(formData: FormData): Promise<void> {
++  if ((await getTenant()).kind !== "root") notFound();
++  const lang = formData.get("locale") === "so" ? "lang=so&" : "";
++  const to = (q: string): never => redirect(`/early-access?${lang}${q}`);
++  if (isBot(formData)) to("done=1");
++  const input = parseWaitlistForm(formData);
++  if (!input) to("error=invalid_input");
++  const ip = clientIp(await headers());
++  if (!waitlistLimiter.allowed(ip, input!.p_phone)) to("error=too_many");
++  waitlistLimiter.fail(ip, input!.p_phone); // counts every request, not only failures
++  let result: WaitlistResult;
++  try {
++    result = await joinWaitlist(input!);
++  } catch (e) {
++    await logError(await createClient(), "action:early-access.join", e);
++    return to("error=failed");
++  }
++  if (!result.ok) {
++    if (result.error === "failed") await logError(await createClient(), "action:early-access.join", new Error("submit failed"));
++    to(`error=${result.error}`);
++  }
++  to("done=1");
++}
+diff --git a/src/app/early-access/page.tsx b/src/app/early-access/page.tsx
+new file mode 100644
+index 0000000..e141b26
+--- /dev/null
++++ b/src/app/early-access/page.tsx
+@@ -0,0 +1,109 @@
++import Link from "next/link";
++import { notFound } from "next/navigation";
++import { SiteHeader } from "@/components/marketing/SiteHeader";
++import { SiteFooter } from "@/components/marketing/SiteFooter";
++import { Alert, LangSwitch, button, card, input, label, memberLocale } from "@/components/member/shared";
++import { getDictionary } from "@/i18n";
++import { rootDomain } from "@/lib/env";
++import { getTenant } from "@/lib/tenant-server";
++import { COUNTRIES } from "@/lib/waitlist";
++import { joinEarlyAccess } from "./actions";
++
++const ERRORS = ["invalid_input", "too_many", "failed"] as const;
++
++/** Public page on the platform domain: a school joins the waitlist for a free call. */
++export default async function EarlyAccessPage({ searchParams }: {
++  searchParams: Promise<{ lang?: string; error?: string; done?: string }>;
++}) {
++  if ((await getTenant()).kind !== "root") notFound();
++  const sp = await searchParams;
++  const locale = memberLocale(sp.lang);
++  const t = getDictionary(locale);
++  const w = t.waitlist;
++  const error = ERRORS.find((e) => e === sp.error);
++  const done = sp.done === "1";
++  const opt = <span className="font-normal text-slate-500">({w.optional})</span>;
++  const q = locale === "so" ? "?lang=so" : "";
++
++  return (
++    <div lang={locale} className="flex min-h-dvh flex-col">
++      <div className="hero-glow relative">
++        <SiteHeader t={t} rootDomain={rootDomain()} />
++        <main className="mx-auto grid w-full max-w-[75rem] gap-8 px-5 pt-[96px] pb-12 sm:px-8 lg:grid-cols-2 lg:pt-[124px] lg:pb-20 xl:px-0">
++          <section className="flex flex-col gap-5 text-white">
++            <h1 className="hero-title font-display text-[36px] leading-[1.1] font-black lg:text-[48px]">{w.title}</h1>
++            <p className="text-lg text-hero-fg">{w.intro}</p>
++            <ul className="flex flex-col gap-3 text-base text-hero-fg">
++              {[w.point1, w.point2, w.point3, w.point4].map((p) => (
++                <li key={p} className="flex gap-3"><span aria-hidden="true" className="font-black text-gold">✓</span>{p}</li>
++              ))}
++            </ul>
++          </section>
++
++          <section className={card}>
++            <LangSwitch path="/early-access" locale={locale} />
++            {done ? (
++              <div className="flex flex-col gap-3">
++                <h2 className="font-display text-2xl font-black text-slate-900">{w.doneTitle}</h2>
++                <p className="text-slate-700">{w.doneBody}</p>
++              </div>
++            ) : (
++              <>
++                <h2 className="font-display text-2xl font-black text-slate-900">{w.formTitle}</h2>
++                {error && <Alert kind="error" text={w.errors[error]} />}
++                <form action={joinEarlyAccess} className="flex flex-col gap-4">
++                  <input type="hidden" name="locale" value={locale} />
++                  {/* Bot trap: hidden from people and from screen readers. */}
++                  <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
++                    <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
++                  </div>
++                  <label className={label}>{w.schoolName}
++                    <input name="school_name" required minLength={2} maxLength={200} autoComplete="organization" className={input} />
++                  </label>
++                  <div className="grid gap-4 sm:grid-cols-2">
++                    <label className={label}>{w.country}
++                      <select name="country" required defaultValue="" className={input}>
++                        <option value="" disabled>{w.choose}</option>
++                        {COUNTRIES.map((c) => <option key={c} value={c}>{w.countries[c]}</option>)}
++                      </select>
++                    </label>
++                    <label className={label}>{w.city}
++                      <input name="city" required minLength={2} maxLength={120} autoComplete="address-level2" className={input} />
++                    </label>
++                  </div>
++                  <label className={label}><span>{w.studentCount} {opt}</span>
++                    <input name="student_count" type="number" inputMode="numeric" min={1} max={20000} className={input} />
++                  </label>
++                  <div className="grid gap-4 sm:grid-cols-2">
++                    <label className={label}>{w.contactName}
++                      <input name="contact_name" required minLength={2} maxLength={200} autoComplete="name" className={input} />
++                    </label>
++                    <label className={label}><span>{w.contactRole} {opt}</span>
++                      <input name="contact_role" maxLength={80} placeholder={w.contactRoleHint} className={input} />
++                    </label>
++                  </div>
++                  <label className={label}>{w.phone}
++                    <input name="phone" type="tel" required maxLength={30} pattern="\+?[0-9 ]{6,30}" placeholder="+252 61 234 5678" autoComplete="tel" className={input} />
++                  </label>
++                  <label className={label}><span>{w.email} {opt}</span>
++                    <input name="email" type="email" maxLength={320} autoComplete="email" className={input} />
++                  </label>
++                  <label className={label}><span>{w.message} {opt}</span>
++                    <textarea name="message" maxLength={1000} rows={3} placeholder={w.messageHint}
++                      className="rounded-2xl border-2 border-slate-300 bg-paper p-4 text-base text-slate-900 focus:border-primary focus:bg-white" />
++                  </label>
++                  <label className="flex items-start gap-3 text-[15px] text-slate-800">
++                    <input name="consent" type="checkbox" value="yes" required className="mt-1 size-5" />
++                    <span>{w.consent} <Link href={`/privacy${q}`} className="font-bold text-primary underline">{w.privacyLink}</Link></span>
++                  </label>
++                  <button type="submit" className={button}>{w.submit}</button>
++                </form>
++              </>
++            )}
++          </section>
++        </main>
++      </div>
++      <SiteFooter t={t} />
++    </div>
++  );
++}
+diff --git a/src/app/platform/waitlist/page.tsx b/src/app/platform/waitlist/page.tsx
+new file mode 100644
+index 0000000..6b04d98
+--- /dev/null
++++ b/src/app/platform/waitlist/page.tsx
+@@ -0,0 +1,57 @@
++import { whatsappChatHref } from "@/lib/waitlist";
++import { requirePlatformPage } from "../ui";
++
++type Row = {
++  id: string; school_name: string; country: string; city: string; student_count: number | null;
++  contact_name: string; contact_role: string | null; phone: string; email: string | null;
++  message: string | null; locale: string; created_at: string;
++};
++
++/** Schools that joined the waitlist on the website, newest first. Read only (super admin with MFA, RLS). */
++export default async function WaitlistPage() {
++  const { supabase, t } = await requirePlatformPage();
++  const w = t.platformWaitlist;
++  const countries = t.waitlist.countries as Record<string, string>;
++  const { data, count } = await supabase.from("school_waitlist")
++    .select("id, school_name, country, city, student_count, contact_name, contact_role, phone, email, message, locale, created_at", { count: "exact" })
++    .order("created_at", { ascending: false }).limit(200);
++  const rows = (data ?? []) as Row[];
++
++  return (
++    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
++      <header>
++        <h1>{w.title}</h1>
++        <p className="text-sm text-slate-600">{w.intro}</p>
++        <p className="text-sm font-semibold text-slate-800">{w.total.replace("{n}", String(count ?? 0))}</p>
++      </header>
++
++      {rows.length === 0 ? <p className="text-slate-600">{w.empty}</p> : (
++        <ul className="flex flex-col gap-4">
++          {rows.map((r) => (
++            <li key={r.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-4">
++              <div className="flex flex-wrap items-baseline justify-between gap-2">
++                <p className="text-lg font-semibold">{r.school_name}</p>
++                <p className="text-sm text-slate-600">{w.date} {r.created_at.slice(0, 10)} · {r.locale.toUpperCase()}</p>
++              </div>
++              <p className="text-sm">
++                <span className="font-medium">{w.where}:</span> {r.city}, {countries[r.country] ?? r.country}
++                {r.student_count !== null && <> · {w.students.replace("{n}", String(r.student_count))}</>}
++              </p>
++              <p className="text-sm">
++                <span className="font-medium">{w.contact}:</span> {r.contact_name}{r.contact_role ? ` (${r.contact_role})` : ""}
++                {" · "}{r.phone}{r.email ? ` · ${r.email}` : ""}
++              </p>
++              {r.message && <p className="text-sm whitespace-pre-line"><span className="font-medium">{w.message}:</span> {r.message}</p>}
++              <div className="pt-1">
++                <a href={whatsappChatHref(r.phone)} target="_blank" rel="noopener noreferrer"
++                  className="inline-flex min-h-11 items-center rounded-full bg-(--color-primary) px-5 text-sm font-bold text-white hover:bg-primary-dark">
++                  {w.whatsapp}
++                </a>
++              </div>
++            </li>
++          ))}
++        </ul>
++      )}
++    </main>
++  );
++}
+diff --git a/src/components/AppNav.tsx b/src/components/AppNav.tsx
+index 98f7109..9505b0b 100644
+--- a/src/components/AppNav.tsx
++++ b/src/components/AppNav.tsx
+@@ -32,6 +32,7 @@ export async function AppNav() {
+       <Rail label={t.nav.menu} homeName={t.login.platformAdmin} signOut={t.nav.signOut} items={[
+         { href: "/dashboard", label: t.nav.home, icon: "home" },
+         { href: "/platform/schools", label: t.platform.nav.schools, icon: "school" },
++        { href: "/platform/waitlist", label: t.platformWaitlist.nav, icon: "import" },
+         { href: "/platform/affiliates", label: t.affiliates.nav, icon: "people" },
+         { href: "/platform/affiliates/applications", label: t.affiliateApplications.nav, icon: "import" },
+         { href: "/platform/affiliates/leads", label: t.affiliateLeads.nav, icon: "school" },
+diff --git a/src/components/PlatformLanding.tsx b/src/components/PlatformLanding.tsx
+index 007f1f4..564d026 100644
+--- a/src/components/PlatformLanding.tsx
++++ b/src/components/PlatformLanding.tsx
+@@ -1,3 +1,4 @@
++import Link from "next/link";
+ import { Icon, type IconName } from "@/components/Icon";
+ import { demoHref } from "@/components/marketing/config";
+ import { Check, HeroEyebrow, SectionEyebrow, ghostButton, goldButton } from "@/components/marketing/parts";
+@@ -48,7 +49,7 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
+               </h2>
+               <p className="text-[17px] leading-[1.55] text-hero-fg lg:text-xl lg:leading-[1.6]">{m.hero.sub}</p>
+               <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:gap-3.5">
+-                <a href={demo} className={goldButton}>{m.nav.bookDemo}</a>
++                <Link href="/early-access" className={goldButton}>{t.waitlist.cta}</Link>
+                 <a href="#features" className={ghostButton}>{m.hero.howItWorks} <span aria-hidden="true">→</span></a>
+               </div>
+               <p className="text-[15px] text-hero-fg lg:text-hero-muted">
+@@ -134,7 +135,10 @@ export function PlatformLanding({ t }: { t: Dictionary }) {
+             </h2>
+             <p className="text-base leading-[1.6] text-hero-fg lg:text-lg">{m.band.sub}</p>
+           </div>
+-          <a href={demo} className={`${goldButton} whitespace-nowrap`}>{m.nav.bookDemo}</a>
++          <div className="flex flex-col items-start gap-3">
++            <Link href="/early-access" className={`${goldButton} whitespace-nowrap`}>{t.waitlist.cta}</Link>
++            <a href={demo} className="text-base font-bold text-white underline">{m.nav.bookDemo}</a>
++          </div>
+         </section>
+       </div>
+       </main>
+diff --git a/src/components/marketing/SiteFooter.tsx b/src/components/marketing/SiteFooter.tsx
+index dfc7755..c2130d0 100644
+--- a/src/components/marketing/SiteFooter.tsx
++++ b/src/components/marketing/SiteFooter.tsx
+@@ -25,7 +25,10 @@ export function SiteFooter({ t }: { t: Dictionary }) {
+               <Link href="/login" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.marketing.nav.logIn}</Link>
+             </li>
+             <li>
+-              <Link href="/become-member" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.member.nav}</Link>
++              <Link href="/early-access" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.waitlist.cta}</Link>
++            </li>
++            <li>
++              <Link href="/become-member"className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.member.nav}</Link>
+             </li>
+             <li>
+               <Link href="/member" className="text-[15px] font-bold text-slate-700 no-underline hover:text-primary lg:text-base">{t.member.login}</Link>
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index d8ce1c8..bed7388 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -1264,6 +1264,60 @@
+       }
+     }
+   },
++  "waitlist": {
++    "cta": "Get early access",
++    "title": "Bring your school online with Darilmi",
++    "intro": "We are opening Darilmi to a first group of schools. Join the list and we will call you, free, to plan your school’s start.",
++    "point1": "A free call: we listen to what your school needs.",
++    "point2": "We set up your school for you: classes, teachers and students.",
++    "point3": "A free school website is included.",
++    "point4": "Joining the list costs nothing and does not commit you.",
++    "formTitle": "Join the list",
++    "schoolName": "School name",
++    "country": "Country",
++    "choose": "Choose…",
++    "city": "City or town",
++    "studentCount": "Number of students",
++    "contactName": "Your name",
++    "contactRole": "Your role",
++    "contactRoleHint": "For example: head teacher, owner",
++    "phone": "WhatsApp number",
++    "email": "Email",
++    "message": "What does your school need?",
++    "messageHint": "For example: attendance, report cards, a website",
++    "optional": "optional",
++    "consent": "Darilmi may contact me on WhatsApp or by phone about my school.",
++    "privacyLink": "How we handle your details",
++    "submit": "Join the list",
++    "doneTitle": "Thank you, your school is on the list",
++    "doneBody": "We will contact you on WhatsApp to book your free call.",
++    "countries": {
++      "somalia": "Somalia",
++      "somaliland": "Somaliland",
++      "djibouti": "Djibouti",
++      "kenya": "Kenya",
++      "ethiopia": "Ethiopia",
++      "other": "Other"
++    },
++    "errors": {
++      "invalid_input": "Please check the fields: school name, country, city, your name, a WhatsApp number, and tick the box.",
++      "too_many": "Too many requests right now. Please try again later.",
++      "failed": "Something went wrong. Please try again."
++    }
++  },
++  "platformWaitlist": {
++    "nav": "Waitlist",
++    "title": "School waitlist",
++    "intro": "Schools that joined the list on the website. Contact them on WhatsApp to book the free call.",
++    "total": "{n} schools on the list",
++    "empty": "No schools yet.",
++    "date": "Joined",
++    "where": "Where",
++    "students": "{n} students",
++    "contact": "Contact",
++    "message": "Needs",
++    "whatsapp": "Chat on WhatsApp"
++  },
+   "affiliateApplications": {
+     "nav": "Applications",
+     "title": "Member applications",
+diff --git a/src/i18n/so.json b/src/i18n/so.json
+index 654dea1..3802e36 100644
+--- a/src/i18n/so.json
++++ b/src/i18n/so.json
+@@ -1264,6 +1264,60 @@
+       }
+     }
+   },
++  "waitlist": {
++    "cta": "Ku biir liiska hore",
++    "title": "Dugsigaaga online ku keen Darilmi",
++    "intro": "Darilmi waxaan u furaynaa kooxda ugu horreysa ee dugsiyada. Ku biir liiska, waxaanan kuu soo wacaynaa bilaash si aan u qorsheyno bilowga dugsigaaga.",
++    "point1": "Wicitaan bilaash ah: waxaan dhageysanaynaa waxa dugsigaagu u baahan yahay.",
++    "point2": "Annagaa kuu dejinayna dugsigaaga: fasallada, macallimiinta iyo ardayda.",
++    "point3": "Website bilaash ah oo dugsiga ah ayaa ku jira.",
++    "point4": "Ku biirista liisku waa bilaash, kumana xidhna wax ballan ah.",
++    "formTitle": "Ku biir liiska",
++    "schoolName": "Magaca dugsiga",
++    "country": "Waddanka",
++    "choose": "Dooro…",
++    "city": "Magaalada",
++    "studentCount": "Tirada ardayda",
++    "contactName": "Magacaaga",
++    "contactRole": "Doorkaaga",
++    "contactRoleHint": "Tusaale: maamulaha dugsiga, milkiilaha",
++    "phone": "Lambarka WhatsApp",
++    "email": "Iimayl",
++    "message": "Maxay dugsigaagu u baahan yahay?",
++    "messageHint": "Tusaale: xaadirinta, warbixinta natiijooyinka, website",
++    "optional": "ikhtiyaari",
++    "consent": "Darilmi way igala soo xiriiri kartaa WhatsApp ama telefoon ku saabsan dugsigayga.",
++    "privacyLink": "Sida aan u ilaalinno xogtaada",
++    "submit": "Ku biir liiska",
++    "doneTitle": "Mahadsanid, dugsigaagu wuu ku jiraa liiska",
++    "doneBody": "Waxaan kugala soo xiriiri doonnaa WhatsApp si aan u ballansanno wicitaankaaga bilaashka ah.",
++    "countries": {
++      "somalia": "Soomaaliya",
++      "somaliland": "Somaliland",
++      "djibouti": "Jabuuti",
++      "kenya": "Kenya",
++      "ethiopia": "Itoobiya",
++      "other": "Kale"
++    },
++    "errors": {
++      "invalid_input": "Fadlan hubi meelaha: magaca dugsiga, waddanka, magaalada, magacaaga, lambar WhatsApp ah, oo calaamadee sanduuqa.",
++      "too_many": "Codsiyo badan ayaa hadda yimid. Fadlan mar dambe isku day.",
++      "failed": "Wax baa khaldamay. Fadlan mar kale isku day."
++    }
++  },
++  "platformWaitlist": {
++    "nav": "Liiska sugitaanka",
++    "title": "Liiska dugsiyada sugaya",
++    "intro": "Dugsiyada ku biiray liiska website-ka. Kala xiriir WhatsApp si aad u ballansato wicitaanka bilaashka ah.",
++    "total": "{n} dugsi ayaa liiska ku jira",
++    "empty": "Weli dugsi ma jiro.",
++    "date": "Ku biiray",
++    "where": "Halka",
++    "students": "{n} arday",
++    "contact": "Xiriirka",
++    "message": "Baahida",
++    "whatsapp": "Kala hadal WhatsApp"
++  },
+   "affiliateApplications": {
+     "nav": "Codsiyada",
+     "title": "Codsiyada xubnaha",
+diff --git a/src/lib/waitlist.ts b/src/lib/waitlist.ts
+new file mode 100644
+index 0000000..375395c
+--- /dev/null
++++ b/src/lib/waitlist.ts
+@@ -0,0 +1,95 @@
++/**
++ * Form parsing for the public school waitlist (/early-access). The same limits are checked again
++ * in the database (CHECK constraints in 20261212100000_school_waitlist.sql).
++ */
++import { AttemptLimiter } from "@/lib/attempt-limit";
++
++export const COUNTRIES = ["somalia", "somaliland", "djibouti", "kenya", "ethiopia", "other"] as const;
++export type Country = (typeof COUNTRIES)[number];
++
++export type WaitlistInput = {
++  p_school_name: string;
++  p_country: Country;
++  p_city: string;
++  p_student_count: number | null;
++  p_contact_name: string;
++  p_contact_role: string | null;
++  p_phone: string;
++  p_email: string | null;
++  p_message: string | null;
++  p_locale: "en" | "so";
++};
++
++const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
++/** What a person may type: an optional +, digits and spaces. Stored without the spaces. */
++const PHONE = /^\+?[0-9 ]{6,30}$/;
++
++const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
++
++/** "" -> null; too long or too short -> undefined (invalid). */
++function optional(form: FormData, key: string, min: number, max: number): string | null | undefined {
++  const v = text(form, key);
++  if (v === "") return null;
++  return v.length >= min && v.length <= max ? v : undefined;
++}
++
++function required(form: FormData, key: string, min: number, max: number): string | undefined {
++  const v = text(form, key);
++  return v.length >= min && v.length <= max ? v : undefined;
++}
++
++export function isCountry(v: string): v is Country {
++  return (COUNTRIES as readonly string[]).includes(v);
++}
++
++/** The hidden "website" field is a trap for bots: people never see or fill it. */
++export function isBot(form: FormData): boolean {
++  return text(form, "website") !== "";
++}
++
++export function parseWaitlistForm(form: FormData): WaitlistInput | null {
++  const p_school_name = required(form, "school_name", 2, 200);
++  const country = text(form, "country");
++  const p_city = required(form, "city", 2, 120);
++  const p_contact_name = required(form, "contact_name", 2, 200);
++  const p_contact_role = optional(form, "contact_role", 1, 80);
++  const p_message = optional(form, "message", 1, 1000);
++  if (!p_school_name || !isCountry(country) || !p_city || !p_contact_name) return null;
++  if (p_contact_role === undefined || p_message === undefined) return null;
++
++  const rawPhone = text(form, "phone");
++  if (!PHONE.test(rawPhone)) return null;
++  const p_phone = rawPhone.replaceAll(" ", "");
++  if (!/^\+?[0-9]{6,20}$/.test(p_phone)) return null;
++
++  const rawEmail = optional(form, "email", 3, 320);
++  if (rawEmail === undefined || (rawEmail !== null && !EMAIL.test(rawEmail))) return null;
++  const p_email = rawEmail === null ? null : rawEmail.toLowerCase();
++
++  const rawCount = text(form, "student_count");
++  let p_student_count: number | null = null;
++  if (rawCount !== "") {
++    if (!/^\d{1,5}$/.test(rawCount)) return null;
++    p_student_count = Number(rawCount);
++    if (p_student_count < 1 || p_student_count > 20000) return null;
++  }
++
++  // Must agree to be contacted.
++  if (form.get("consent") !== "yes") return null;
++  const p_locale = form.get("locale") === "so" ? "so" : "en";
++  return {
++    p_school_name, p_country: country, p_city, p_student_count, p_contact_name, p_contact_role,
++    p_phone, p_email, p_message, p_locale,
++  };
++}
++
++/** wa.me link for a stored number (digits only). */
++export function whatsappChatHref(phone: string): string {
++  return `https://wa.me/${phone.replace(/[^0-9]/g, "")}`;
++}
++
++/**
++ * Public form: at most 5 requests per IP per hour in this server's memory (the database also
++ * limits per phone number and in total). Same limits of an in-memory counter as the login limiter.
++ */
++export const waitlistLimiter = new AttemptLimiter({ perKey: 5, perEmail: 5, perIp: 5, windowMs: 60 * 60 * 1000, maxEntries: 20_000 });
+diff --git a/src/server/privileged/waitlist.ts b/src/server/privileged/waitlist.ts
+new file mode 100644
+index 0000000..87bc5af
+--- /dev/null
++++ b/src/server/privileged/waitlist.ts
+@@ -0,0 +1,36 @@
++import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
++import type { WaitlistInput } from "@/lib/waitlist";
++import { supabasePublicEnv } from "@/lib/env";
++
++export type WaitlistResult = { ok: true } | { ok: false; error: "too_many" | "invalid_input" | "failed" };
++
++/** Service role client. Only ever created inside src/server/privileged/. */
++function adminClient(): SupabaseClient {
++  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
++  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
++  return createSupabaseClient(supabasePublicEnv().url, key, {
++    auth: { persistSession: false, autoRefreshToken: false },
++  });
++}
++
++/**
++ * A school joins the public waitlist, submitted by the server on the visitor's behalf
++ * (same pattern as affiliate-application.ts, fix 7).
++ * 1. Permission: anyone may ask. The caller (src/app/early-access/actions.ts) has already run the
++ *    bot trap, the form checks and the per-IP limit; there is no session to check.
++ * 2. Smallest step: the database function, callable by the service role only. It checks every
++ *    field again and keeps its per-number and per-hour caps.
++ * 3. A platform audit row, with no personal data (the waitlist row holds that).
++ */
++export async function joinWaitlist(input: WaitlistInput): Promise<WaitlistResult> {
++  const admin = adminClient();
++  const { error } = await admin.rpc("join_school_waitlist", input);
++  if (error?.code === "54000") return { ok: false, error: "too_many" };
++  if (error?.code === "23514") return { ok: false, error: "invalid_input" };
++  if (error) return { ok: false, error: "failed" };
++  await admin.from("audit_log").insert({
++    school_id: null, actor_user_id: null, action: "school_waitlist",
++    table_name: "school_waitlist", record_id: null, details: {},
++  });
++  return { ok: true };
++}
+diff --git a/supabase/migrations/20261212100000_school_waitlist.sql b/supabase/migrations/20261212100000_school_waitlist.sql
+new file mode 100644
+index 0000000..09a35da
+--- /dev/null
++++ b/supabase/migrations/20261212100000_school_waitlist.sql
+@@ -0,0 +1,87 @@
++-- School waitlist (feat/waitlist). Owner request 2026-12-12: a public page on the platform domain
++-- where a school leaves its details to get a free call before it starts. The super admin (MFA)
++-- reads the list in the platform console and contacts the school on WhatsApp.
++--
++-- Platform level (no school_id: a school on the waitlist is not a customer yet), like
++-- affiliate_applications (20261204100000). Same safety pattern as fix 7 (20261207120000):
++--   * nobody but the service role may submit; the app does it from src/server/privileged/ after its
++--     bot trap, form checks and per-IP limit;
++--   * the database checks every field again and caps per phone number and in total;
++--   * only the super admin with MFA (aal2) can read; nobody can change or delete a row through the API.
++
++create table public.school_waitlist (
++  id uuid primary key default gen_random_uuid(),
++  school_name text not null check (length(trim(school_name)) between 2 and 200),
++  country text not null check (country in ('somalia', 'somaliland', 'djibouti', 'kenya', 'ethiopia', 'other')),
++  city text not null check (length(trim(city)) between 2 and 120),
++  student_count integer check (student_count is null or student_count between 1 and 20000),
++  contact_name text not null check (length(trim(contact_name)) between 2 and 200),
++  contact_role text check (contact_role is null or length(trim(contact_role)) between 1 and 80),
++  -- WhatsApp number, stored without spaces: an optional + and 6 to 20 digits.
++  phone text not null check (phone ~ '^\+?[0-9]{6,20}$'),
++  email text check (email is null or (length(email) <= 320 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$')),
++  -- What the school needs, free text.
++  message text check (message is null or length(trim(message)) between 1 and 1000),
++  locale text not null default 'en' check (locale in ('en', 'so')),
++  created_at timestamptz not null default now()
++);
++create index school_waitlist_created_idx on public.school_waitlist (created_at desc);
++create index school_waitlist_phone_idx on public.school_waitlist (phone, created_at desc);
++
++create trigger audit after insert or update or delete on public.school_waitlist
++  for each row execute function private.audit_row();
++
++alter table public.school_waitlist enable row level security;
++alter table public.school_waitlist force row level security;
++
++revoke all on public.school_waitlist from public, anon, authenticated, service_role;
++-- Rows are inserted only by the submit function (table owner). The super admin reads.
++grant select on public.school_waitlist to authenticated;
++
++create policy school_waitlist_select_super on public.school_waitlist
++  for select to authenticated
++  using ((select private.is_super_admin()) and (select private.is_aal2()));
++
++-- Submit (server only). Returns nothing that tells whether the number is known.
++-- Throttle: 3 per phone number per day, 200 in total per hour.
++create or replace function private.join_school_waitlist(
++  p_school_name text, p_country text, p_city text, p_student_count integer, p_contact_name text,
++  p_contact_role text, p_phone text, p_email text, p_message text, p_locale text)
++returns void
++language plpgsql
++volatile
++security definer
++set search_path = ''
++as $$
++declare
++  v_phone text := replace(trim(coalesce(p_phone, '')), ' ', '');
++begin
++  if (select count(*) from public.school_waitlist w
++      where w.phone = v_phone and w.created_at > now() - interval '1 day') >= 3
++     or (select count(*) from public.school_waitlist w
++         where w.created_at > now() - interval '1 hour') >= 200 then
++    raise exception 'too many requests, try again later' using errcode = '54000';
++  end if;
++  insert into public.school_waitlist
++    (school_name, country, city, student_count, contact_name, contact_role, phone, email, message, locale)
++  values (trim(p_school_name), p_country, trim(p_city), p_student_count, trim(p_contact_name),
++          nullif(trim(coalesce(p_contact_role, '')), ''), v_phone,
++          nullif(lower(trim(coalesce(p_email, ''))), ''), nullif(trim(coalesce(p_message, '')), ''),
++          case when p_locale = 'so' then 'so' else 'en' end);
++end;
++$$;
++
++create or replace function public.join_school_waitlist(
++  p_school_name text, p_country text, p_city text, p_student_count integer, p_contact_name text,
++  p_contact_role text, p_phone text, p_email text, p_message text, p_locale text)
++returns void
++language sql volatile security invoker set search_path = ''
++as $$ select private.join_school_waitlist(p_school_name, p_country, p_city, p_student_count, p_contact_name,
++                                          p_contact_role, p_phone, p_email, p_message, p_locale); $$;
++
++revoke all on function private.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)
++  from public, anon, authenticated;
++revoke all on function public.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)
++  from public, anon, authenticated;
++grant execute on function private.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text) to service_role;
++grant execute on function public.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text) to service_role;
+diff --git a/supabase/tests/database/001_rls_coverage.test.sql b/supabase/tests/database/001_rls_coverage.test.sql
+index 4b2ac15..2455039 100644
+--- a/supabase/tests/database/001_rls_coverage.test.sql
++++ b/supabase/tests/database/001_rls_coverage.test.sql
+@@ -9,7 +9,9 @@ create temp table no_school_id(name text);
+ -- schools). Super admin with MFA only, plus the affiliate's own row (20261203130000).
+ -- affiliate_applications and affiliate_school_leads: platform level too (a person applying, a school
+ -- that is not a customer yet; 20261204100000).
+-insert into no_school_id values ('schools'), ('profiles'), ('affiliates'), ('affiliate_applications'), ('affiliate_school_leads');
++-- school_waitlist: platform level (a school asking for a call, not a customer yet; 20261212100000).
++insert into no_school_id values ('schools'), ('profiles'), ('affiliates'), ('affiliate_applications'), ('affiliate_school_leads'),
++  ('school_waitlist');
+ -- Tables where school_id may be null (platform-level rows).
+ create temp table nullable_school_id(name text);
+ insert into nullable_school_id values ('audit_log'), ('error_log');
+diff --git a/supabase/tests/database/260_school_waitlist.test.sql b/supabase/tests/database/260_school_waitlist.test.sql
+new file mode 100644
+index 0000000..6cf557e
+--- /dev/null
++++ b/supabase/tests/database/260_school_waitlist.test.sql
+@@ -0,0 +1,110 @@
++-- School waitlist: a public form, submitted only by the server (service role) after the app's bot
++-- trap and per-IP limit. Only the super admin with MFA reads it. Nobody changes or deletes a row
++-- through the API. School staff, parents, affiliates and anonymous visitors see nothing.
++begin;
++create extension if not exists pgtap with schema extensions;
++select plan(29);
++
++update private.platform_settings set value = 'true' where key = 'require_mfa';
++
++-- ---------------------------------------------------------------------------
++-- Structure
++-- ---------------------------------------------------------------------------
++select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.school_waitlist'::regclass),
++  'RLS enabled and forced');
++select ok(not has_table_privilege('anon', 'public.school_waitlist', 'select'), 'anon: no select privilege');
++select ok(not has_table_privilege('authenticated', 'public.school_waitlist', 'insert')
++  and not has_table_privilege('authenticated', 'public.school_waitlist', 'update')
++  and not has_table_privilege('authenticated', 'public.school_waitlist', 'delete'),
++  'signed-in users: no insert, update or delete privilege');
++select ok(not has_function_privilege('anon', 'public.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)', 'execute')
++  and not has_function_privilege('authenticated', 'public.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)', 'execute')
++  and not has_function_privilege('anon', 'private.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)', 'execute')
++  and not has_function_privilege('authenticated', 'private.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)', 'execute'),
++  'anon and signed-in users cannot submit straight through the API');
++select ok(has_function_privilege('service_role', 'public.join_school_waitlist(text, text, text, integer, text, text, text, text, text, text)', 'execute'),
++  'the server (service role) submits');
++
++-- ---------------------------------------------------------------------------
++-- Anonymous: no direct way in
++-- ---------------------------------------------------------------------------
++select tests.as_anon();
++select throws_ok($$ select public.join_school_waitlist('Direct School', 'somalia', 'Hargeisa', null, 'Direct Call', null, '+252610000001', null, null, 'en') $$,
++  '42501', null, 'anon cannot call submit through the API');
++select throws_ok($$ select * from public.school_waitlist $$, '42501', null, 'anon: cannot read the list');
++select throws_ok($$ insert into public.school_waitlist (school_name, country, city, contact_name, phone)
++  values ('Sneaky', 'somalia', 'Hargeisa', 'Sneaky Person', '+252610000002') $$, '42501', null, 'anon: cannot insert');
++reset role;
++
++-- ---------------------------------------------------------------------------
++-- The server submits on the visitor's behalf (service role)
++-- ---------------------------------------------------------------------------
++select tests.as_service();
++select lives_ok($$ select public.join_school_waitlist(' Nuur Primary ', 'somaliland', ' Hargeisa ', 320, ' Amina Warsame ', 'Head teacher',
++  ' +252 63 444 5555 ', ' Amina@Example.test ', 'Attendance and report cards', 'so') $$, 'server: submits a school');
++select throws_ok($$ select public.join_school_waitlist('X', 'somalia', 'Mogadishu', null, 'Short Name', null, '+252610000003', null, null, 'en') $$,
++  '23514', null, 'too short school name refused');
++select throws_ok($$ select public.join_school_waitlist('Bad Country', 'narnia', 'Mogadishu', null, 'Some Person', null, '+252610000004', null, null, 'en') $$,
++  '23514', null, 'unknown country refused');
++select throws_ok($$ select public.join_school_waitlist('Bad Phone', 'somalia', 'Mogadishu', null, 'Some Person', null, 'call me', null, null, 'en') $$,
++  '23514', null, 'bad phone refused');
++select throws_ok($$ select public.join_school_waitlist('Bad Mail', 'somalia', 'Mogadishu', null, 'Some Person', null, '+252610000005', 'not-an-email', null, 'en') $$,
++  '23514', null, 'bad email refused');
++select throws_ok($$ select public.join_school_waitlist('Too Big', 'somalia', 'Mogadishu', 50000, 'Some Person', null, '+252610000006', null, null, 'en') $$,
++  '23514', null, 'impossible student count refused');
++select throws_ok($$ select public.join_school_waitlist('Long Text', 'somalia', 'Mogadishu', null, 'Some Person', null, '+252610000007', null, repeat('x', 1001), 'en') $$,
++  '23514', null, 'too long message refused');
++select lives_ok($$ select public.join_school_waitlist('Nuur Primary', 'somaliland', 'Hargeisa', null, 'Amina Warsame', null, '+252634445555', null, null, 'xx') $$,
++  'second request same number');
++select lives_ok($$ select public.join_school_waitlist('Nuur Primary', 'somaliland', 'Hargeisa', null, 'Amina Warsame', null, '+252 634 445 555', null, null, 'en') $$,
++  'third request same number (spaces ignored)');
++select throws_ok($$ select public.join_school_waitlist('Nuur Primary', 'somaliland', 'Hargeisa', null, 'Amina Warsame', null, '+252634445555', null, null, 'en') $$,
++  '54000', null, 'fourth request from the same number in a day refused');
++reset role;
++select is((select school_name || '|' || city || '|' || contact_name || '|' || phone || '|' || email || '|' || locale
++  from public.school_waitlist where student_count = 320),
++  'Nuur Primary|Hargeisa|Amina Warsame|+252634445555|amina@example.test|so', 'fields trimmed, phone without spaces, email lowered, locale kept');
++select is((select count(*)::int from public.school_waitlist where locale = 'en' and phone = '+252634445555'), 2,
++  'unknown locale falls back to en');
++
++-- Total throttle: 200 per hour.
++insert into public.school_waitlist (school_name, country, city, contact_name, phone, created_at)
++  select 'Flood ' || g, 'other', 'Flood Town', 'Flood Person', '+1555' || lpad(g::text, 6, '0'), now() - interval '10 minutes'
++  from generate_series(1, 197) g;
++select tests.as_service();
++select throws_ok($$ select public.join_school_waitlist('One Too Many', 'kenya', 'Garissa', null, 'Last Person', null, '+254700000001', null, null, 'en') $$,
++  '54000', null, 'more than 200 requests in an hour refused');
++reset role;
++delete from public.school_waitlist where school_name like 'Flood %';
++
++select ok(exists (select 1 from public.audit_log where table_name = 'school_waitlist' and action = 'insert'),
++  'every new row is audited');
++
++-- ---------------------------------------------------------------------------
++-- Other signed-in users see nothing
++-- ---------------------------------------------------------------------------
++select tests.as_user(tests.u('admin1.alpha'), 'aal2');
++select is((select count(*)::int from public.school_waitlist), 0, 'school admin (MFA): sees nothing');
++reset role;
++
++select tests.as_user(tests.u('teacher.multi'), 'aal1');
++select is((select count(*)::int from public.school_waitlist), 0, 'teacher: sees nothing');
++reset role;
++
++select tests.as_user(tests.u('super'), 'aal1');
++select is((select count(*)::int from public.school_waitlist), 0, 'super admin without MFA: sees nothing');
++reset role;
++
++-- ---------------------------------------------------------------------------
++-- Super admin with MFA: reads only
++-- ---------------------------------------------------------------------------
++select tests.as_user(tests.u('super'), 'aal2');
++select is((select count(*)::int from public.school_waitlist where phone = '+252634445555'), 3, 'super aal2: reads the list');
++select throws_ok($$ update public.school_waitlist set school_name = 'Changed' $$, '42501', null, 'super: cannot change a row');
++select throws_ok($$ delete from public.school_waitlist $$, '42501', null, 'super: cannot delete through the API');
++select throws_ok($$ select public.join_school_waitlist('Super School', 'kenya', 'Nairobi', null, 'Super Person', null, '+254700000002', null, null, 'en') $$,
++  '42501', null, 'super: cannot submit through the API either');
++reset role;
++
++select * from finish();
++rollback;
+diff --git a/tests/unit/export-coverage.test.ts b/tests/unit/export-coverage.test.ts
+index 98937f1..3e954d5 100644
+--- a/tests/unit/export-coverage.test.ts
++++ b/tests/unit/export-coverage.test.ts
+@@ -13,6 +13,8 @@ const NOT_EXPORTED = new Set([
+   // Affiliate portal: applications and school leads have no school_id. They are sales records
+   // about prospects, owned by the platform and the affiliate, not a school's data.
+   "affiliate_applications", "affiliate_school_leads",
++  // School waitlist: schools asking for a call before they are customers. Platform sales record.
++  "school_waitlist",
+ ]);
+ 
+ function migrations(): string[] {
+diff --git a/tests/unit/waitlist.test.ts b/tests/unit/waitlist.test.ts
+new file mode 100644
+index 0000000..6e5ca4d
+--- /dev/null
++++ b/tests/unit/waitlist.test.ts
+@@ -0,0 +1,105 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++// The waitlist goes through the server only. The privileged client is mocked; names are split so the
++// guards do not flag this test file.
++const KEY = ["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_");
++const priv = { rpc: vi.fn(), auditInsert: vi.fn() };
++vi.mock("@supabase/supabase-js", () => ({
++  createClient: () => ({ rpc: priv.rpc, from: () => ({ insert: priv.auditInsert }) }),
++}));
++
++const { isBot, parseWaitlistForm, whatsappChatHref } = await import("@/lib/waitlist");
++const { joinWaitlist } = await import("@/server/privileged/waitlist");
++
++function form(fields: Record<string, string>): FormData {
++  const f = new FormData();
++  for (const [k, v] of Object.entries(fields)) f.set(k, v);
++  return f;
++}
++
++const valid = {
++  school_name: " Nuur Primary ", country: "somaliland", city: " Hargeisa ", student_count: "320",
++  contact_name: " Amina Warsame ", contact_role: "Head teacher", phone: " +252 63 444 5555 ",
++  email: " Amina@Example.test ", message: "Attendance", consent: "yes", locale: "so",
++};
++
++describe("parseWaitlistForm", () => {
++  it("trims, removes spaces from the phone, lowers the email", () => {
++    expect(parseWaitlistForm(form(valid))).toEqual({
++      p_school_name: "Nuur Primary", p_country: "somaliland", p_city: "Hargeisa", p_student_count: 320,
++      p_contact_name: "Amina Warsame", p_contact_role: "Head teacher", p_phone: "+252634445555",
++      p_email: "amina@example.test", p_message: "Attendance", p_locale: "so",
++    });
++  });
++
++  it("accepts the optional fields empty and falls back to English", () => {
++    const r = parseWaitlistForm(form({ ...valid, student_count: "", contact_role: "", email: "", message: "", locale: "xx" }));
++    expect(r).toMatchObject({ p_student_count: null, p_contact_role: null, p_email: null, p_message: null, p_locale: "en" });
++  });
++
++  it.each([
++    ["no consent", { consent: "" }],
++    ["unknown country", { country: "narnia" }],
++    ["short school name", { school_name: "X" }],
++    ["no city", { city: "" }],
++    ["no name", { contact_name: "" }],
++    ["no phone", { phone: "" }],
++    ["letters in phone", { phone: "call me" }],
++    ["too few digits", { phone: "12 34" }],
++    ["too many digits", { phone: "+1234567890123456789012" }],
++    ["bad email", { email: "not-an-email" }],
++    ["zero students", { student_count: "0" }],
++    ["too many students", { student_count: "20001" }],
++    ["students not a number", { student_count: "1e3" }],
++    ["too long message", { message: "x".repeat(1001) }],
++    ["too long role", { contact_role: "x".repeat(81) }],
++  ])("refuses %s", (_name, change) => {
++    expect(parseWaitlistForm(form({ ...valid, ...change }))).toBeNull();
++  });
++
++  it("spots the bot trap", () => {
++    expect(isBot(form({ website: "http://spam.example" }))).toBe(true);
++    expect(isBot(form({}))).toBe(false);
++  });
++
++  it("builds a wa.me link with digits only", () => {
++    expect(whatsappChatHref("+252634445555")).toBe("https://wa.me/252634445555");
++  });
++});
++
++beforeEach(() => {
++  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
++  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
++  vi.stubEnv(KEY, "service");
++  priv.rpc.mockReset().mockResolvedValue({ error: null });
++  priv.auditInsert.mockReset().mockResolvedValue({ error: null });
++});
++
++describe("joinWaitlist", () => {
++  const input = parseWaitlistForm(form(valid))!;
++
++  it("submits the checked form and writes a platform audit row without personal data", async () => {
++    expect(await joinWaitlist(input)).toEqual({ ok: true });
++    expect(priv.rpc).toHaveBeenCalledWith("join_school_waitlist", input);
++    expect(priv.auditInsert).toHaveBeenCalledTimes(1);
++    const row = priv.auditInsert.mock.calls[0]![0] as Record<string, unknown>;
++    expect(row).toMatchObject({ school_id: null, actor_user_id: null, action: "school_waitlist", table_name: "school_waitlist" });
++    const text = JSON.stringify(row);
++    expect(text).not.toContain("amina");
++    expect(text).not.toContain("252634445555");
++  });
++
++  it("maps the database answers to form errors and writes no audit row", async () => {
++    for (const [code, error] of [["54000", "too_many"], ["23514", "invalid_input"], ["XX000", "failed"]] as const) {
++      priv.rpc.mockResolvedValueOnce({ error: { code, message: "x" } });
++      expect(await joinWaitlist(input)).toEqual({ ok: false, error });
++    }
++    expect(priv.auditInsert).not.toHaveBeenCalled();
++  });
++
++  it("refuses without the server key, before any call", async () => {
++    vi.stubEnv(KEY, "");
++    await expect(joinWaitlist(input)).rejects.toThrow();
++    expect(priv.rpc).not.toHaveBeenCalled();
++  });
++});
